@@ -9,6 +9,7 @@ allowBuilds:
   prisma: true
   msgpackr-extract: false
   protobufjs: false
+  "@scarf/scarf": false
 overrides:
   cross-spawn@<7.1.1: ^7.1.1
   websocket-driver@<0.8.3: ^0.8.3

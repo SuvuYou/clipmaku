@@ -3,6 +3,7 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
+import { apiDocsEnabled, mountApiDocs } from "./http/api-docs";
 import { configureApp } from "./http/configure-app";
 import { waitForServices } from "./startup/wait-for-services";
 
@@ -12,6 +13,7 @@ async function bootstrap() {
     bodyParser: false,
   });
   configureApp(app);
+  if (apiDocsEnabled()) mountApiDocs(app);
 
   await app.listen(process.env.PORT ?? 3001);
 }

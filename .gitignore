@@ -73,6 +73,9 @@ PRODUCT.md
 design/
 DESIGN.md
 
+# Generated OpenAPI document (pnpm --filter @linguastream/contracts openapi)
+packages/contracts/openapi.json
+
 # Index measurements (the record lives in docs/changes/007-indexes/)
 packages/db/perf/results.md
 

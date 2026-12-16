@@ -8,6 +8,17 @@ import {
 import { ApiError } from "@linguastream/contracts";
 import type { Response } from "express";
 
+const BODY_PARSER_MESSAGES: Record<string, string> = {
+  "entity.parse.failed": "Invalid JSON",
+  "entity.too.large": "Request body too large",
+};
+
+function bodyParserMessage(exception: HttpException): string | undefined {
+  const type = (exception.cause as { type?: unknown } | undefined)?.type;
+
+  return typeof type === "string" ? BODY_PARSER_MESSAGES[type] : undefined;
+}
+
 function ownBody(exception: HttpException): ApiError | null {
   const body = exception.getResponse();
 
@@ -35,12 +46,12 @@ export class ApiErrorFilter implements ExceptionFilter {
     if (res.headersSent) return;
 
     if (exception instanceof HttpException) {
-      res
-        .status(exception.getStatus())
-        .json(
-          ownBody(exception) ??
-            ({ error: exception.message } satisfies ApiError),
-        );
+      const parserMessage = bodyParserMessage(exception);
+      const body = parserMessage
+        ? { error: parserMessage }
+        : (ownBody(exception) ?? { error: exception.message });
+
+      res.status(exception.getStatus()).json(body satisfies ApiError);
 
       return;
     }

@@ -1,5 +1,5 @@
 import { Logger, type INestApplication } from "@nestjs/common";
-import { ApiError, CaptureCreated, CaptureLookup } from "@linguastream/contracts";
+import { ApiError, CaptureCreated, CaptureLookup, MAX_TRACK_CHARS } from "@linguastream/contracts";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import request from "supertest";
@@ -192,7 +192,7 @@ describe("captures API", () => {
       expect(big.length).toBeGreaterThan(1024 * 1024);
       await post(capture({ track: { raw_json3: big } })).expect(201);
 
-      const huge = "x".repeat(9 * 1024 * 1024);
+      const huge = "x".repeat(MAX_TRACK_CHARS * 3);
       await post(capture({ track: { raw_json3: huge } })).expect(413);
       vi.unstubAllEnvs();
     });

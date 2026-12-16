@@ -1,9 +1,9 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { applyBodyLimits } from "./body-limits";
+import { applyBodyLimits, type BodyLimit } from "./body-limits";
 
 export function configureApp(
   app: NestExpressApplication,
-  largerBodyLimits?: Record<string, string>,
+  largerBodyLimits?: Record<string, BodyLimit>,
 ): void {
   app.disable("x-powered-by");
   app.set("trust proxy", "loopback");

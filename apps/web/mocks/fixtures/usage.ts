@@ -13,9 +13,11 @@ export const mockUsage: UsageSummary = {
     { feature: "ai_related", today: 2, month: 27 },
     { feature: "ai_usage_tip", today: 3, month: 51 },
   ],
-  transfer: { used_characters: 180_000, limit_characters: 600_000, minutes_left: 105 },
+  transfer: {
+    used_characters: 180_000,
+    limit_characters: 600_000,
+    minutes_left: 105,
+  },
   ai_calls: { used: 340, limit: 1000 },
   paid_features_paused: false,
-  month_spend_usd: 1.84,
-  month_spend_cap_usd: 10,
 };

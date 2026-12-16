@@ -14,7 +14,6 @@ export class UsageController {
 
   @Get()
   async summary(@CurrentUser() user: AuthUser): Promise<UsageSummary> {
-    const profile = await this.users.findProfile(user.id);
-    return this.usage.summary(user.id, profile?.isAdmin ?? false);
+    return this.usage.summary(user.id);
   }
 }

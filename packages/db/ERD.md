@@ -51,7 +51,6 @@ user user
     String ui_language 
     Int placement_rank "❓"
     DateTime onboarded_at "❓"
-    Boolean is_admin 
     Json preferences 
     DateTime created_at 
     }

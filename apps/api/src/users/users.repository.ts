@@ -10,7 +10,6 @@ const PROFILE = {
   uiLanguage: true,
   placementRank: true,
   onboardedAt: true,
-  isAdmin: true,
 } as const;
 
 export interface LanguageChange {
@@ -22,7 +21,10 @@ export interface LanguageChange {
 @Injectable()
 export class UsersRepository {
   async findIdByFirebaseUid(firebaseUid: string): Promise<string | null> {
-    const user = await db.user.findUnique({ where: { firebaseUid }, select: { id: true } });
+    const user = await db.user.findUnique({
+      where: { firebaseUid },
+      select: { id: true },
+    });
     return user?.id ?? null;
   }
 
@@ -35,4 +37,6 @@ export class UsersRepository {
   }
 }
 
-export type UserProfile = NonNullable<Awaited<ReturnType<UsersRepository["findProfile"]>>>;
+export type UserProfile = NonNullable<
+  Awaited<ReturnType<UsersRepository["findProfile"]>>
+>;

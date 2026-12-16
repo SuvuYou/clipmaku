@@ -16,6 +16,7 @@ export class ZodValidationPipe implements PipeTransform {
       const field = [this.part, ...issue.path.map(String)].join(".");
       return `${field}: ${issue.message}`;
     });
+
     throw new BadRequestException({
       error: `Invalid request: ${problems.join("; ")}`,
     } satisfies ApiError);

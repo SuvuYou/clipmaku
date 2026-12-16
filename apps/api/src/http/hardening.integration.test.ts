@@ -11,7 +11,12 @@ import { z } from "zod";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { Public } from "../auth/public.decorator";
-import { TEST_WEB_ORIGIN, createTestApp, decodedToken, fakeFirebaseAuth } from "../test/auth-fakes";
+import {
+  TEST_WEB_ORIGIN,
+  createTestApp,
+  decodedToken,
+  fakeFirebaseAuth,
+} from "../test/auth-fakes";
 import { DEFAULT_RATE_LIMIT, RateLimit } from "./rate-limit";
 import { ValidBody, ValidParams, ValidQuery } from "./valid-input.decorators";
 
@@ -33,7 +38,13 @@ class HardeningController {
     @ValidBody(echoRoute) body: RequestBody<typeof echoRoute>,
     @CurrentUser() user: AuthUser,
   ) {
-    return { params, query, noteLength: body.note.length, body, userId: user.id };
+    return {
+      params,
+      query,
+      noteLength: body.note.length,
+      body,
+      userId: user.id,
+    };
   }
 
   @Post("big")
@@ -93,10 +104,15 @@ describe("request hardening through the whole app", () => {
   });
 
   const post = (path: string) =>
-    request(app.getHttpServer()).post(path).set("Cookie", COOKIE).set("Origin", TEST_WEB_ORIGIN);
+    request(app.getHttpServer())
+      .post(path)
+      .set("Cookie", COOKIE)
+      .set("Origin", TEST_WEB_ORIGIN);
 
   it("doesn't announce Express", async () => {
-    const res = await request(app.getHttpServer()).get("/api/test-hardening/public");
+    const res = await request(app.getHttpServer()).get(
+      "/api/test-hardening/public",
+    );
     expect(res.headers["x-powered-by"]).toBeUndefined();
   });
 
@@ -113,24 +129,32 @@ describe("request hardening through the whole app", () => {
       });
       expect(res.body.body).not.toHaveProperty("isAdmin");
 
-      const withDefault = await post("/api/test-hardening/echo/abc").send({ note: "x" }).expect(201);
+      const withDefault = await post("/api/test-hardening/echo/abc")
+        .send({ note: "x" })
+        .expect(201);
       expect(withDefault.body.query).toEqual({ n: 1 });
     });
 
     it("answers 400 naming the fields", async () => {
-      const res = await post("/api/test-hardening/echo/abc?n=lots").send({ note: "x" }).expect(400);
+      const res = await post("/api/test-hardening/echo/abc?n=lots")
+        .send({ note: "x" })
+        .expect(400);
       const { error } = ApiError.parse(res.body);
       expect(error).toContain("query.n");
     });
 
     it("names a missing body field", async () => {
-      const res = await post("/api/test-hardening/echo/abc").send({ text: "x" }).expect(400);
+      const res = await post("/api/test-hardening/echo/abc")
+        .send({ text: "x" })
+        .expect(400);
       expect(ApiError.parse(res.body).error).toContain("body.note");
     });
 
     it("never echoes the value it rejected", async () => {
       const secret = "Ich-heiße-Privat";
-      const res = await post(`/api/test-hardening/echo/${secret}`).send({ note: "x" }).expect(400);
+      const res = await post(`/api/test-hardening/echo/${secret}`)
+        .send({ note: "x" })
+        .expect(400);
       const { error } = ApiError.parse(res.body);
       expect(error).toContain("params.id");
       expect(JSON.stringify(res.body)).not.toContain("Privat");
@@ -141,8 +165,12 @@ describe("request hardening through the whole app", () => {
     const note = (kb: number) => "a".repeat(kb * 1024);
 
     it("answers 413 above 100 KB", async () => {
-      const res = await post("/api/test-hardening/echo/abc").send({ note: note(101) }).expect(413);
-      expect(ApiError.parse(res.body)).toEqual({ error: "Request body too large" });
+      const res = await post("/api/test-hardening/echo/abc")
+        .send({ note: note(101) })
+        .expect(413);
+      expect(ApiError.parse(res.body)).toEqual({
+        error: "Request body too large",
+      });
     });
 
     it("answers 400 to malformed JSON", async () => {
@@ -154,14 +182,18 @@ describe("request hardening through the whole app", () => {
     });
 
     it("accepts a larger body on a route with a raised limit", async () => {
-      const res = await post("/api/test-hardening/big").send({ note: note(150) }).expect(201);
+      const res = await post("/api/test-hardening/big")
+        .send({ note: note(150) })
+        .expect(201);
       expect(res.body.noteLength).toBe(150 * 1024);
     });
   });
 
   describe("CSRF (Origin check, D-098)", () => {
     it("lets a cookie POST from our origin through", async () => {
-      await post("/api/test-hardening/echo/abc").send({ note: "x" }).expect(201);
+      await post("/api/test-hardening/echo/abc")
+        .send({ note: "x" })
+        .expect(201);
     });
 
     it("refuses a cookie POST from another origin or without one", async () => {
@@ -181,7 +213,10 @@ describe("request hardening through the whole app", () => {
     });
 
     it("lets a GET through without Origin", async () => {
-      await request(app.getHttpServer()).get("/api/test-hardening/read").set("Cookie", COOKIE).expect(200);
+      await request(app.getHttpServer())
+        .get("/api/test-hardening/read")
+        .set("Cookie", COOKIE)
+        .expect(200);
     });
 
     it("lets a bearer POST through without Origin (the extension)", async () => {
@@ -195,7 +230,9 @@ describe("request hardening through the whole app", () => {
 
   describe("rate limits", () => {
     const expensive = (token: string) =>
-      request(app.getHttpServer()).post("/api/test-hardening/expensive").set("Authorization", `Bearer ${token}`);
+      request(app.getHttpServer())
+        .post("/api/test-hardening/expensive")
+        .set("Authorization", `Bearer ${token}`);
 
     it("answers 429 with Retry-After once @RateLimit() is used up", async () => {
       await expensive("token-1").expect(201);
@@ -213,7 +250,8 @@ describe("request hardening through the whole app", () => {
     });
 
     it("counts public routes per IP", async () => {
-      const get = () => request(app.getHttpServer()).get("/api/test-hardening/public");
+      const get = () =>
+        request(app.getHttpServer()).get("/api/test-hardening/public");
       await get().expect(200);
       await get().expect(200);
       await get().expect(429);
@@ -221,7 +259,9 @@ describe("request hardening through the whole app", () => {
 
     it("counts public routes per client behind the local proxy, by X-Forwarded-For", async () => {
       const get = (ip: string) =>
-        request(app.getHttpServer()).get("/api/test-hardening/public").set("X-Forwarded-For", ip);
+        request(app.getHttpServer())
+          .get("/api/test-hardening/public")
+          .set("X-Forwarded-For", ip);
       await get("203.0.113.1").expect(200);
       await get("203.0.113.1").expect(200);
       await get("203.0.113.1").expect(429);
@@ -231,9 +271,15 @@ describe("request hardening through the whole app", () => {
     it("limits every route by default", async () => {
       const server = app.getHttpServer();
       for (let i = 0; i < DEFAULT_RATE_LIMIT.limit; i++) {
-        await request(server).get("/api/test-hardening/read").set("Cookie", COOKIE).expect(200);
+        await request(server)
+          .get("/api/test-hardening/read")
+          .set("Cookie", COOKIE)
+          .expect(200);
       }
-      await request(server).get("/api/test-hardening/read").set("Cookie", COOKIE).expect(429);
+      await request(server)
+        .get("/api/test-hardening/read")
+        .set("Cookie", COOKIE)
+        .expect(429);
     });
   });
 });

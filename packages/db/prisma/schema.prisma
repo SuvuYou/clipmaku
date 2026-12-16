@@ -28,7 +28,6 @@ model User {
   uiLanguage       String    @default("en") @map("ui_language")
   placementRank    Int?      @map("placement_rank")
   onboardedAt      DateTime? @map("onboarded_at") @db.Timestamptz(6)
-  isAdmin          Boolean   @default(false) @map("is_admin")
   preferences      Json      @default("{}")
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 

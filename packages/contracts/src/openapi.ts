@@ -28,6 +28,32 @@ function tagOf(path: string): string {
   return path.split("/")[2] ?? "api";
 }
 
+function acceptsMissing(schema: z.ZodType | undefined, name: string): boolean {
+  const field = (schema as { shape?: Record<string, z.ZodType> } | undefined)?.shape?.[name];
+  return field ? field.safeParse(undefined).success : true;
+}
+
+function withoutNull(type: unknown): unknown {
+  if (!Array.isArray(type)) return type;
+  const kept = type.filter((t) => t !== "null");
+  return kept.length === 1 ? kept[0] : kept;
+}
+
+function fixParameters(document: OpenApiDocument, routes: RouteContract[]): void {
+  for (const route of routes) {
+    const method = route.method.toLowerCase() as Lowercase<RouteContract["method"]>;
+    const operation = document.paths?.[toOpenApiPath(route.path)]?.[method];
+    for (const parameter of operation?.parameters ?? []) {
+      if (!("in" in parameter)) continue;
+      const source = parameter.in === "path" ? route.params : route.query;
+      parameter.required = parameter.in === "path" || !acceptsMissing(source, parameter.name);
+      if (parameter.schema && "type" in parameter.schema) {
+        parameter.schema.type = withoutNull(parameter.schema.type) as typeof parameter.schema.type;
+      }
+    }
+  }
+}
+
 function json(schema: z.ZodType) {
   return { "application/json": { schema } };
 }
@@ -60,9 +86,11 @@ export function buildOpenApiDocument(): OpenApiDocument {
     });
   }
 
-  return new OpenApiGeneratorV31(registry.definitions).generateDocument({
+  const document = new OpenApiGeneratorV31(registry.definitions).generateDocument({
     openapi: "3.1.0",
     info: { title: "LinguaStream API", version: "0.0.0" },
     servers: [{ url: OPENAPI_SERVER_URL }],
   });
+  fixParameters(document, apiRoutes().map(({ route }) => route));
+  return document;
 }

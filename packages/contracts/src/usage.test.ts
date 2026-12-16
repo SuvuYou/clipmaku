@@ -13,15 +13,8 @@ const summary = {
 };
 
 describe("usage contract", () => {
-  it("parses a user's summary and an admin's with the month's spend", () => {
+  it("parses a user's summary", () => {
     expect(UsageSummary.parse(summary)).toEqual(summary);
-    expect(
-      UsageSummary.parse({
-        ...summary,
-        month_spend_usd: 1.25,
-        month_spend_cap_usd: 10,
-      }).month_spend_usd,
-    ).toBe(1.25);
   });
 
   it("rejects negative counts and a malformed day", () => {

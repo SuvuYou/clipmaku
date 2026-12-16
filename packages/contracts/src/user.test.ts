@@ -16,17 +16,23 @@ const valid = {
 describe("CurrentUser", () => {
   it("accepts the shape /api/user returns", () => {
     expect(CurrentUser.parse(valid)).toEqual(valid);
-    expect(CurrentUser.parse({ ...valid, placement_rank: 1000, onboarded: true }).placement_rank).toBe(1000);
+    expect(
+      CurrentUser.parse({ ...valid, placement_rank: 1000, onboarded: true })
+        .placement_rank,
+    ).toBe(1000);
   });
 
   it("drops database-only fields", () => {
-    const parsed = CurrentUser.parse({ ...valid, firebase_uid: "fb-1", created_at: "2026-01-01" });
+    const parsed = CurrentUser.parse({
+      ...valid,
+      firebase_uid: "fb-1",
+      created_at: "2026-01-01",
+    });
     expect(parsed).not.toHaveProperty("firebase_uid");
   });
 
   it("rejects a missing field", () => {
-    const { is_admin: _isAdmin, ...withoutAdmin } = valid;
-    expect(CurrentUser.safeParse(withoutAdmin).success).toBe(false);
+    expect(CurrentUser.safeParse(valid).success).toBe(false);
     const { onboarded: _onboarded, ...withoutOnboarded } = valid;
     expect(CurrentUser.safeParse(withoutOnboarded).success).toBe(false);
   });
@@ -49,7 +55,13 @@ describe("updateUserRoute", () => {
 
   it("accepts any of the v1 languages", () => {
     expect(body.safeParse({ native_language: "uk" }).success).toBe(true);
-    expect(body.safeParse({ learning_language: "de", native_language: "en", ui_language: "en" }).success).toBe(true);
+    expect(
+      body.safeParse({
+        learning_language: "de",
+        native_language: "en",
+        ui_language: "en",
+      }).success,
+    ).toBe(true);
   });
 
   it("rejects other languages, empty changes and unknown keys", () => {
@@ -57,6 +69,8 @@ describe("updateUserRoute", () => {
     expect(body.safeParse({ native_language: "de" }).success).toBe(false);
     expect(body.safeParse({ ui_language: "uk" }).success).toBe(false);
     expect(body.safeParse({}).success).toBe(false);
-    expect(body.safeParse({ native_language: "en", email: "x@y.z" }).success).toBe(false);
+    expect(
+      body.safeParse({ native_language: "en", email: "x@y.z" }).success,
+    ).toBe(false);
   });
 });

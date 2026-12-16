@@ -36,8 +36,6 @@ export const UsageSummary = z.object({
     limit: z.int().min(0),
   }),
   paid_features_paused: z.boolean(),
-  month_spend_usd: z.number().min(0).optional(),
-  month_spend_cap_usd: z.number().min(0).optional(),
 });
 
 export type UsageSummary = z.infer<typeof UsageSummary>;

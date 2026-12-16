@@ -35,23 +35,10 @@ const createErrorUserResponse = () =>
     isError: true,
   }) as UseQueryResult<CurrentUser>;
 
-const createAdminUserResponse = () => {
-  const response = {
-    data: createBaseUser(),
-    isLoading: false,
-    isError: false,
-  };
-
-  response.data.is_admin = true;
-
-  return response as UseQueryResult<CurrentUser>;
-};
-
 const mockedUseUser = vi.mocked(useUser);
 
 export const mockUseUser = {
   loading: () => mockedUseUser.mockReturnValue(createLoadingUserResponse()),
   error: () => mockedUseUser.mockReturnValue(createErrorUserResponse()),
   base: () => mockedUseUser.mockReturnValue(createBaseUserResponse()),
-  admin: () => mockedUseUser.mockReturnValue(createAdminUserResponse()),
 };

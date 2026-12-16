@@ -6,23 +6,39 @@ import type { DecodedIdToken, UserRecord } from "firebase-admin/auth";
 import { Subject, filter, map } from "rxjs";
 import type { Mock } from "vitest";
 import { AppModule } from "../app.module";
-import { FIREBASE_AUTH, type FirebaseAuth } from "../auth/firebase-auth.provider";
-import { UsersRepository, type LanguageChange, type UserProfile } from "../users/users.repository";
+import {
+  FIREBASE_AUTH,
+  type FirebaseAuth,
+} from "../auth/firebase-auth.provider";
+import {
+  UsersRepository,
+  type LanguageChange,
+  type UserProfile,
+} from "../users/users.repository";
 import { configureApp } from "../http/configure-app";
 import { EXTENSION_ORIGIN, WEB_ORIGIN } from "../http/origin.guard";
 import { ProcessingEvents } from "../processing/processing-events";
 import { ProcessingQueue } from "../processing/processing-queue";
-import { ProcessingRepository, type OpenTranslation, type TrackSummary } from "../processing/processing.repository";
+import {
+  ProcessingRepository,
+  type OpenTranslation,
+  type TrackSummary,
+} from "../processing/processing.repository";
 import { UsageStore } from "../usage/usage-store";
 
 export const TEST_WEB_ORIGIN = "http://localhost:3000";
 export const TEST_EXTENSION_ORIGIN = "chrome-extension://testextensionid";
 
-export type FakeFirebaseAuth = { [K in keyof FirebaseAuth]: Mock<FirebaseAuth[K]> };
+export type FakeFirebaseAuth = {
+  [K in keyof FirebaseAuth]: Mock<FirebaseAuth[K]>;
+};
 
 export const NOW_SEC = 1_800_000_000;
 
-export function decodedToken(uid: string, authTimeSec = NOW_SEC): DecodedIdToken {
+export function decodedToken(
+  uid: string,
+  authTimeSec = NOW_SEC,
+): DecodedIdToken {
   return { uid, auth_time: authTimeSec } as DecodedIdToken;
 }
 
@@ -34,18 +50,26 @@ export function fakeFirebaseAuth(uid = "firebase-uid-1"): FakeFirebaseAuth {
   return {
     verifyIdToken: vi.fn(async (token: string) => {
       if (token === "valid-id-token") return decodedToken(uid);
-      throw Object.assign(new Error("invalid"), { code: "auth/argument-error" });
+      throw Object.assign(new Error("invalid"), {
+        code: "auth/argument-error",
+      });
     }),
     verifySessionCookie: vi.fn(async (cookie: string) => {
       if (cookie === "valid-session-cookie") return decodedToken(uid);
-      throw Object.assign(new Error("invalid"), { code: "auth/argument-error" });
+      throw Object.assign(new Error("invalid"), {
+        code: "auth/argument-error",
+      });
     }),
     getUser: vi.fn(async () => userRecord()),
-    createCustomToken: vi.fn(async (forUid: string) => `custom-token-for-${forUid}`),
+    createCustomToken: vi.fn(
+      async (forUid: string) => `custom-token-for-${forUid}`,
+    ),
   };
 }
 
-export function fakeUsersRepository(users: Record<string, string> = { "firebase-uid-1": "user-1" }) {
+export function fakeUsersRepository(
+  users: Record<string, string> = { "firebase-uid-1": "user-1" },
+) {
   const ids = new Set(Object.values(users));
   const profile = (id: string): UserProfile => ({
     id,
@@ -56,13 +80,18 @@ export function fakeUsersRepository(users: Record<string, string> = { "firebase-
     uiLanguage: "en",
     placementRank: null,
     onboardedAt: null,
-    isAdmin: false,
   });
   return {
-    findIdByFirebaseUid: vi.fn(async (firebaseUid: string) => users[firebaseUid] ?? null),
-    findProfile: vi.fn(async (id: string) => (ids.has(id) ? profile(id) : null)),
+    findIdByFirebaseUid: vi.fn(
+      async (firebaseUid: string) => users[firebaseUid] ?? null,
+    ),
+    findProfile: vi.fn(async (id: string) =>
+      ids.has(id) ? profile(id) : null,
+    ),
     updateLanguages: vi.fn(async (id: string, change: LanguageChange) => {
-      const defined = Object.fromEntries(Object.entries(change).filter(([, value]) => value !== undefined));
+      const defined = Object.fromEntries(
+        Object.entries(change).filter(([, value]) => value !== undefined),
+      );
       return { ...profile(id), ...defined };
     }),
   };
@@ -74,7 +103,10 @@ export class InMemoryUsageStore {
   failing = false;
 
   private check() {
-    if (this.failing) throw Object.assign(new Error("Connection is closed."), { name: "MaxRetriesPerRequestError" });
+    if (this.failing)
+      throw Object.assign(new Error("Connection is closed."), {
+        name: "MaxRetriesPerRequestError",
+      });
   }
 
   async get(key: string) {
@@ -87,7 +119,12 @@ export class InMemoryUsageStore {
     return keys.map((key) => this.values.get(key) ?? 0);
   }
 
-  async addWithin(key: string, amount: number, limit: number, ttlSeconds: number) {
+  async addWithin(
+    key: string,
+    amount: number,
+    limit: number,
+    ttlSeconds: number,
+  ) {
     this.check();
     const current = this.values.get(key) ?? 0;
     if (current + amount > limit) return null;
@@ -117,7 +154,9 @@ export function fakeProcessingQueue() {
   return {
     enqueue: vi.fn<(trackId: string) => Promise<void>>(async () => {}),
     requeue: vi.fn<(trackId: string) => Promise<void>>(async () => {}),
-    enqueueTranslation: vi.fn<(trackId: string) => Promise<void>>(async () => {}),
+    enqueueTranslation: vi.fn<(trackId: string) => Promise<void>>(
+      async () => {},
+    ),
   };
 }
 
@@ -134,16 +173,27 @@ export function fakeProcessingEvents() {
   };
 }
 
-export function fakeProcessingRepository(tracks: TrackSummary[] = [], translations: OpenTranslation[] = []) {
+export function fakeProcessingRepository(
+  tracks: TrackSummary[] = [],
+  translations: OpenTranslation[] = [],
+) {
   return {
     tracks,
     translations,
-    openTranslations: vi.fn(async (userId: string) => translations.filter((t) => t.track.userId === userId)),
-    findUserTrack: vi.fn(async (userId: string, trackId: string) =>
-      tracks.find((t) => t.userId === userId && t.trackId === trackId) ?? null,
+    openTranslations: vi.fn(async (userId: string) =>
+      translations.filter((t) => t.track.userId === userId),
+    ),
+    findUserTrack: vi.fn(
+      async (userId: string, trackId: string) =>
+        tracks.find((t) => t.userId === userId && t.trackId === trackId) ??
+        null,
     ),
     unfinishedTracks: vi.fn(async (userId: string) =>
-      tracks.filter((t) => t.userId === userId && (t.status === "pending" || t.status === "processing")),
+      tracks.filter(
+        (t) =>
+          t.userId === userId &&
+          (t.status === "pending" || t.status === "processing"),
+      ),
     ),
     markPendingAgain: vi.fn(async (trackId: string) => {
       const track = tracks.find((t) => t.trackId === trackId);
@@ -186,7 +236,9 @@ export async function createTestApp(
   }
   const moduleRef = await builder.compile();
 
-  const app = moduleRef.createNestApplication<NestExpressApplication>({ bodyParser: false });
+  const app = moduleRef.createNestApplication<NestExpressApplication>({
+    bodyParser: false,
+  });
   configureApp(app, options.largerBodyLimits);
   await app.init();
   return app;

@@ -20,7 +20,6 @@ export function toCurrentUser(profile: UserProfile): CurrentUserResponse {
     ui_language: profile.uiLanguage,
     placement_rank: profile.placementRank,
     onboarded: profile.onboardedAt !== null,
-    is_admin: profile.isAdmin,
   };
 }
 
@@ -32,7 +31,10 @@ export class UsersController {
   async me(@CurrentUser() user: AuthUser): Promise<CurrentUserResponse> {
     const profile = await this.users.findProfile(user.id);
 
-    if (!profile) throw new UnauthorizedException({ error: "Unauthorized" } satisfies ApiError);
+    if (!profile)
+      throw new UnauthorizedException({
+        error: "Unauthorized",
+      } satisfies ApiError);
 
     return toCurrentUser(profile);
   }

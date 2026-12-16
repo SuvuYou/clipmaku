@@ -18,10 +18,12 @@ export const webOriginProvider: Provider = {
   provide: WEB_ORIGIN,
   useFactory: (): string => {
     const origin = process.env.WEB_ORIGIN;
+
     if (!origin)
       throw new Error(
         "WEB_ORIGIN must be set (apps/api/.env), e.g. http://localhost:3000",
       );
+
     return origin;
   },
 };
@@ -30,15 +32,20 @@ export const extensionOriginProvider: Provider = {
   provide: EXTENSION_ORIGIN,
   useFactory: (): string => {
     const id = process.env.EXTENSION_ID;
+
     if (!id) throw new Error("EXTENSION_ID must be set (apps/api/.env)");
+
     return `chrome-extension://${id}`;
   },
 };
 
-const ALLOWED_ORIGIN = "allowedOrigin";
+export type AllowedOriginType = "extension";
 
-export const AllowedOrigin = (origin: "extension") =>
-  SetMetadata(ALLOWED_ORIGIN, origin);
+export const AllowedOriginTypeDecorator =
+  Reflector.createDecorator<AllowedOriginType>();
+
+export const AllowedOrigin = (origin: AllowedOriginType) =>
+  SetMetadata(AllowedOriginTypeDecorator, origin);
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -52,19 +59,23 @@ export class OriginGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest<Request>();
-    const allowed = this.reflector.getAllAndOverride<"extension" | undefined>(
-      ALLOWED_ORIGIN,
+    const allowed = this.reflector.getAllAndOverride(
+      AllowedOriginTypeDecorator,
       [context.getHandler(), context.getClass()],
     );
 
-    if (allowed === "extension") {
-      if (req.headers.origin === this.extensionOrigin) return true;
+    const origins = { extension: this.extensionOrigin };
+
+    if (allowed) {
+      if (req.headers.origin === origins[allowed]) return true;
+
       this.forbid();
     }
 
     if (SAFE_METHODS.has(req.method)) return true;
     if (req.headers.authorization !== undefined) return true;
     if (req.headers.origin === this.webOrigin) return true;
+
     this.forbid();
   }
 

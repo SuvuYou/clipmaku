@@ -49,10 +49,14 @@ export class WordLookupController {
   @Get(":videoId/words/:lemma/uses")
   async uses(
     @CurrentUser() user: AuthUser,
-    @ValidParams(getWordUsesRoute) params: RequestParams<typeof getWordUsesRoute>,
+    @ValidParams(getWordUsesRoute)
+    params: RequestParams<typeof getWordUsesRoute>,
   ): Promise<WordUses> {
     const uses = await this.lookups.uses(user.id, params.videoId, params.lemma);
-    if (!uses) throw new NotFoundException({ error: "Video not found" } satisfies ApiError);
+    if (!uses)
+      throw new NotFoundException({
+        error: "Video not found",
+      } satisfies ApiError);
     return uses;
   }
 
@@ -66,9 +70,15 @@ export class WordLookupController {
     const result = await this.lookups.lookup({ userId: user.id, ...params });
     const ms = Math.round(performance.now() - started);
     res.setHeader("Server-Timing", `lookup;dur=${ms}`);
-    if (ms > LOOKUP_BUDGET_MS) this.logger.warn(`Word lookup took ${ms} ms (budget ${LOOKUP_BUDGET_MS} ms)`);
+    if (ms > LOOKUP_BUDGET_MS)
+      this.logger.warn(
+        `Word lookup took ${ms} ms (budget ${LOOKUP_BUDGET_MS} ms)`,
+      );
     else this.logger.debug(`Word lookup ${ms} ms`);
-    if (!result) throw new NotFoundException({ error: "Word not found" } satisfies ApiError);
+    if (!result)
+      throw new NotFoundException({
+        error: "Word not found",
+      } satisfies ApiError);
     void this.usage.count(user.id, "lookups");
     return result;
   }
@@ -80,29 +90,43 @@ export class WordLookupController {
     @ValidParams(saveWordRoute) params: RequestParams<typeof saveWordRoute>,
   ): Promise<SavedWord> {
     const saved = await this.saves.save({ userId: user.id, ...params });
-    if (!saved) throw new NotFoundException({ error: "Word not found" } satisfies ApiError);
+    if (!saved)
+      throw new NotFoundException({
+        error: "Word not found",
+      } satisfies ApiError);
     return saved;
   }
 
   @Get(":videoId/lines/:index/words/:i/sense")
   async sense(
     @CurrentUser() user: AuthUser,
-    @ValidParams(getWordSenseRoute) params: RequestParams<typeof getWordSenseRoute>,
+    @ValidParams(getWordSenseRoute)
+    params: RequestParams<typeof getWordSenseRoute>,
   ): Promise<WordSense> {
     const sense = await this.senses.get({ userId: user.id, ...params });
-    if (!sense) throw new NotFoundException({ error: "Word not found" } satisfies ApiError);
+    if (!sense)
+      throw new NotFoundException({
+        error: "Word not found",
+      } satisfies ApiError);
     return sense;
   }
 
   @Put(":videoId/lines/:index/words/:i/sense")
   async setSense(
     @CurrentUser() user: AuthUser,
-    @ValidParams(setWordSenseRoute) params: RequestParams<typeof setWordSenseRoute>,
+    @ValidParams(setWordSenseRoute)
+    params: RequestParams<typeof setWordSenseRoute>,
     @ValidBody(setWordSenseRoute) body: RequestBody<typeof setWordSenseRoute>,
   ): Promise<WordSense> {
     const sense = await this.senses.set({ userId: user.id, ...params }, body);
-    if (sense === "invalid") throw new BadRequestException({ error: "That meaning isn't in the dictionary" } satisfies ApiError);
-    if (!sense) throw new NotFoundException({ error: "Word not found" } satisfies ApiError);
+    if (sense === "invalid")
+      throw new BadRequestException({
+        error: "That meaning isn't in the dictionary",
+      } satisfies ApiError);
+    if (!sense)
+      throw new NotFoundException({
+        error: "Word not found",
+      } satisfies ApiError);
     return sense;
   }
 }

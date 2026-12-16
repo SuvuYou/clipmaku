@@ -9,7 +9,13 @@ import { WordConnectionsService } from "./word-connections.service";
 
 @Module({
   controllers: [VocabularyController, SavedWordsController],
-  providers: [SavedWordsRepository, VocabularyRepository, VocabularyWordService, WordConnectionsRepository, WordConnectionsService],
+  providers: [
+    SavedWordsRepository,
+    VocabularyRepository,
+    VocabularyWordService,
+    WordConnectionsRepository,
+    WordConnectionsService,
+  ],
   exports: [VocabularyRepository],
 })
 export class VocabularyModule {}

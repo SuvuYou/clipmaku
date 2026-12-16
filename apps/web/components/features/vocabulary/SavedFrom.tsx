@@ -11,7 +11,13 @@ import MarkedSentence from "./MarkedSentence";
 
 const ROW = "flex-nowrap items-start gap-2.5 text-left hover:bg-raised-2";
 
-function Place({ place, language }: { place: ReviewConnection; language: string }) {
+function Place({
+  place,
+  language,
+}: {
+  place: ReviewConnection;
+  language: string;
+}) {
   return (
     <>
       <Play className="mt-1 size-3.5 shrink-0 text-text-3" aria-hidden="true" />
@@ -20,7 +26,8 @@ function Place({ place, language }: { place: ReviewConnection; language: string 
           <MarkedSentence text={place.sentence} marks={place.highlight} />
         </span>
         <span className="truncate text-xs text-text-3">
-          <span className="font-mono">{formatTime(place.start_ms)}</span> · {place.video_title}
+          <span className="font-mono">{formatTime(place.start_ms)}</span> ·{" "}
+          {place.video_title}
         </span>
       </span>
     </>
@@ -39,15 +46,21 @@ export default function SavedFrom({
   onSeek(ms: number): void;
 }) {
   const word = useVocabularyWord(wordId);
-  if (word.isPending) return <Skeleton className="h-14 w-full rounded-lg" aria-hidden="true" />;
+  if (word.isPending)
+    return <Skeleton className="h-14 w-full rounded-lg" aria-hidden="true" />;
   const places = word.data?.places ?? [];
   if (places.length === 0) return null;
   const more = (word.data?.places_total ?? 0) - places.length;
   return (
     <section aria-label="Saved from" className="flex flex-col gap-2">
       <span className="flex items-center justify-between px-1 pt-1">
-        <h3 className="text-xs font-semibold tracking-wide text-text-3">Saved from</h3>
-        <Link href={`/dashboard/vocabulary/${wordId}/connections`} className="text-xs text-accent-text hover:underline">
+        <h3 className="text-xs font-semibold tracking-wide text-text-3">
+          Saved from
+        </h3>
+        <Link
+          href={`/dashboard/vocabulary/${wordId}/connections`}
+          className="text-xs text-accent-text hover:underline"
+        >
           All places
         </Link>
       </span>
@@ -67,14 +80,20 @@ export default function SavedFrom({
                 </Link>
               </Item>
             ) : (
-              <Item variant="muted" size="xs" className="flex-nowrap items-start gap-2.5">
+              <Item
+                variant="muted"
+                size="xs"
+                className="flex-nowrap items-start gap-2.5"
+              >
                 <Place place={place} language={language} />
               </Item>
             )}
           </li>
         ))}
       </ul>
-      {more > 0 && <span className="px-1 text-xs text-text-3">and {more} more</span>}
+      {more > 0 && (
+        <span className="px-1 text-xs text-text-3">and {more} more</span>
+      )}
     </section>
   );
 }

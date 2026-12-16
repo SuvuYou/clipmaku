@@ -1,10 +1,25 @@
-import type { GrammarGender, GrammarPos, NotebookPage, VerbFeature } from "@linguastream/contracts";
+import type {
+  GrammarGender,
+  GrammarPos,
+  NotebookPage,
+  VerbFeature,
+} from "@linguastream/contracts";
 import { ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   GENDER_FILTER_LABELS,
@@ -50,7 +65,10 @@ function GrammarSelect<T extends string>({
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-[13px] text-text-2">{label}</span>
-      <Select value={value ?? ANY} onValueChange={(next) => onChange(next === ANY ? null : (next as T))}>
+      <Select
+        value={value ?? ANY}
+        onValueChange={(next) => onChange(next === ANY ? null : (next as T))}
+      >
         <SelectTrigger aria-label={label} size="sm" className="w-40">
           <SelectValue />
         </SelectTrigger>
@@ -100,7 +118,12 @@ export default function FiltersPopover({
             aria-label="Saved places"
             className="w-full text-[13px]"
             value={filters.saved ?? "any"}
-            onValueChange={(value) => value && onChange({ saved: value === "any" ? null : (value as "yes" | "no") })}
+            onValueChange={(value) =>
+              value &&
+              onChange({
+                saved: value === "any" ? null : (value as "yes" | "no"),
+              })
+            }
           >
             {SAVED.map(([value, label]) => (
               <ToggleGroupItem key={value} value={value} className="flex-1">
@@ -111,9 +134,19 @@ export default function FiltersPopover({
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="notebook-dates">Added between</Label>
-          <DateRangePicker id="notebook-dates" from={filters.from} to={filters.to} onChange={onChange} placeholder="Any time" />
+          <DateRangePicker
+            id="notebook-dates"
+            from={filters.from}
+            to={filters.to}
+            onChange={onChange}
+            placeholder="Any time"
+          />
         </div>
-        <div role="group" aria-labelledby="notebook-grammar" className="flex flex-col gap-2">
+        <div
+          role="group"
+          aria-labelledby="notebook-grammar"
+          className="flex flex-col gap-2"
+        >
           <span id="notebook-grammar" className="text-[13px] font-semibold">
             Grammar
           </span>
@@ -126,7 +159,9 @@ export default function FiltersPopover({
           <GrammarSelect
             label="Gender"
             value={filters.gender}
-            options={Object.entries(GENDER_FILTER_LABELS) as [GrammarGender, string][]}
+            options={
+              Object.entries(GENDER_FILTER_LABELS) as [GrammarGender, string][]
+            }
             onChange={(gender) => onChange(grammarPatch(filters, { gender }))}
           />
           <GrammarSelect

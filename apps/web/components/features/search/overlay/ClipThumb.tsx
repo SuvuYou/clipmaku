@@ -5,7 +5,13 @@ import { Button } from "@/components/ui/button";
 import { coverTint, thumbnailUrl } from "@/lib/library/format";
 import { formatTime } from "@/lib/watch/lines";
 
-export default function ClipThumb({ clip, onPreview }: { clip: SearchClip; onPreview(): void }) {
+export default function ClipThumb({
+  clip,
+  onPreview,
+}: {
+  clip: SearchClip;
+  onPreview(): void;
+}) {
   const [thumbFailed, setThumbFailed] = useState(false);
   return (
     <Button
@@ -26,7 +32,10 @@ export default function ClipThumb({ clip, onPreview }: { clip: SearchClip; onPre
           className="absolute inset-0 size-full object-cover"
         />
       )}
-      <Play aria-hidden="true" className="relative size-4 fill-white text-white drop-shadow" />
+      <Play
+        aria-hidden="true"
+        className="relative size-4 fill-white text-white drop-shadow"
+      />
       <span className="dark absolute right-1 bottom-1 rounded-xs bg-black/70 px-1 font-mono text-[10px]">
         {formatTime(clip.start_ms)}
       </span>

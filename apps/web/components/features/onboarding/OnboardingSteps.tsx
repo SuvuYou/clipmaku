@@ -11,17 +11,28 @@ export default function OnboardingSteps({
   done?: string;
 }) {
   return (
-    <ol aria-label="Steps" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] text-text-3 max-[480px]:gap-x-4">
+    <ol
+      aria-label="Steps"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] text-text-3 max-[480px]:gap-x-4"
+    >
       {STEPS.map((label, i) => {
         const step = i + 1;
         const isDone = step < current;
         const isCurrent = step === current;
         return (
           <li key={label} className="flex items-center gap-2">
-            {i > 0 && <span aria-hidden="true" className="h-px w-4 bg-border max-[480px]:hidden" />}
+            {i > 0 && (
+              <span
+                aria-hidden="true"
+                className="h-px w-4 bg-border max-[480px]:hidden"
+              />
+            )}
             <span
               aria-current={isCurrent ? "step" : undefined}
-              className={cn("flex items-center gap-1.5", isCurrent && "text-foreground")}
+              className={cn(
+                "flex items-center gap-1.5",
+                isCurrent && "text-foreground",
+              )}
             >
               <span
                 aria-hidden="true"

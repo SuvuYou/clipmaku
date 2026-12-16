@@ -15,15 +15,20 @@ import { SavedWordsRepository } from "./saved-words.repository";
 
 @Controller("videos")
 export class SavedWordsController {
-  constructor(@Inject(SavedWordsRepository) private readonly saved: SavedWordsRepository) {}
+  constructor(
+    @Inject(SavedWordsRepository) private readonly saved: SavedWordsRepository,
+  ) {}
 
   @Get(":videoId/saved-words")
   async list(
     @CurrentUser() user: AuthUser,
-    @ValidParams(getSavedWordsRoute) params: RequestParams<typeof getSavedWordsRoute>,
+    @ValidParams(getSavedWordsRoute)
+    params: RequestParams<typeof getSavedWordsRoute>,
   ): Promise<SavedVideoWords> {
     if (!(await this.saved.ownsVideo(user.id, params.videoId)))
-      throw new NotFoundException({ error: "Video not found" } satisfies ApiError);
+      throw new NotFoundException({
+        error: "Video not found",
+      } satisfies ApiError);
     const rows = await this.saved.connections(user.id, params.videoId);
     const seen = new Set<string>();
     const words = rows.flatMap((row) => {

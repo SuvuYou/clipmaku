@@ -28,7 +28,9 @@ export default function ResultsFooter({
         <Kbd>⌘↵</Kbd> make card
       </span>
       <span className="ml-auto font-mono tabular-nums">
-        {pageCount > 1 ? `${from}–${from + shown - 1} of ${total}` : `${total} ${total === 1 ? "clip" : "clips"}`}
+        {pageCount > 1
+          ? `${from}–${from + shown - 1} of ${total}`
+          : `${total} ${total === 1 ? "clip" : "clips"}`}
       </span>
       <Pager page={page} count={pageCount} onChange={onPage} />
     </footer>

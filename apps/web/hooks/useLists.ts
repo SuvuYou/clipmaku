@@ -31,14 +31,16 @@ export function useLists(enabled = true) {
 function useRefreshLists() {
   const queryClient = useQueryClient();
   return () => {
-    for (const key of [listsKey, [NOTEBOOK_KEY], reviewQueueKey]) void queryClient.invalidateQueries({ queryKey: key });
+    for (const key of [listsKey, [NOTEBOOK_KEY], reviewQueueKey])
+      void queryClient.invalidateQueries({ queryKey: key });
   };
 }
 
 export function useCreateList() {
   const refresh = useRefreshLists();
   return useMutation({
-    mutationFn: (list: CreateList) => apiRequest(createListRoute, { body: list }),
+    mutationFn: (list: CreateList) =>
+      apiRequest(createListRoute, { body: list }),
     onSuccess: (list) => {
       refresh();
       toast.success(`Created the list "${list.name}"`);
@@ -58,7 +60,8 @@ export function useUpdateList() {
 export function useDeleteList() {
   const refresh = useRefreshLists();
   return useMutation({
-    mutationFn: (list: WordList) => apiRequest(deleteListRoute, { params: { listId: list.id } }),
+    mutationFn: (list: WordList) =>
+      apiRequest(deleteListRoute, { params: { listId: list.id } }),
     onSuccess: (_result, list) => {
       refresh();
       toast.success(`Deleted the list "${list.name}"`);
@@ -72,13 +75,18 @@ export function useSaveCardLayout(listId: string | undefined) {
   const preferences = useUpdatePreferences();
   const list = useMutation({
     mutationFn: (card_layout: CardLayout | null) =>
-      apiRequest(updateListRoute, { params: { listId: listId! }, body: { card_layout } }),
+      apiRequest(updateListRoute, {
+        params: { listId: listId! },
+        body: { card_layout },
+      }),
     onMutate: async (card_layout) => {
       await queryClient.cancelQueries({ queryKey: listsKey });
       const previous = queryClient.getQueryData<WordLists>(listsKey);
       if (previous)
         queryClient.setQueryData<WordLists>(listsKey, {
-          lists: previous.lists.map((l) => (l.id === listId ? { ...l, card_layout } : l)),
+          lists: previous.lists.map((l) =>
+            l.id === listId ? { ...l, card_layout } : l,
+          ),
         });
       return { previous };
     },
@@ -88,5 +96,7 @@ export function useSaveCardLayout(listId: string | undefined) {
     },
   });
   return (layout: CardLayout | null) =>
-    listId ? list.mutate(layout) : layout && preferences.mutate({ card_layout: layout });
+    listId
+      ? list.mutate(layout)
+      : layout && preferences.mutate({ card_layout: layout });
 }

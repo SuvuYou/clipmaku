@@ -24,10 +24,16 @@ function caretAt(x: number, y: number): { node: Node; offset: number } | null {
     return position && { node: position.offsetNode, offset: position.offset };
   }
   const range = doc.caretRangeFromPoint?.(x, y);
-  return range ? { node: range.startContainer, offset: range.startOffset } : null;
+  return range
+    ? { node: range.startContainer, offset: range.startOffset }
+    : null;
 }
 
-function textOffset(container: Element, node: Node, offset: number): number | null {
+function textOffset(
+  container: Element,
+  node: Node,
+  offset: number,
+): number | null {
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
   let before = 0;
   for (let current = walker.nextNode(); current; current = walker.nextNode()) {
@@ -37,7 +43,11 @@ function textOffset(container: Element, node: Node, offset: number): number | nu
   return null;
 }
 
-function rangeOver(container: Element, start: number, end: number): Range | null {
+function rangeOver(
+  container: Element,
+  start: number,
+  end: number,
+): Range | null {
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   let before = 0;
@@ -67,18 +77,25 @@ export function useHoverTip(
 ) {
   const [tip, setTip] = useState<Tip | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const byIndex = useMemo(() => new Map(lines.map((line) => [line.index, line])), [lines]);
+  const byIndex = useMemo(
+    () => new Map(lines.map((line) => [line.index, line])),
+    [lines],
+  );
   const ranges = useRef(new Map<number, WordRange[]>());
 
   useEffect(() => ranges.current.clear(), [lines]);
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const find = useCallback(
     (x: number, y: number): Tip | null => {
       const caret = caretAt(x, y);
-      const container = caret?.node.parentElement?.closest<HTMLElement>("[data-line]");
+      const container =
+        caret?.node.parentElement?.closest<HTMLElement>("[data-line]");
       if (!caret || !container || !translations) return null;
       const line = byIndex.get(Number(container.dataset.line));
       const offset = line && textOffset(container, caret.node, caret.offset);
@@ -88,8 +105,12 @@ export function useHoverTip(
       for (const at of [offset, offset - 1]) {
         const word = words.find((w) => w.lemma && w.start <= at && at < w.end);
         const text = word?.lemma && translations.get(word.lemma);
-        const rect = word && text && rangeOver(container, word.start, word.end)?.getBoundingClientRect();
-        if (word && text && rect && contains(rect, x, y)) return { word: word.text, text, rect };
+        const rect =
+          word &&
+          text &&
+          rangeOver(container, word.start, word.end)?.getBoundingClientRect();
+        if (word && text && rect && contains(rect, x, y))
+          return { word: word.text, text, rect };
       }
       return null;
     },
@@ -127,5 +148,11 @@ export function useHoverTip(
       document.body,
     );
 
-  return { onPointerMove, onPointerLeave: hide, onScroll: hide, onPointerDown: hide, tip: element };
+  return {
+    onPointerMove,
+    onPointerLeave: hide,
+    onScroll: hide,
+    onPointerDown: hide,
+    tip: element,
+  };
 }

@@ -16,9 +16,16 @@ const NATIVE_LANGUAGES: { value: Native; label: string }[] = [
   { value: "uk", label: "Українська" },
 ];
 
-const nativeOf = (user: CurrentUser): Native => (user.native_language === "uk" ? "uk" : "en");
+const nativeOf = (user: CurrentUser): Native =>
+  user.native_language === "uk" ? "uk" : "en";
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border px-4 py-3.5 last:border-b-0">
       <span className="text-sm text-text-2">{label}</span>
@@ -71,7 +78,8 @@ function Form({ user, next }: { user: CurrentUser; next: string | null }) {
         </Button>
         {save.isError && (
           <p role="alert" className="text-[13px] text-destructive">
-            Couldn&apos;t save your languages. Check your connection and try again.
+            Couldn&apos;t save your languages. Check your connection and try
+            again.
           </p>
         )}
       </div>

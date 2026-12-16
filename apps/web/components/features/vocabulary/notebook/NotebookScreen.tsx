@@ -7,14 +7,23 @@ import { useEffect, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useNotebook, useQuickStatus } from "@/hooks/useNotebook";
 import { cn } from "@/lib/utils";
-import { readFilters, writeFilters, type NotebookFilters } from "@/lib/vocabulary/notebook";
+import {
+  readFilters,
+  writeFilters,
+  type NotebookFilters,
+} from "@/lib/vocabulary/notebook";
 import { useNotebookPrefs } from "@/lib/vocabulary/notebook-store";
 import BulkBar from "./BulkBar";
 import EditDrawer from "./EditDrawer";
 import FilterBar from "./FilterBar";
 import ListsRail from "./ListsRail";
 import NotebookFooter from "./NotebookFooter";
-import { NotebookEmpty, NotebookError, NotebookLoading, NotebookNoMatch } from "./NotebookStates";
+import {
+  NotebookEmpty,
+  NotebookError,
+  NotebookLoading,
+  NotebookNoMatch,
+} from "./NotebookStates";
 import SearchBox from "./SearchBox";
 import SortSelect from "./SortSelect";
 import StatusTabs from "./StatusTabs";
@@ -24,10 +33,14 @@ function useUrlFilters() {
   const router = useRouter();
   const pathname = usePathname();
   const filters = readFilters(useSearchParams());
-  const replace = (query: string) => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  const replace = (query: string) =>
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
   return {
     filters,
-    navigate: (patch: Partial<NotebookFilters>) => replace(writeFilters({ ...filters, page: 0, ...patch })),
+    navigate: (patch: Partial<NotebookFilters>) =>
+      replace(writeFilters({ ...filters, page: 0, ...patch })),
     clear: () => replace(""),
   };
 }
@@ -50,7 +63,8 @@ export default function NotebookScreen() {
   useEffect(() => {
     if (selected.size === 0) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) setSelected(new Set());
+      if (event.key === "Escape" && !event.defaultPrevented)
+        setSelected(new Set());
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -77,14 +91,30 @@ export default function NotebookScreen() {
 
   return (
     <section className="mx-auto flex w-full max-w-[1400px] gap-8 p-6 max-[900px]:flex-col max-[900px]:gap-4 max-[560px]:p-4">
-      <ListsRail data={data} current={filters.list} onPick={(list) => navigate({ list })} />
+      <ListsRail
+        data={data}
+        current={filters.list}
+        onPick={(list) => navigate({ list })}
+      />
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="mr-auto text-[26px] leading-tight font-bold">Vocabulary</h1>
-          <SearchBox value={filters.q} onChange={(q) => q !== filters.q && navigate({ q })} />
-          <SortSelect value={filters.sort} onChange={(sort) => navigate({ sort })} />
+          <h1 className="mr-auto text-[26px] leading-tight font-bold">
+            Vocabulary
+          </h1>
+          <SearchBox
+            value={filters.q}
+            onChange={(q) => q !== filters.q && navigate({ q })}
+          />
+          <SortSelect
+            value={filters.sort}
+            onChange={(sort) => navigate({ sort })}
+          />
         </div>
-        <StatusTabs value={filters.status} counts={data?.counts} onChange={(status) => navigate({ status })} />
+        <StatusTabs
+          value={filters.status}
+          counts={data?.counts}
+          onChange={(status) => navigate({ status })}
+        />
         <FilterBar filters={filters} video={data?.video} onChange={navigate} />
 
         {notebook.isPending ? (
@@ -101,15 +131,31 @@ export default function NotebookScreen() {
               <div className="flex items-center gap-3 px-2 text-[13px] text-text-3">
                 <Checkbox
                   aria-label="Select this page"
-                  checked={pageChosen === 0 ? false : pageChosen === pageIds.length ? true : "indeterminate"}
+                  checked={
+                    pageChosen === 0
+                      ? false
+                      : pageChosen === pageIds.length
+                        ? true
+                        : "indeterminate"
+                  }
                   onCheckedChange={(checked) => togglePage(checked === true)}
                 />
                 <span>
-                  {selected.size > 0 ? `${selected.size} selected` : "Select words to change several at once"}
+                  {selected.size > 0
+                    ? `${selected.size} selected`
+                    : "Select words to change several at once"}
                   {full && ` · at most ${BULK_WORDS_MAX} at a time`}
                 </span>
               </div>
-              <ul id="notebook-words" aria-label="Words" aria-busy={notebook.isPlaceholderData} className={cn(notebook.isPlaceholderData && "opacity-60", selected.size > 0 && "pb-24")}>
+              <ul
+                id="notebook-words"
+                aria-label="Words"
+                aria-busy={notebook.isPlaceholderData}
+                className={cn(
+                  notebook.isPlaceholderData && "opacity-60",
+                  selected.size > 0 && "pb-24",
+                )}
+              >
                 {data.items.map((word) => (
                   <WordRow
                     key={word.word_id}
@@ -119,11 +165,16 @@ export default function NotebookScreen() {
                     selected={selected.has(word.word_id)}
                     selectDisabled={full}
                     onSelect={(on) => toggle(word.word_id, on)}
-                    onStatus={(status) => quickStatus.mutate({ wordId: word.word_id, status })}
+                    onStatus={(status) =>
+                      quickStatus.mutate({ wordId: word.word_id, status })
+                    }
                   />
                 ))}
               </ul>
-              <NotebookFooter data={data} onPage={(page) => navigate({ page })} />
+              <NotebookFooter
+                data={data}
+                onPage={(page) => navigate({ page })}
+              />
             </>
           )
         )}

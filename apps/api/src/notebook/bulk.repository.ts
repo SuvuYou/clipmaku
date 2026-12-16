@@ -34,11 +34,21 @@ const CONNECTION = {
 
 @Injectable()
 export class BulkRepository {
-  async setStatus(userId: string, ids: string[], status: WordStatus): Promise<number> {
+  async setStatus(
+    userId: string,
+    ids: string[],
+    status: WordStatus,
+  ): Promise<number> {
     const now = new Date();
     const [changed] = await db.$transaction([
-      db.vocabularyWord.updateMany({ where: { userId, id: { in: ids } }, data: { status, statusSource: "manual" } }),
-      db.vocabularyWord.updateMany({ where: { userId, id: { in: ids }, addedAt: null }, data: { addedAt: now } }),
+      db.vocabularyWord.updateMany({
+        where: { userId, id: { in: ids } },
+        data: { status, statusSource: "manual" },
+      }),
+      db.vocabularyWord.updateMany({
+        where: { userId, id: { in: ids }, addedAt: null },
+        data: { addedAt: now },
+      }),
     ]);
     return changed.count;
   }
@@ -47,8 +57,15 @@ export class BulkRepository {
     return (await db.deck.count({ where: { id: listId, userId } })) > 0;
   }
 
-  async addToList(userId: string, ids: string[], listId: string): Promise<number> {
-    const own = await db.vocabularyWord.findMany({ where: { userId, id: { in: ids } }, select: { id: true } });
+  async addToList(
+    userId: string,
+    ids: string[],
+    listId: string,
+  ): Promise<number> {
+    const own = await db.vocabularyWord.findMany({
+      where: { userId, id: { in: ids } },
+      select: { id: true },
+    });
     const added = await db.deckWord.createMany({
       data: own.map((word) => ({ deckId: listId, wordId: word.id })),
       skipDuplicates: true,
@@ -56,17 +73,32 @@ export class BulkRepository {
     return added.count;
   }
 
-  async removeFromList(userId: string, ids: string[], listId: string): Promise<number> {
-    const removed = await db.deckWord.deleteMany({ where: { deckId: listId, wordId: { in: ids }, word: { userId } } });
+  async removeFromList(
+    userId: string,
+    ids: string[],
+    listId: string,
+  ): Promise<number> {
+    const removed = await db.deckWord.deleteMany({
+      where: { deckId: listId, wordId: { in: ids }, word: { userId } },
+    });
     return removed.count;
   }
 
   async delete(userId: string, ids: string[]): Promise<number> {
-    return (await db.vocabularyWord.deleteMany({ where: { userId, id: { in: ids } } })).count;
+    return (
+      await db.vocabularyWord.deleteMany({ where: { userId, id: { in: ids } } })
+    ).count;
   }
 
   async nativeLanguage(userId: string): Promise<string> {
-    return (await db.user.findUnique({ where: { id: userId }, select: { nativeLanguage: true } }))?.nativeLanguage ?? "en";
+    return (
+      (
+        await db.user.findUnique({
+          where: { id: userId },
+          select: { nativeLanguage: true },
+        })
+      )?.nativeLanguage ?? "en"
+    );
   }
 
   exportWords(userId: string, ids: string[]): Promise<ExportWordRow[]> {
@@ -78,7 +110,11 @@ export class BulkRepository {
         lemma: true,
         ownTranslation: true,
         card: { select: { frontConnection: { select: CONNECTION } } },
-        connections: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1, select: CONNECTION },
+        connections: {
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          take: 1,
+          select: CONNECTION,
+        },
       },
     });
   }

@@ -16,7 +16,9 @@ export function useFullscreen() {
   const supported = useSyncExternalStore(subscribe, isSupported, never);
 
   const toggle = useCallback(() => {
-    const change = isActive() ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    const change = isActive()
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen();
     void change.catch(() => undefined);
   }, []);
 

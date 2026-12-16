@@ -19,7 +19,13 @@ export interface PreviewPlayer {
   pause(): void;
 }
 
-export const LOADING: PreviewInfo = { status: "loading", title: "", author: "", durationMs: null, languages: undefined };
+export const LOADING: PreviewInfo = {
+  status: "loading",
+  title: "",
+  author: "",
+  durationMs: null,
+  languages: undefined,
+};
 
 const NOT_EMBEDDABLE = new Set([101, 150]);
 
@@ -76,7 +82,13 @@ export default function VideoPreview({
           playing = value;
         },
         onError: (code) => {
-          if (!disposed) report.current({ ...LOADING, status: NOT_EMBEDDABLE.has(code) ? "not-embeddable" : "unavailable" });
+          if (!disposed)
+            report.current({
+              ...LOADING,
+              status: NOT_EMBEDDABLE.has(code)
+                ? "not-embeddable"
+                : "unavailable",
+            });
         },
       },
     )
@@ -96,7 +108,10 @@ export default function VideoPreview({
           };
         }
       })
-      .catch(() => !disposed && report.current({ ...LOADING, status: "unavailable" }));
+      .catch(
+        () =>
+          !disposed && report.current({ ...LOADING, status: "unavailable" }),
+      );
 
     return () => {
       disposed = true;
@@ -106,5 +121,11 @@ export default function VideoPreview({
     };
   }, [factory, youtubeVideoId, playerRef]);
 
-  return <div ref={hostRef} aria-label="Video preview" className="aspect-video w-full overflow-hidden rounded-xl bg-inset" />;
+  return (
+    <div
+      ref={hostRef}
+      aria-label="Video preview"
+      className="aspect-video w-full overflow-hidden rounded-xl bg-inset"
+    />
+  );
 }

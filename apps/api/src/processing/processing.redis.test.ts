@@ -6,7 +6,10 @@ import { firstValueFrom, take, toArray } from "rxjs";
 import { ProcessingError } from "./processing-error";
 import { ProcessingEvents } from "./processing-events";
 import { ProcessingQueue } from "./processing-queue";
-import type { ProcessingRepository, TrackSummary } from "./processing.repository";
+import type {
+  ProcessingRepository,
+  TrackSummary,
+} from "./processing.repository";
 import { ProcessingWorker } from "./processing-worker";
 import type { ReanalyseService } from "./reanalyse/reanalyse.service";
 import { PROCESSING_QUEUE } from "./queue-config";
@@ -17,7 +20,10 @@ function testRedisUrl(): string {
   const url = process.env.TEST_REDIS_URL;
   if (!url) throw new Error("TEST_REDIS_URL is not set (see .env.example).");
   const db = new URL(url).pathname.slice(1);
-  if (!db || db === "0") throw new Error("TEST_REDIS_URL must name a Redis database other than 0, e.g. redis://localhost:6379/15");
+  if (!db || db === "0")
+    throw new Error(
+      "TEST_REDIS_URL must name a Redis database other than 0, e.g. redis://localhost:6379/15",
+    );
   return url;
 }
 
@@ -30,12 +36,19 @@ function fakeRepository(tracks: TrackSummary[]) {
   const find = (id: string) => tracks.find((t) => t.trackId === id) ?? null;
   return {
     findTrack: vi.fn(async (id: string) => find(id)),
-    pendingTrackIds: vi.fn(async () => tracks.filter((t) => t.status === "pending").map((t) => t.trackId)),
+    pendingTrackIds: vi.fn(async () =>
+      tracks.filter((t) => t.status === "pending").map((t) => t.trackId),
+    ),
     pendingTranslationTrackIds: vi.fn(async () => pendingTranslations),
     failOpenTranslations: vi.fn(async () => {}),
     newestReadyTracks: vi.fn(async () => withoutCounts),
-    markProcessing: vi.fn(async (id: string) => void (find(id)!.status = "processing")),
-    completeStep: vi.fn(async (id: string, progress: number) => void (find(id)!.progress = progress)),
+    markProcessing: vi.fn(
+      async (id: string) => void (find(id)!.status = "processing"),
+    ),
+    completeStep: vi.fn(
+      async (id: string, progress: number) =>
+        void (find(id)!.progress = progress),
+    ),
     markReady: vi.fn(async (id: string) => void (find(id)!.status = "ready")),
     markFailed: vi.fn(async (id: string) => void (find(id)!.status = "failed")),
   };
@@ -74,10 +87,19 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
     pendingTranslations = [];
     withoutCounts = [];
     index = vi.fn<StepHandler>(async () => {});
-    const repository = fakeRepository(tracks) as unknown as ProcessingRepository;
-    const spend = { canSpend: vi.fn(async () => true), record: vi.fn(async () => {}) };
+    const repository = fakeRepository(
+      tracks,
+    ) as unknown as ProcessingRepository;
+    const spend = {
+      canSpend: vi.fn(async () => true),
+      record: vi.fn(async () => {}),
+    };
     reanalysis = { run: vi.fn<ReanalyseService["run"]>(async () => []) };
-    worker = new ProcessingWorker(new TrackProcessor(repository, { parse, translate, index }, spend), repository, reanalysis);
+    worker = new ProcessingWorker(
+      new TrackProcessor(repository, { parse, translate, index }, spend),
+      repository,
+      reanalysis,
+    );
     queue = new ProcessingQueue();
     events = new ProcessingEvents(repository);
   });
@@ -89,8 +111,13 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
     await redis.quit();
   });
 
-  async function collect(userId: string, count: number): Promise<ProcessingEvent[]> {
-    const received = firstValueFrom(events.forUser(userId).pipe(take(count), toArray()));
+  async function collect(
+    userId: string,
+    count: number,
+  ): Promise<ProcessingEvent[]> {
+    const received = firstValueFrom(
+      events.forUser(userId).pipe(take(count), toArray()),
+    );
     await events.whenListening();
     await new Promise((resolve) => setTimeout(resolve, 200));
     return received;
@@ -139,8 +166,13 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
     await worker.onModuleInit();
     await queue.enqueue(ids(1));
 
-    expect((await failed).at(-1)).toMatchObject({ type: "failed", error_code: "invalid_track" });
-    const bull = new Queue(PROCESSING_QUEUE, { connection: { url: testRedisUrl() } });
+    expect((await failed).at(-1)).toMatchObject({
+      type: "failed",
+      error_code: "invalid_track",
+    });
+    const bull = new Queue(PROCESSING_QUEUE, {
+      connection: { url: testRedisUrl() },
+    });
     const job = await bull.getJob(ids(1));
     expect(await job?.getState()).toBe("failed");
     expect(job?.failedReason).toBe("invalid_track");
@@ -168,7 +200,9 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
     await queue.enqueueTranslation(ids(1));
 
     for (const received of await Promise.all([one, two])) {
-      expect(received.map((e) => (e.type === "step" ? e.step : e.type))).toEqual(["translate", "ready"]);
+      expect(
+        received.map((e) => (e.type === "step" ? e.step : e.type)),
+      ).toEqual(["translate", "ready"]);
     }
     expect(translate).toHaveBeenCalledTimes(2);
     expect(parse).not.toHaveBeenCalled();
@@ -184,8 +218,13 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
     index.mockRejectedValueOnce(new Error("db hiccup"));
     await worker.onModuleInit();
     await worker.backfill;
-    expect(index.mock.calls.map(([context]) => context.trackId)).toEqual([ids(1), ids(2)]);
-    expect(Logger.prototype.log).toHaveBeenCalledWith("Word data checked for 1 of 2 video(s)");
+    expect(index.mock.calls.map(([context]) => context.trackId)).toEqual([
+      ids(1),
+      ids(2),
+    ]);
+    expect(Logger.prototype.log).toHaveBeenCalledWith(
+      "Word data checked for 1 of 2 video(s)",
+    );
   });
 
   it("re-analyses outdated tracks before it checks the word data", async () => {

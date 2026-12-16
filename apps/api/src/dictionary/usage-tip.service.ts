@@ -1,5 +1,15 @@
-import { HttpException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { usageLabels, type SenseRef, type WordUsage } from "@linguastream/contracts";
+import {
+  HttpException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
+import {
+  usageLabels,
+  type SenseRef,
+  type WordUsage,
+} from "@linguastream/contracts";
 import { errorReason } from "../processing/processing-error";
 import { UsageService } from "../usage/usage.service";
 import { DictionaryRepository } from "./dictionary.repository";
@@ -18,22 +28,39 @@ export class UsageTipService {
 
   constructor(
     @Inject(DictionaryRepository)
-    private readonly dictionary: Pick<DictionaryRepository, "fullEntries" | "usageNote" | "saveUsageNote">,
-    @Inject(UsageService) private readonly usage: Pick<UsageService, "startAiCall">,
+    private readonly dictionary: Pick<
+      DictionaryRepository,
+      "fullEntries" | "usageNote" | "saveUsageNote"
+    >,
+    @Inject(UsageService)
+    private readonly usage: Pick<UsageService, "startAiCall">,
     @Inject(WORD_AI) private readonly ai: Pick<WordAi, "usageNote">,
   ) {}
 
   async tip(request: UsageTipRequest): Promise<WordUsage> {
-    const entries = await this.dictionary.fullEntries(request.language, request.lemma);
-    const entry = entries.find((e) => e.word === request.entry_word && e.pos === request.entry_pos);
+    const entries = await this.dictionary.fullEntries(
+      request.language,
+      request.lemma,
+    );
+    const entry = entries.find(
+      (e) => e.word === request.entry_word && e.pos === request.entry_pos,
+    );
     const sense = entry?.senses[request.sense_index];
     if (!entry || !sense) throw new NotFoundException("No such sense");
 
     const labels = usageLabels(sense.tags);
-    if (labels.length > 0) return { tip: { labels, note: null, source: "dictionary" }, reason: null };
+    if (labels.length > 0)
+      return {
+        tip: { labels, note: null, source: "dictionary" },
+        reason: null,
+      };
 
     const key = { word: entry.word, pos: entry.pos, gloss: sense.gloss };
-    const cached = await this.dictionary.usageNote(request.language, request.nativeLanguage, key);
+    const cached = await this.dictionary.usageNote(
+      request.language,
+      request.nativeLanguage,
+      key,
+    );
     if (cached) return { tip: this.aiTip(cached.note), reason: null };
 
     try {
@@ -45,7 +72,12 @@ export class UsageTipService {
     let answer;
     try {
       answer = await this.ai.usageNote(
-        { word: entry.word, pos: entry.pos, gloss: sense.gloss, example: sense.example },
+        {
+          word: entry.word,
+          pos: entry.pos,
+          gloss: sense.gloss,
+          example: sense.example,
+        },
         request.language,
         request.nativeLanguage,
       );
@@ -54,7 +86,12 @@ export class UsageTipService {
       return { tip: null, reason: "unavailable" };
     }
     if (!answer) return { tip: null, reason: "unavailable" };
-    await this.dictionary.saveUsageNote(request.language, request.nativeLanguage, key, answer.note);
+    await this.dictionary.saveUsageNote(
+      request.language,
+      request.nativeLanguage,
+      key,
+      answer.note,
+    );
     return { tip: this.aiTip(answer.note), reason: null };
   }
 

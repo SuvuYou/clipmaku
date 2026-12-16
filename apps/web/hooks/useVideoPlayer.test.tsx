@@ -94,16 +94,28 @@ describe("useVideoPlayer", () => {
     vi.mocked(player.play).mockImplementation(() => {});
 
     act(() => result.current!.toggle());
-    expect(result.current).toMatchObject({ buffering: true, playing: false, started: false });
+    expect(result.current).toMatchObject({
+      buffering: true,
+      playing: false,
+      started: false,
+    });
     act(() => events().onBuffering?.(true));
     expect(result.current!.buffering).toBe(true);
     act(() => events().onPlayingChange(true));
-    expect(result.current).toMatchObject({ buffering: false, playing: true, started: true });
+    expect(result.current).toMatchObject({
+      buffering: false,
+      playing: true,
+      started: true,
+    });
 
     act(() => events().onBuffering?.(true));
     expect(result.current!.buffering).toBe(true);
     act(() => events().onPlayingChange(false));
-    expect(result.current).toMatchObject({ buffering: false, playing: false, started: true });
+    expect(result.current).toMatchObject({
+      buffering: false,
+      playing: false,
+      started: true,
+    });
   });
 
   it("starts at the remembered speed and remembers a new one", async () => {

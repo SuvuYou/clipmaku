@@ -3,10 +3,12 @@ import { describeMorph, flagName, genderName, groupForms } from "./grammar";
 
 describe("grammar helpers", () => {
   it("turns spaCy morphology into words, person and number first", () => {
-    expect(describeMorph("Mood=Ind|Number=Plur|Person=1|Tense=Pres|VerbForm=Fin")).toBe(
-      "1st person · plural · present · indicative",
+    expect(
+      describeMorph("Mood=Ind|Number=Plur|Person=1|Tense=Pres|VerbForm=Fin"),
+    ).toBe("1st person · plural · present · indicative");
+    expect(describeMorph("Case=Dat|Gender=Masc|Number=Sing")).toBe(
+      "singular · dative · masculine",
     );
-    expect(describeMorph("Case=Dat|Gender=Masc|Number=Sing")).toBe("singular · dative · masculine");
     expect(describeMorph("Foreign=Yes")).toBeNull();
     expect(describeMorph(null)).toBeNull();
   });
@@ -23,9 +25,21 @@ describe("grammar helpers", () => {
     expect(
       groupForms([
         { form: "de-conj", pos: "verb", tags: ["table-tags"] },
-        { form: "fange an", pos: "verb", tags: ["first-person", "singular", "present"] },
-        { form: "fangen an", pos: "verb", tags: ["first-person", "plural", "present"] },
-        { form: "fangen an", pos: "verb", tags: ["third-person", "plural", "present"] },
+        {
+          form: "fange an",
+          pos: "verb",
+          tags: ["first-person", "singular", "present"],
+        },
+        {
+          form: "fangen an",
+          pos: "verb",
+          tags: ["first-person", "plural", "present"],
+        },
+        {
+          form: "fangen an",
+          pos: "verb",
+          tags: ["third-person", "plural", "present"],
+        },
         { form: "angefangen", pos: "verb", tags: ["participle", "past"] },
         { form: "angefangen", pos: "verb", tags: ["participle", "past"] },
         { form: "anfang", pos: "verb", tags: [] },

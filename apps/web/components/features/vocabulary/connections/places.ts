@@ -1,4 +1,7 @@
-import type { WordConnection, WordConnectionVideo } from "@linguastream/contracts";
+import type {
+  WordConnection,
+  WordConnectionVideo,
+} from "@linguastream/contracts";
 
 export interface Selected {
   video: WordConnectionVideo;
@@ -8,9 +11,12 @@ export interface Selected {
 export const placeKey = (video: WordConnectionVideo, place: WordConnection) =>
   `${video.video_id ?? "removed"}|${place.id}`;
 
-export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const plural = (n: number, one: string, many = `${one}s`) =>
+  `${n} ${n === 1 ? one : many}`;
 
-export function meaningCounts(places: readonly WordConnection[]): [string, number][] {
+export function meaningCounts(
+  places: readonly WordConnection[],
+): [string, number][] {
   const counts = new Map<string, number>();
   for (const place of places) {
     const gloss = place.meaning?.gloss;

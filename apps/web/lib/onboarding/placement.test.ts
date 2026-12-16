@@ -8,7 +8,11 @@ import {
   rowState,
 } from "./placement";
 
-const band = (from_rank: number, to_rank: number, coverage = 0): PlacementBand => ({
+const band = (
+  from_rank: number,
+  to_rank: number,
+  coverage = 0,
+): PlacementBand => ({
   from_rank,
   to_rank,
   coverage,

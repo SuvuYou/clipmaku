@@ -15,7 +15,12 @@ import {
   type WordLookup,
   type WordPack,
 } from "@linguastream/contracts";
-import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { apiRequest } from "@/lib/api/client";
@@ -23,7 +28,11 @@ import type { WordStatuses, WordTarget } from "@/lib/watch/words";
 
 const packKey = (videoId: string) => ["word-pack", videoId];
 const lookupKey = (videoId: string) => ["word-lookup", videoId];
-const usesKey = (videoId: string, lemma: string | null) => ["word-uses", videoId, lemma];
+const usesKey = (videoId: string, lemma: string | null) => [
+  "word-uses",
+  videoId,
+  lemma,
+];
 export const savedWordsKey = (videoId: string) => ["saved-words", videoId];
 
 export function useSavedWords(videoId: string, enabled: boolean) {
@@ -55,10 +64,16 @@ export function useWordUses(videoId: string, lemma: string | null) {
 
 export function useFetchWordUses(videoId: string) {
   const queryClient = useQueryClient();
-  return useCallback((lemma: string) => queryClient.fetchQuery(usesQuery(videoId, lemma)), [queryClient, videoId]);
+  return useCallback(
+    (lemma: string) => queryClient.fetchQuery(usesQuery(videoId, lemma)),
+    [queryClient, videoId],
+  );
 }
 
-export function useWordStatuses(videoId: string, enabled: boolean): WordStatuses | undefined {
+export function useWordStatuses(
+  videoId: string,
+  enabled: boolean,
+): WordStatuses | undefined {
   const pack = useQuery({
     queryKey: packKey(videoId),
     queryFn: () => apiRequest(getWordPackRoute, { params: { videoId } }),
@@ -67,12 +82,18 @@ export function useWordStatuses(videoId: string, enabled: boolean): WordStatuses
   });
   const words = pack.data?.words;
   return useMemo(
-    () => (words ? new Map(words.map((word) => [word.lemma, word.status])) : undefined),
+    () =>
+      words
+        ? new Map(words.map((word) => [word.lemma, word.status]))
+        : undefined,
     [words],
   );
 }
 
-export function useWordTranslations(videoId: string, enabled: boolean): ReadonlyMap<string, string> | undefined {
+export function useWordTranslations(
+  videoId: string,
+  enabled: boolean,
+): ReadonlyMap<string, string> | undefined {
   const pack = useQuery({
     queryKey: packKey(videoId),
     queryFn: () => apiRequest(getWordPackRoute, { params: { videoId } }),
@@ -103,15 +124,25 @@ export function useWordLookup(videoId: string, target: WordTarget | null) {
   });
 }
 
-function writeStatus(queryClient: QueryClient, videoId: string, { lemma, status }: SetWordStatus) {
-  queryClient.setQueryData<WordPack>(packKey(videoId), (pack) =>
-    pack && {
-      ...pack,
-      words: pack.words.map((word) => (word.lemma === lemma ? { ...word, status } : word)),
-    },
+function writeStatus(
+  queryClient: QueryClient,
+  videoId: string,
+  { lemma, status }: SetWordStatus,
+) {
+  queryClient.setQueryData<WordPack>(
+    packKey(videoId),
+    (pack) =>
+      pack && {
+        ...pack,
+        words: pack.words.map((word) =>
+          word.lemma === lemma ? { ...word, status } : word,
+        ),
+      },
   );
-  queryClient.setQueriesData<WordLookup>({ queryKey: lookupKey(videoId) }, (lookup) =>
-    lookup && lookup.lemma === lemma ? { ...lookup, status } : lookup,
+  queryClient.setQueriesData<WordLookup>(
+    { queryKey: lookupKey(videoId) },
+    (lookup) =>
+      lookup && lookup.lemma === lemma ? { ...lookup, status } : lookup,
   );
 }
 
@@ -119,17 +150,21 @@ export function useSetWordStatus(videoId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (change: SetWordStatus) => apiRequest(setWordStatusRoute, { body: change }),
+    mutationFn: (change: SetWordStatus) =>
+      apiRequest(setWordStatusRoute, { body: change }),
     onMutate: async (change) => {
       await queryClient.cancelQueries({ queryKey: packKey(videoId) });
       const pack = queryClient.getQueryData<WordPack>(packKey(videoId));
-      const lookups = queryClient.getQueriesData<WordLookup>({ queryKey: lookupKey(videoId) });
+      const lookups = queryClient.getQueriesData<WordLookup>({
+        queryKey: lookupKey(videoId),
+      });
       writeStatus(queryClient, videoId, change);
       return { pack, lookups };
     },
     onError: (_error, _change, context) => {
       queryClient.setQueryData(packKey(videoId), context?.pack);
-      for (const [key, data] of context?.lookups ?? []) queryClient.setQueryData(key, data);
+      for (const [key, data] of context?.lookups ?? [])
+        queryClient.setQueryData(key, data);
       toast.error("Couldn't save the word's status");
     },
   });
@@ -147,18 +182,22 @@ export function useSaveWord(videoId: string) {
       writeStatus(queryClient, videoId, saved);
       void queryClient.invalidateQueries({ queryKey: ["vocabulary-word"] });
       void queryClient.invalidateQueries({ queryKey: savedWordsKey(videoId) });
-      queryClient.setQueriesData<WordLookup>({ queryKey: lookupKey(videoId) }, (lookup) =>
-        lookup && lookup.lemma === saved.lemma
-          ? {
-              ...lookup,
-              connections: saved.connections,
-              saved_here: lookup.saved_here || lookup.line_index === target.index,
-            }
-          : lookup,
+      queryClient.setQueriesData<WordLookup>(
+        { queryKey: lookupKey(videoId) },
+        (lookup) =>
+          lookup && lookup.lemma === saved.lemma
+            ? {
+                ...lookup,
+                connections: saved.connections,
+                saved_here:
+                  lookup.saved_here || lookup.line_index === target.index,
+              }
+            : lookup,
       );
       void queryClient.invalidateQueries({
         queryKey: lookupKey(videoId),
-        predicate: (query) => (query.state.data as WordLookup | undefined)?.lemma === saved.lemma,
+        predicate: (query) =>
+          (query.state.data as WordLookup | undefined)?.lemma === saved.lemma,
       });
       toast.success(
         saved.already_saved
@@ -170,9 +209,18 @@ export function useSaveWord(videoId: string) {
   });
 }
 
-const senseKey = (videoId: string, target: WordTarget | null) => ["word-sense", videoId, target?.index, target?.i];
+const senseKey = (videoId: string, target: WordTarget | null) => [
+  "word-sense",
+  videoId,
+  target?.index,
+  target?.i,
+];
 
-export function useWordSense(videoId: string, target: WordTarget | null, enabled: boolean) {
+export function useWordSense(
+  videoId: string,
+  target: WordTarget | null,
+  enabled: boolean,
+) {
   return useQuery({
     queryKey: senseKey(videoId, target),
     queryFn: () =>
@@ -193,8 +241,8 @@ export function useSetWordSense(videoId: string, target: WordTarget | null) {
         params: { videoId, index: String(target!.index), i: String(target!.i) },
         body: choice,
       }),
-    onSuccess: (sense) => queryClient.setQueryData<WordSense>(senseKey(videoId, target), sense),
+    onSuccess: (sense) =>
+      queryClient.setQueryData<WordSense>(senseKey(videoId, target), sense),
     onError: () => toast.error("Couldn't save that meaning"),
   });
 }
-

@@ -3,7 +3,9 @@ export const kaikki = {
     lang_code: "de",
     word: "Hund",
     pos: "noun",
-    head_templates: [{ expansion: "Hund m (strong, genitive Hundes or Hunds, plural Hunde)" }],
+    head_templates: [
+      { expansion: "Hund m (strong, genitive Hundes or Hunds, plural Hunde)" },
+    ],
     forms: [
       { form: "Hunde", tags: ["nominative", "plural"] },
       { form: "Hundes", tags: ["genitive", "singular"] },
@@ -34,7 +36,10 @@ export const kaikki = {
       { name: "inh", args: { "1": "de", "2": "gmh", "3": "anevāhen" } },
       { name: "af", args: { "1": "de", "2": "an-", "3": "fangen" } },
     ],
-    related: [{ word: "Anfang", tags: ["masculine"] }, { word: "von vorn anfangen" }],
+    related: [
+      { word: "Anfang", tags: ["masculine"] },
+      { word: "von vorn anfangen" },
+    ],
     synonyms: [{ word: "beginnen", english: "less frequent in common speech" }],
     forms: [
       { form: "fängt an", tags: ["present", "singular", "third-person"] },
@@ -42,7 +47,10 @@ export const kaikki = {
       { form: "haben", tags: ["auxiliary", "perfect"] },
     ],
     senses: [
-      { glosses: ["to begin, to start"], examples: [{ text: "Wir fangen an.", translation: "We start." }] },
+      {
+        glosses: ["to begin, to start"],
+        examples: [{ text: "Wir fangen an.", translation: "We start." }],
+      },
       { glosses: ["to do (with)"], tags: ["reflexive"] },
     ],
   },
@@ -50,7 +58,10 @@ export const kaikki = {
     lang_code: "de",
     word: "gehen",
     pos: "verb",
-    categories: ["German verbs using sein as auxiliary", { name: "German inseparable verbs" }],
+    categories: [
+      "German verbs using sein as auxiliary",
+      { name: "German inseparable verbs" },
+    ],
     forms: [{ form: "geht", tags: ["present"] }],
     senses: [{ raw_glosses: ["(intransitive) to go"] }],
   },
@@ -60,7 +71,12 @@ export const kaikki = {
     pos: "conj",
     senses: [{ glosses: ["but, however"] }],
   },
-  english: { lang_code: "en", word: "dog", pos: "noun", senses: [{ glosses: ["Hund"] }] },
+  english: {
+    lang_code: "en",
+    word: "dog",
+    pos: "noun",
+    senses: [{ glosses: ["Hund"] }],
+  },
 };
 
 export const kaikkiLines = Object.values(kaikki).map((e) => JSON.stringify(e));

@@ -13,10 +13,28 @@ export type StoredPick = Omit<SensePick, "source"> & { source: "ai" | "user" };
 
 @Injectable()
 export class SenseRepository {
-  async find({ userId, language, lemma, sentenceHash }: SenseKey): Promise<StoredPick | null> {
+  async find({
+    userId,
+    language,
+    lemma,
+    sentenceHash,
+  }: SenseKey): Promise<StoredPick | null> {
     const row = await db.sensePick.findUnique({
-      where: { userId_language_lemma_sentenceHash: { userId, language, lemma, sentenceHash } },
-      select: { entryWord: true, entryPos: true, senseIndex: true, gloss: true, source: true },
+      where: {
+        userId_language_lemma_sentenceHash: {
+          userId,
+          language,
+          lemma,
+          sentenceHash,
+        },
+      },
+      select: {
+        entryWord: true,
+        entryPos: true,
+        senseIndex: true,
+        gloss: true,
+        source: true,
+      },
     });
     return row && toPick(row);
   }
@@ -60,7 +78,13 @@ export class SenseRepository {
   }
 }
 
-function toPick(row: { entryWord: string; entryPos: string; senseIndex: number; gloss: string | null; source: "ai" | "user" }): StoredPick {
+function toPick(row: {
+  entryWord: string;
+  entryPos: string;
+  senseIndex: number;
+  gloss: string | null;
+  source: "ai" | "user";
+}): StoredPick {
   return {
     entry_word: row.entryWord,
     entry_pos: row.entryPos,

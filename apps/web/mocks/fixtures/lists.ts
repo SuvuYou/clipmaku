@@ -1,4 +1,9 @@
-import { LIST_MAX, type CreateList, type UpdateList, type WordList } from "@linguastream/contracts";
+import {
+  LIST_MAX,
+  type CreateList,
+  type UpdateList,
+  type WordList,
+} from "@linguastream/contracts";
 import { MOCK_NOTEBOOK_LISTS } from "./notebook";
 
 const CREATED = "2026-11-20T10:00:00.000Z";
@@ -12,7 +17,17 @@ const SEEDS: [description: string | null, words: number, due: number][] = [
 const seed = (): WordList[] =>
   MOCK_NOTEBOOK_LISTS.map((ref, k) => {
     const [description, words, due] = SEEDS[k]!;
-    return { id: ref.id, name: ref.name, description, icon: ref.icon!, color: ref.color as WordList["color"], words, due, created_at: CREATED, card_layout: null };
+    return {
+      id: ref.id,
+      name: ref.name,
+      description,
+      icon: ref.icon!,
+      color: ref.color as WordList["color"],
+      words,
+      due,
+      created_at: CREATED,
+      card_layout: null,
+    };
   });
 
 let lists = seed();
@@ -34,7 +49,8 @@ export class MockListError extends Error {
   }
 }
 
-const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase("de") === b.trim().toLocaleLowerCase("de");
+const sameName = (a: string, b: string) =>
+  a.trim().toLocaleLowerCase("de") === b.trim().toLocaleLowerCase("de");
 
 function checkName(name: string, except?: string) {
   if (lists.some((list) => list.id !== except && sameName(list.name, name)))
@@ -42,7 +58,8 @@ function checkName(name: string, except?: string) {
 }
 
 export function mockCreateList(input: CreateList): WordList {
-  if (lists.length >= LIST_MAX) throw new MockListError(409, `You can have at most ${LIST_MAX} lists`);
+  if (lists.length >= LIST_MAX)
+    throw new MockListError(409, `You can have at most ${LIST_MAX} lists`);
   checkName(input.name);
   const list: WordList = {
     id: `0190f3c2-7d1a-7c00-8f00-${String(next++).padStart(12, "0")}`,
@@ -59,17 +76,24 @@ export function mockCreateList(input: CreateList): WordList {
   return list;
 }
 
-export function mockUpdateList(listId: string, change: UpdateList): WordList | undefined {
+export function mockUpdateList(
+  listId: string,
+  change: UpdateList,
+): WordList | undefined {
   const list = lists.find((l) => l.id === listId);
   if (!list) return undefined;
   if (change.name !== undefined) checkName(change.name, listId);
   const updated: WordList = {
     ...list,
     ...(change.name !== undefined && { name: change.name.trim() }),
-    ...(change.description !== undefined && { description: change.description?.trim() || null }),
+    ...(change.description !== undefined && {
+      description: change.description?.trim() || null,
+    }),
     ...(change.icon !== undefined && { icon: change.icon }),
     ...(change.color !== undefined && { color: change.color }),
-    ...(change.card_layout !== undefined && { card_layout: change.card_layout }),
+    ...(change.card_layout !== undefined && {
+      card_layout: change.card_layout,
+    }),
   };
   lists = lists.map((l) => (l.id === listId ? updated : l));
   return updated;

@@ -6,17 +6,30 @@ import { ANALYSIS_VERSION } from "./analyse/analysis-version";
 const repo = new ProcessingRepository();
 
 let n = 0;
-async function trackFor(userId?: string, status: "pending" | "processing" | "ready" | "failed" = "pending") {
+async function trackFor(
+  userId?: string,
+  status: "pending" | "processing" | "ready" | "failed" = "pending",
+) {
   n++;
   const owner =
     userId ??
     (
       await db.user.create({
-        data: { firebaseUid: `uid-${n}`, email: `learner-${n}@example.com`, nativeLanguage: "uk", learningLanguage: "de" },
+        data: {
+          firebaseUid: `uid-${n}`,
+          email: `learner-${n}@example.com`,
+          nativeLanguage: "uk",
+          learningLanguage: "de",
+        },
       })
     ).id;
   const video = await db.video.create({
-    data: { userId: owner, youtubeVideoId: `yt-${n}`, title: `Video ${n}`, language: "de" },
+    data: {
+      userId: owner,
+      youtubeVideoId: `yt-${n}`,
+      title: `Video ${n}`,
+      language: "de",
+    },
   });
   return db.track.create({
     data: {
@@ -44,7 +57,9 @@ describe("ProcessingRepository (Postgres)", () => {
       status: "pending",
       progress: 0,
     });
-    expect(await repo.findTrack("0190f3c2-7d1a-7c00-8a00-000000000000")).toBeNull();
+    expect(
+      await repo.findTrack("0190f3c2-7d1a-7c00-8a00-000000000000"),
+    ).toBeNull();
   });
 
   it("only finds a user's own tracks", async () => {
@@ -62,7 +77,9 @@ describe("ProcessingRepository (Postgres)", () => {
     await trackFor(userId, "failed");
     await trackFor(undefined, "pending");
 
-    expect((await repo.unfinishedTracks(userId)).map((t) => t.trackId)).toEqual([pending.id, processing.id]);
+    expect((await repo.unfinishedTracks(userId)).map((t) => t.trackId)).toEqual(
+      [pending.id, processing.id],
+    );
   });
 
   it("lists pending tracks of every user for the worker's start-up sweep", async () => {
@@ -77,14 +94,18 @@ describe("ProcessingRepository (Postgres)", () => {
     await repo.markProcessing(track.id);
     await repo.completeStep(track.id, 2);
     await repo.markFailed(track.id, "internal");
-    expect(await db.track.findUniqueOrThrow({ where: { id: track.id } })).toMatchObject({
+    expect(
+      await db.track.findUniqueOrThrow({ where: { id: track.id } }),
+    ).toMatchObject({
       status: "failed",
       progress: 2,
       errorCode: "internal",
     });
 
     await repo.markPendingAgain(track.id);
-    expect(await db.track.findUniqueOrThrow({ where: { id: track.id } })).toMatchObject({
+    expect(
+      await db.track.findUniqueOrThrow({ where: { id: track.id } }),
+    ).toMatchObject({
       status: "pending",
       progress: 2,
       errorCode: null,
@@ -105,8 +126,13 @@ describe("ProcessingRepository (Postgres)", () => {
     await repo.replaceLines(track.id, lines);
     await repo.replaceLines(track.id, lines);
 
-    const stored = await db.line.findMany({ where: { trackId: track.id }, orderBy: { index: "asc" } });
-    expect(stored.map((l) => [l.index, l.startMs, l.endMs, l.text, l.rawText])).toEqual([
+    const stored = await db.line.findMany({
+      where: { trackId: track.id },
+      orderBy: { index: "asc" },
+    });
+    expect(
+      stored.map((l) => [l.index, l.startMs, l.endMs, l.text, l.rawText]),
+    ).toEqual([
       [0, 0, 1000, "Eins", "Eins"],
       [1, 1000, 2000, "Zwei", "Zwei"],
     ]);
@@ -114,7 +140,9 @@ describe("ProcessingRepository (Postgres)", () => {
 
   it("reads the stored raw track", async () => {
     const track = await trackFor();
-    expect(Buffer.from(await repo.rawJson3(track.id))).toEqual(gzipSync('{"events":[]}'));
+    expect(Buffer.from(await repo.rawJson3(track.id))).toEqual(
+      gzipSync('{"events":[]}'),
+    );
   });
 
   it("saves the normalised text and words of each line, and the edit list on the track", async () => {
@@ -126,27 +154,53 @@ describe("ProcessingRepository (Postgres)", () => {
     const normalisation = {
       version: 1,
       punctuated: false,
-      punctuation: { status: "done" as const, chunks: 1, rejected: 0, failed: 0, salvagedEdits: 0 },
+      punctuation: {
+        status: "done" as const,
+        chunks: 1,
+        rejected: 0,
+        failed: 0,
+        salvagedEdits: 0,
+      },
       join_rule: "off" as const,
-      edits: [{ i: 0, casing: "Ich" }, { i: 2, after: "," }, { i: 5, after: ".", sentenceEnd: true }],
+      edits: [
+        { i: 0, casing: "Ich" },
+        { i: 2, after: "," },
+        { i: 5, after: ".", sentenceEnd: true },
+      ],
       sentence_ends: [5],
     };
     await repo.saveNormalisation(
       track.id,
       [
-        { index: 0, text: "Ich weiß nicht,", words: [{ i: 0, text: "Ich", start_ms: 0 }] },
-        { index: 1, text: "ob das geht.", words: [{ i: 5, text: "geht.", start_ms: 1500, sentence_end: true }] },
+        {
+          index: 0,
+          text: "Ich weiß nicht,",
+          words: [{ i: 0, text: "Ich", start_ms: 0 }],
+        },
+        {
+          index: 1,
+          text: "ob das geht.",
+          words: [{ i: 5, text: "geht.", start_ms: 1500, sentence_end: true }],
+        },
       ],
       normalisation,
     );
 
-    const lines = await db.line.findMany({ where: { trackId: track.id }, orderBy: { index: "asc" } });
+    const lines = await db.line.findMany({
+      where: { trackId: track.id },
+      orderBy: { index: "asc" },
+    });
     expect(lines.map((l) => [l.text, l.rawText])).toEqual([
       ["Ich weiß nicht,", "ich weiß nicht"],
       ["ob das geht.", "ob das geht"],
     ]);
-    expect(lines[1]!.words).toEqual([{ i: 5, text: "geht.", start_ms: 1500, sentence_end: true }]);
-    expect((await db.track.findUniqueOrThrow({ where: { id: track.id } })).normalisation).toEqual(normalisation);
+    expect(lines[1]!.words).toEqual([
+      { i: 5, text: "geht.", start_ms: 1500, sentence_end: true },
+    ]);
+    expect(
+      (await db.track.findUniqueOrThrow({ where: { id: track.id } }))
+        .normalisation,
+    ).toEqual(normalisation);
   });
 
   it("reads each line's words and saves the analysed words and lemma arrays", async () => {
@@ -156,8 +210,21 @@ describe("ProcessingRepository (Postgres)", () => {
       { index: 1, startMs: 1000, endMs: 2000, text: "an." },
     ]);
     const words = [
-      { index: 0, text: "Ich fange", words: [{ i: 0, text: "Ich", start_ms: 0 }, { i: 1, text: "fange", start_ms: 300 }] },
-      { index: 1, text: "an.", words: [{ i: 2, text: "an.", start_ms: 1000, sentence_end: true as const }] },
+      {
+        index: 0,
+        text: "Ich fange",
+        words: [
+          { i: 0, text: "Ich", start_ms: 0 },
+          { i: 1, text: "fange", start_ms: 300 },
+        ],
+      },
+      {
+        index: 1,
+        text: "an.",
+        words: [
+          { i: 2, text: "an.", start_ms: 1000, sentence_end: true as const },
+        ],
+      },
     ];
     await repo.saveNormalisation(track.id, words, {
       version: 1,
@@ -167,20 +234,70 @@ describe("ProcessingRepository (Postgres)", () => {
       edits: [],
       sentence_ends: [2],
     });
-    expect((await repo.lineWords(track.id)).map((l) => l.words.map((w) => w.text))).toEqual([["Ich", "fange"], ["an."]]);
+    expect(
+      (await repo.lineWords(track.id)).map((l) => l.words.map((w) => w.text)),
+    ).toEqual([["Ich", "fange"], ["an."]]);
 
     await repo.saveAnalysis(track.id, [
-      { index: 0, words: [{ i: 0, text: "Ich", start_ms: 0, lemma: "ich", pos: "PRON" }, { i: 1, text: "fange", start_ms: 300, lemma: "anfangen", pos: "VERB" }], lemmas: ["ich", "anfangen"] },
-      { index: 1, words: [{ i: 2, text: "an.", start_ms: 1000, lemma: "anfangen", pos: "ADP", particle_of: 1 }], lemmas: ["anfangen"] },
+      {
+        index: 0,
+        words: [
+          { i: 0, text: "Ich", start_ms: 0, lemma: "ich", pos: "PRON" },
+          {
+            i: 1,
+            text: "fange",
+            start_ms: 300,
+            lemma: "anfangen",
+            pos: "VERB",
+          },
+        ],
+        lemmas: ["ich", "anfangen"],
+      },
+      {
+        index: 1,
+        words: [
+          {
+            i: 2,
+            text: "an.",
+            start_ms: 1000,
+            lemma: "anfangen",
+            pos: "ADP",
+            particle_of: 1,
+          },
+        ],
+        lemmas: ["anfangen"],
+      },
     ]);
 
-    const lines = await db.line.findMany({ where: { trackId: track.id }, orderBy: { index: "asc" } });
-    expect(lines.map((l) => l.lemmas)).toEqual([["ich", "anfangen"], ["anfangen"]]);
-    expect(lines[1]!.words).toEqual([{ i: 2, text: "an.", start_ms: 1000, lemma: "anfangen", pos: "ADP", particle_of: 1 }]);
+    const lines = await db.line.findMany({
+      where: { trackId: track.id },
+      orderBy: { index: "asc" },
+    });
+    expect(lines.map((l) => l.lemmas)).toEqual([
+      ["ich", "anfangen"],
+      ["anfangen"],
+    ]);
+    expect(lines[1]!.words).toEqual([
+      {
+        i: 2,
+        text: "an.",
+        start_ms: 1000,
+        lemma: "anfangen",
+        pos: "ADP",
+        particle_of: 1,
+      },
+    ]);
     expect(
-      (await db.line.findMany({ where: { trackId: track.id, lemmas: { has: "anfangen" } } })).map((l) => l.index),
+      (
+        await db.line.findMany({
+          where: { trackId: track.id, lemmas: { has: "anfangen" } },
+        })
+      ).map((l) => l.index),
     ).toEqual([0, 1]);
-    expect((await db.track.findUniqueOrThrow({ where: { id: track.id } })).analysisVersion).toBe(ANALYSIS_VERSION);
+    expect(
+      (await db.track.findUniqueOrThrow({ where: { id: track.id } }))
+        .analysisVersion,
+    ).toBe(ANALYSIS_VERSION);
   });
 
   it("keeps one translation per language and fills its lines, resuming where it stopped", async () => {
@@ -189,17 +306,26 @@ describe("ProcessingRepository (Postgres)", () => {
       { index: 0, startMs: 0, endMs: 900, text: "Hallo zusammen" },
       { index: 1, startMs: 900, endMs: 1800, text: "und willkommen" },
     ]);
-    expect(await repo.translationTarget(track.id)).toEqual({ sourceLanguage: "de", targetLanguage: "uk" });
-    expect(await repo.translationTarget("0190f3c2-7d1a-7c00-8a00-000000000000")).toBeNull();
+    expect(await repo.translationTarget(track.id)).toEqual({
+      sourceLanguage: "de",
+      targetLanguage: "uk",
+    });
+    expect(
+      await repo.translationTarget("0190f3c2-7d1a-7c00-8a00-000000000000"),
+    ).toBeNull();
 
     const id = await repo.startTranslation(track.id, "uk");
     const lines = await repo.translationLines(track.id, id);
-    expect(lines.map(({ index, text, translated }) => ({ index, text, translated }))).toEqual([
+    expect(
+      lines.map(({ index, text, translated }) => ({ index, text, translated })),
+    ).toEqual([
       { index: 0, text: "Hallo zusammen", translated: false },
       { index: 1, text: "und willkommen", translated: false },
     ]);
 
-    await repo.saveLineTranslations(id, [{ lineId: lines[0]!.lineId, text: "Привіт усім" }]);
+    await repo.saveLineTranslations(id, [
+      { lineId: lines[0]!.lineId, text: "Привіт усім" },
+    ]);
     await repo.saveLineTranslations(id, []);
     await repo.finishTranslation(id, {
       status: "failed",
@@ -210,7 +336,9 @@ describe("ProcessingRepository (Postgres)", () => {
       calls: 1,
       costMicroUsd: 10,
     });
-    expect(await db.trackTranslation.findUniqueOrThrow({ where: { id } })).toMatchObject({
+    expect(
+      await db.trackTranslation.findUniqueOrThrow({ where: { id } }),
+    ).toMatchObject({
       language: "uk",
       status: "failed",
       errorCode: "spend_cap",
@@ -218,11 +346,15 @@ describe("ProcessingRepository (Postgres)", () => {
     });
 
     expect(await repo.startTranslation(track.id, "uk")).toBe(id);
-    expect(await db.trackTranslation.findUniqueOrThrow({ where: { id } })).toMatchObject({
+    expect(
+      await db.trackTranslation.findUniqueOrThrow({ where: { id } }),
+    ).toMatchObject({
       status: "processing",
       errorCode: null,
     });
-    expect((await repo.translationLines(track.id, id)).map((l) => l.translated)).toEqual([true, false]);
+    expect(
+      (await repo.translationLines(track.id, id)).map((l) => l.translated),
+    ).toEqual([true, false]);
 
     await repo.saveLineTranslations(id, [
       { lineId: lines[0]!.lineId, text: "Привіт усім!" },
@@ -233,19 +365,30 @@ describe("ProcessingRepository (Postgres)", () => {
       include: { line: { select: { index: true } } },
       orderBy: { line: { index: "asc" } },
     });
-    expect(saved.map((l) => l.text)).toEqual(["Привіт усім!", "і ласкаво просимо"]);
+    expect(saved.map((l) => l.text)).toEqual([
+      "Привіт усім!",
+      "і ласкаво просимо",
+    ]);
 
     const en = await repo.startTranslation(track.id, "en");
     expect(en).not.toBe(id);
-    expect((await repo.translationLines(track.id, en)).map((l) => l.translated)).toEqual([false, false]);
+    expect(
+      (await repo.translationLines(track.id, en)).map((l) => l.translated),
+    ).toEqual([false, false]);
   });
 
   it("finds open translations of ready tracks for the start-up sweep, and fails them", async () => {
     const ready = await trackFor(undefined, "ready");
     const processing = await trackFor(undefined, "processing");
-    await db.trackTranslation.create({ data: { trackId: ready.id, language: "uk", status: "pending" } });
-    await db.trackTranslation.create({ data: { trackId: ready.id, language: "en", status: "processing" } });
-    await db.trackTranslation.create({ data: { trackId: processing.id, language: "uk", status: "pending" } });
+    await db.trackTranslation.create({
+      data: { trackId: ready.id, language: "uk", status: "pending" },
+    });
+    await db.trackTranslation.create({
+      data: { trackId: ready.id, language: "en", status: "processing" },
+    });
+    await db.trackTranslation.create({
+      data: { trackId: processing.id, language: "uk", status: "pending" },
+    });
 
     const ids = await repo.pendingTranslationTrackIds();
     expect(ids).toContain(ready.id);
@@ -254,7 +397,9 @@ describe("ProcessingRepository (Postgres)", () => {
 
     await repo.failOpenTranslations(ready.id);
     expect(
-      (await db.trackTranslation.findMany({ where: { trackId: ready.id } })).map((t) => [t.status, t.errorCode]),
+      (
+        await db.trackTranslation.findMany({ where: { trackId: ready.id } })
+      ).map((t) => [t.status, t.errorCode]),
     ).toEqual([
       ["failed", "internal"],
       ["failed", "internal"],
@@ -277,19 +422,30 @@ describe("ProcessingRepository (Postgres)", () => {
     await repo.saveTranslationProgress(id, 2);
     expect(await repo.openTranslations(userId)).toEqual([
       {
-        track: expect.objectContaining({ trackId: track.id, userId, title: track.video.title, status: "ready" }),
+        track: expect.objectContaining({
+          trackId: track.id,
+          userId,
+          title: track.video.title,
+          status: "ready",
+        }),
         done: 2,
         total: 3,
       },
     ]);
 
-    await db.trackTranslation.update({ where: { id }, data: { status: "ready" } });
+    await db.trackTranslation.update({
+      where: { id },
+      data: { status: "ready" },
+    });
     expect(await repo.openTranslations(userId)).toEqual([]);
   });
 
   it("replaces a video's lemma counts and lists each video's newest ready track", async () => {
     const older = await trackFor(undefined, "ready");
-    await db.track.update({ where: { id: older.id }, data: { createdAt: new Date("2026-11-01") } });
+    await db.track.update({
+      where: { id: older.id },
+      data: { createdAt: new Date("2026-11-01") },
+    });
     const newer = await db.track.create({
       data: {
         videoId: older.videoId,
@@ -315,41 +471,74 @@ describe("ProcessingRepository (Postgres)", () => {
     ]);
     await repo.replaceLemmaCounts(newer.id, [{ lemma: "gehen", count: 3 }]);
     expect(
-      (await db.videoLemmaCount.findMany({ where: { videoId: older.videoId } })).map((c) => [c.lemma, c.count]),
+      (
+        await db.videoLemmaCount.findMany({ where: { videoId: older.videoId } })
+      ).map((c) => [c.lemma, c.count]),
     ).toEqual([["gehen", 3]]);
 
     await repo.replaceLemmaCounts(newer.id, []);
-    expect(await db.videoLemmaCount.count({ where: { videoId: older.videoId } })).toBe(0);
+    expect(
+      await db.videoLemmaCount.count({ where: { videoId: older.videoId } }),
+    ).toBe(0);
   });
 
   describe("re-analysis", () => {
-    async function readyTrack(userId: string | undefined, lemmas: string[], version = 1) {
+    async function readyTrack(
+      userId: string | undefined,
+      lemmas: string[],
+      version = 1,
+    ) {
       const track = await trackFor(userId, "ready");
-      await repo.replaceLines(track.id, [{ index: 0, startMs: 0, endMs: 900, text: lemmas.join(" ") }]);
+      await repo.replaceLines(track.id, [
+        { index: 0, startMs: 0, endMs: 900, text: lemmas.join(" ") },
+      ]);
       await repo.saveAnalysis(track.id, [
         {
           index: 0,
-          words: lemmas.map((lemma, i) => ({ i, text: lemma, start_ms: i * 300, lemma, pos: "VERB" })),
+          words: lemmas.map((lemma, i) => ({
+            i,
+            text: lemma,
+            start_ms: i * 300,
+            lemma,
+            pos: "VERB",
+          })),
           lemmas,
         },
       ]);
-      await db.track.update({ where: { id: track.id }, data: { analysisVersion: version } });
+      await db.track.update({
+        where: { id: track.id },
+        data: { analysisVersion: version },
+      });
       return track;
     }
 
     const analysed = (lemmas: string[]) => [
       {
         index: 0,
-        words: lemmas.map((lemma, i) => ({ i, text: lemma, start_ms: i * 300, lemma, pos: "VERB" })),
+        words: lemmas.map((lemma, i) => ({
+          i,
+          text: lemma,
+          start_ms: i * 300,
+          lemma,
+          pos: "VERB",
+        })),
         lemmas: [...new Set(lemmas)],
       },
     ];
 
-    const status = (userId: string, lemma: string, status: "learning" | "known" = "learning") =>
-      db.vocabularyWord.create({ data: { userId, language: "de", lemma, status, statusSource: "manual" } });
+    const status = (
+      userId: string,
+      lemma: string,
+      status: "learning" | "known" = "learning",
+    ) =>
+      db.vocabularyWord.create({
+        data: { userId, language: "de", lemma, status, statusSource: "manual" },
+      });
 
     const lemmasOf = async (userId: string) =>
-      (await db.vocabularyWord.findMany({ where: { userId } })).map((w) => `${w.lemma}:${w.status}`).sort();
+      (await db.vocabularyWord.findMany({ where: { userId } }))
+        .map((w) => `${w.lemma}:${w.status}`)
+        .sort();
 
     it("lists outdated ready tracks grouped by user and language", async () => {
       const a = await readyTrack(undefined, ["mussen"]);
@@ -368,26 +557,61 @@ describe("ProcessingRepository (Postgres)", () => {
       const track = await readyTrack(undefined, ["mussen"]);
       const translationId = await repo.startTranslation(track.id, "uk");
       const [line] = await repo.translationLines(track.id, translationId);
-      await repo.saveLineTranslations(translationId, [{ lineId: line!.lineId, text: "мушу" }]);
+      await repo.saveLineTranslations(translationId, [
+        { lineId: line!.lineId, text: "мушу" },
+      ]);
 
-      await repo.saveReanalysis(track.video, [{ trackId: track.id, lines: analysed(["müssen"]) }], new Map(), 2);
+      await repo.saveReanalysis(
+        track.video,
+        [{ trackId: track.id, lines: analysed(["müssen"]) }],
+        new Map(),
+        2,
+      );
 
-      const [saved] = await db.line.findMany({ where: { trackId: track.id }, include: { translations: true } });
+      const [saved] = await db.line.findMany({
+        where: { trackId: track.id },
+        include: { translations: true },
+      });
       expect(saved).toMatchObject({ text: "mussen", lemmas: ["müssen"] });
       expect((saved!.words as { lemma: string }[])[0]!.lemma).toBe("müssen");
       expect(saved!.translations.map((t) => t.text)).toEqual(["мушу"]);
-      expect((await db.track.findUniqueOrThrow({ where: { id: track.id } })).analysisVersion).toBe(2);
+      expect(
+        (await db.track.findUniqueOrThrow({ where: { id: track.id } }))
+          .analysisVersion,
+      ).toBe(2);
     });
 
     it("moves statuses to corrected lemmas, but not onto an existing row, an ambiguous or a still used lemma", async () => {
-      const track = await readyTrack(undefined, ["mussen", "vollfreuen", "weiß", "dasein", "durchmuss"]);
+      const track = await readyTrack(undefined, [
+        "mussen",
+        "vollfreuen",
+        "weiß",
+        "dasein",
+        "durchmuss",
+      ]);
       const userId = track.video.userId;
       await readyTrack(userId, ["dasein"], ANALYSIS_VERSION);
-      for (const lemma of ["mussen", "vollfreuen", "weiß", "dasein", "durchmuss"]) await status(userId, lemma);
+      for (const lemma of [
+        "mussen",
+        "vollfreuen",
+        "weiß",
+        "dasein",
+        "durchmuss",
+      ])
+        await status(userId, lemma);
       await status(userId, "durchmüssen", "known");
-      const word = await db.vocabularyWord.findFirstOrThrow({ where: { userId, lemma: "mussen" } });
+      const word = await db.vocabularyWord.findFirstOrThrow({
+        where: { userId, lemma: "mussen" },
+      });
       await db.connection.create({
-        data: { wordId: word.id, youtubeVideoId: "yt", videoTitle: "Video", startMs: 0, endMs: 900, sentence: "Ich muss." },
+        data: {
+          wordId: word.id,
+          youtubeVideoId: "yt",
+          videoTitle: "Video",
+          startMs: 0,
+          endMs: 900,
+          sentence: "Ich muss.",
+        },
       });
       const theirs = await readyTrack(undefined, ["mussen"]);
       await status(theirs.video.userId, "mussen");
@@ -401,7 +625,18 @@ describe("ProcessingRepository (Postgres)", () => {
       ]);
       const moves = await repo.saveReanalysis(
         track.video,
-        [{ trackId: track.id, lines: analysed(["müssen", "freuen", "weiß", "sein", "durchmüssen"]) }],
+        [
+          {
+            trackId: track.id,
+            lines: analysed([
+              "müssen",
+              "freuen",
+              "weiß",
+              "sein",
+              "durchmüssen",
+            ]),
+          },
+        ],
         changes,
         2,
       );
@@ -418,7 +653,10 @@ describe("ProcessingRepository (Postgres)", () => {
         "müssen:learning",
         "weiß:learning",
       ]);
-      expect((await db.connection.findFirstOrThrow({ where: { wordId: word.id } })).sentence).toBe("Ich muss.");
+      expect(
+        (await db.connection.findFirstOrThrow({ where: { wordId: word.id } }))
+          .sentence,
+      ).toBe("Ich muss.");
       expect(await lemmasOf(theirs.video.userId)).toEqual(["mussen:learning"]);
     });
 
@@ -434,8 +672,14 @@ describe("ProcessingRepository (Postgres)", () => {
       );
       expect(moves).toEqual([{ from: "mussen", to: "müssen" }]);
       expect(await lemmasOf(track.video.userId)).toEqual(["mussen:learning"]);
-      expect((await db.line.findFirstOrThrow({ where: { trackId: track.id } })).lemmas).toEqual(["mussen"]);
-      expect((await db.track.findUniqueOrThrow({ where: { id: track.id } })).analysisVersion).toBe(1);
+      expect(
+        (await db.line.findFirstOrThrow({ where: { trackId: track.id } }))
+          .lemmas,
+      ).toEqual(["mussen"]);
+      expect(
+        (await db.track.findUniqueOrThrow({ where: { id: track.id } }))
+          .analysisVersion,
+      ).toBe(1);
     });
   });
 });

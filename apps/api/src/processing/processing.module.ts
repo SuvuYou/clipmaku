@@ -7,7 +7,12 @@ import { ProcessingService } from "./processing.service";
 
 @Module({
   controllers: [ProcessingController],
-  providers: [ProcessingQueue, ProcessingEvents, ProcessingRepository, ProcessingService],
+  providers: [
+    ProcessingQueue,
+    ProcessingEvents,
+    ProcessingRepository,
+    ProcessingService,
+  ],
   exports: [ProcessingService],
 })
 export class ProcessingModule {}

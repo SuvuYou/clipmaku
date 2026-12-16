@@ -4,10 +4,19 @@ import { useState } from "react";
 import WordEditForm from "@/components/features/vocabulary/WordEditForm";
 import StatusPicker from "@/components/features/watch/StatusPicker";
 import { Badge } from "@/components/ui/badge";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NOTEBOOK_KEY, useSetStatus } from "@/hooks/useNotebook";
-import { useUpdateVocabularyWord, useVocabularyWord } from "@/hooks/useVocabulary";
+import {
+  useUpdateVocabularyWord,
+  useVocabularyWord,
+} from "@/hooks/useVocabulary";
 import DeleteWord from "./DeleteWord";
 
 function Lists({ word }: { word: NotebookWord }) {
@@ -29,7 +38,13 @@ function Lists({ word }: { word: NotebookWord }) {
   );
 }
 
-function DrawerBody({ word, onClose }: { word: NotebookWord; onClose(): void }) {
+function DrawerBody({
+  word,
+  onClose,
+}: {
+  word: NotebookWord;
+  onClose(): void;
+}) {
   const detail = useVocabularyWord(word.word_id);
   const update = useUpdateVocabularyWord();
   const setStatus = useSetStatus();
@@ -40,9 +55,15 @@ function DrawerBody({ word, onClose }: { word: NotebookWord; onClose(): void }) 
       <SheetHeader className="p-0">
         <SheetTitle className="flex items-baseline gap-2 text-xl">
           <span lang="de">{word.lemma}</span>
-          {word.pos && <span className="rounded-sm bg-foreground/8 px-1.5 py-0.5 text-[11px] font-normal text-text-2">{word.pos}</span>}
+          {word.pos && (
+            <span className="rounded-sm bg-foreground/8 px-1.5 py-0.5 text-[11px] font-normal text-text-2">
+              {word.pos}
+            </span>
+          )}
         </SheetTitle>
-        <SheetDescription>Edit the word&apos;s status, your translation and your note.</SheetDescription>
+        <SheetDescription>
+          Edit the word&apos;s status, your translation and your note.
+        </SheetDescription>
       </SheetHeader>
       <StatusPicker
         value={status ?? word.status}
@@ -50,7 +71,11 @@ function DrawerBody({ word, onClose }: { word: NotebookWord; onClose(): void }) 
         onChange={(next) => {
           setLocalStatus(next);
           setStatus.mutate(
-            { language: detail.data?.language ?? "de", lemma: word.lemma, status: next },
+            {
+              language: detail.data?.language ?? "de",
+              lemma: word.lemma,
+              status: next,
+            },
             { onError: () => setLocalStatus(null) },
           );
         }}
@@ -66,14 +91,19 @@ function DrawerBody({ word, onClose }: { word: NotebookWord; onClose(): void }) 
           sense={null}
           dictionaryGloss={word.gloss_own ? null : word.gloss}
           language={detail.data.language}
-          front={{ places: detail.data.places, selected: detail.data.front_connection_id }}
+          front={{
+            places: detail.data.places,
+            selected: detail.data.front_connection_id,
+          }}
           saving={update.isPending}
           onSave={(body) =>
             update.mutate(
               { wordId: word.word_id, body },
               {
                 onSuccess: () => {
-                  void queryClient.invalidateQueries({ queryKey: [NOTEBOOK_KEY] });
+                  void queryClient.invalidateQueries({
+                    queryKey: [NOTEBOOK_KEY],
+                  });
                   onClose();
                 },
               },
@@ -87,16 +117,28 @@ function DrawerBody({ word, onClose }: { word: NotebookWord; onClose(): void }) 
         </p>
       )}
       <Lists word={word} />
-      <DeleteWord wordId={word.word_id} lemma={word.lemma} onDeleted={onClose} />
+      <DeleteWord
+        wordId={word.word_id}
+        lemma={word.lemma}
+        onDeleted={onClose}
+      />
     </>
   );
 }
 
-export default function EditDrawer({ word, onClose }: { word: NotebookWord | null; onClose(): void }) {
+export default function EditDrawer({
+  word,
+  onClose,
+}: {
+  word: NotebookWord | null;
+  onClose(): void;
+}) {
   return (
     <Sheet open={word !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="flex w-full flex-col gap-5 overflow-y-auto p-5 sm:max-w-md">
-        {word && <DrawerBody key={word.word_id} word={word} onClose={onClose} />}
+        {word && (
+          <DrawerBody key={word.word_id} word={word} onClose={onClose} />
+        )}
       </SheetContent>
     </Sheet>
   );

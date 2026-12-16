@@ -30,10 +30,17 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const onMocksReady = useCallback(() => setMocksReady(true), []);
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="dark"
+      enableSystem
+      disableTransitionOnChange
+    >
       {mocksReady ? (
         <TooltipProvider>
-          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+          <QueryClientProvider client={queryClient}>
+            {children}
+          </QueryClientProvider>
         </TooltipProvider>
       ) : (
         <MockServiceWorker onReady={onMocksReady} />

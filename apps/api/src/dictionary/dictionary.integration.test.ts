@@ -8,9 +8,27 @@ import { RelatedService } from "./related.service";
 const RELATED = {
   word: "Hund",
   pos: "noun",
-  phrases: [{ word: "auf den Hund kommen", tags: [], note: null, gloss: "to go to the dogs", gloss_source: "ai", rank: null }],
+  phrases: [
+    {
+      word: "auf den Hund kommen",
+      tags: [],
+      note: null,
+      gloss: "to go to the dogs",
+      gloss_source: "ai",
+      rank: null,
+    },
+  ],
   related: [],
-  synonyms: [{ word: "Köter", tags: [], note: null, gloss: "mutt", gloss_source: "dictionary", rank: 9000 }],
+  synonyms: [
+    {
+      word: "Köter",
+      tags: [],
+      note: null,
+      gloss: "mutt",
+      gloss_source: "dictionary",
+      rank: 9000,
+    },
+  ],
   antonyms: [],
 };
 
@@ -47,23 +65,34 @@ describe("dictionary extras API", () => {
     await app.close();
   });
 
-  const auth = (req: request.Test) => req.set("Cookie", "session=valid-session-cookie").set("Origin", TEST_WEB_ORIGIN);
+  const auth = (req: request.Test) =>
+    req
+      .set("Cookie", "session=valid-session-cookie")
+      .set("Origin", TEST_WEB_ORIGIN);
   const server = () => request(app.getHttpServer());
 
   it("serves a lemma's phrases and related words", async () => {
-    const res = await auth(server().get("/api/dictionary/de/Hund/related")).expect(200);
+    const res = await auth(
+      server().get("/api/dictionary/de/Hund/related"),
+    ).expect(200);
     expect(WordRelations.parse(res.body)).toEqual({ entries: [RELATED] });
     expect(related.related).toHaveBeenCalledWith("user-1", "de", "Hund");
     await server().get("/api/dictionary/de/Hund/related").expect(401);
   });
 
   it("serves a lemma's construction in the user's native language, empty for unknown words", async () => {
-    const res = await auth(server().get(`/api/dictionary/de/${encodeURIComponent("anfangen")}/etymology`)).expect(200);
+    const res = await auth(
+      server().get(
+        `/api/dictionary/de/${encodeURIComponent("anfangen")}/etymology`,
+      ),
+    ).expect(200);
     expect(WordEtymology.parse(res.body)).toEqual({ entries: [CONSTRUCTION] });
     expect(repo.etymology).toHaveBeenCalledWith("de", "anfangen", "uk");
     await server().get("/api/dictionary/de/anfangen/etymology").expect(401);
     repo.etymology.mockResolvedValueOnce([]);
-    const empty = await auth(server().get("/api/dictionary/de/Katze/etymology")).expect(200);
+    const empty = await auth(
+      server().get("/api/dictionary/de/Katze/etymology"),
+    ).expect(200);
     expect(empty.body).toEqual({ entries: [] });
   });
 

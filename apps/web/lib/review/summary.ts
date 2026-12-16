@@ -11,7 +11,9 @@ export function formatDuration(ms: number): string {
   if (minutes < 1) return "< 1 min";
   if (minutes < 60) return `${minutes} min`;
   const rest = minutes % 60;
-  return rest ? `${Math.floor(minutes / 60)} h ${rest} min` : `${minutes / 60} h`;
+  return rest
+    ? `${Math.floor(minutes / 60)} h ${rest} min`
+    : `${minutes / 60} h`;
 }
 
 export function endOfTomorrow(now: Date): Date {
@@ -30,6 +32,10 @@ export function missedCards(answers: readonly SessionAnswer[]): ReviewCard[] {
   });
 }
 
-export const timeSpent = (answers: readonly SessionAnswer[]) => answers.reduce((sum, a) => sum + a.durationMs, 0);
+export const timeSpent = (answers: readonly SessionAnswer[]) =>
+  answers.reduce((sum, a) => sum + a.durationMs, 0);
 
-export const ratingCounts = (answers: readonly SessionAnswer[]) => ([1, 2, 3, 4] as const).map((rating) => answers.filter((a) => a.rating === rating).length);
+export const ratingCounts = (answers: readonly SessionAnswer[]) =>
+  ([1, 2, 3, 4] as const).map(
+    (rating) => answers.filter((a) => a.rating === rating).length,
+  );

@@ -2,7 +2,12 @@ import type { PackWord, WordStatus } from "@linguastream/contracts";
 import { describe, expect, it } from "vitest";
 import { SUGGESTED_LIMIT, suggestedWords } from "./suggested";
 
-const word = (lemma: string, count: number, rank: number | null, status: WordStatus = "unknown"): PackWord => ({
+const word = (
+  lemma: string,
+  count: number,
+  rank: number | null,
+  status: WordStatus = "unknown",
+): PackWord => ({
   lemma,
   count,
   rank,
@@ -32,11 +37,18 @@ describe("suggestedWords", () => {
       word("selten", 1, 5001),
       word("egal", 6, 900, "ignored"),
     ];
-    expect(suggestedWords(words).map((w) => w.lemma)).toEqual(["Wecker", "anfangen", "Hafen", "Gleis"]);
+    expect(suggestedWords(words).map((w) => w.lemma)).toEqual([
+      "Wecker",
+      "anfangen",
+      "Hafen",
+      "Gleis",
+    ]);
   });
 
   it("stops at the limit and is empty without words", () => {
-    const many = Array.from({ length: 12 }, (_, i) => word(`w${i}`, 12 - i, 100 + i));
+    const many = Array.from({ length: 12 }, (_, i) =>
+      word(`w${i}`, 12 - i, 100 + i),
+    );
     expect(suggestedWords(many)).toHaveLength(SUGGESTED_LIMIT);
     expect(suggestedWords([])).toEqual([]);
   });

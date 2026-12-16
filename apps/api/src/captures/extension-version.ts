@@ -15,7 +15,10 @@ function parse(version: string | undefined): number[] | null {
   return match ? match.slice(1).map(Number) : null;
 }
 
-export function isSupportedVersion(version: string | undefined, minimum: string): boolean {
+export function isSupportedVersion(
+  version: string | undefined,
+  minimum: string,
+): boolean {
   const v = parse(version);
   const min = parse(minimum);
   if (!v || !min) return false;
@@ -25,10 +28,15 @@ export function isSupportedVersion(version: string | undefined, minimum: string)
   return true;
 }
 
-export function assertSupportedVersion(version: string | undefined, minimum: string): void {
+export function assertSupportedVersion(
+  version: string | undefined,
+  minimum: string,
+): void {
   if (isSupportedVersion(version, minimum)) return;
   throw new HttpException(
-    { error: `Update the extension to version ${minimum} or newer` } satisfies ApiError,
+    {
+      error: `Update the extension to version ${minimum} or newer`,
+    } satisfies ApiError,
     UPGRADE_REQUIRED,
   );
 }

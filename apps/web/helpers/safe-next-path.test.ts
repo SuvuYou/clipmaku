@@ -8,7 +8,16 @@ describe("safeNextPath", () => {
   });
 
   it("falls back to / for anything that could leave the site", () => {
-    for (const next of [null, undefined, "", "https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)", "extension/connect"]) {
+    for (const next of [
+      null,
+      undefined,
+      "",
+      "https://evil.example",
+      "//evil.example",
+      "/\\evil.example",
+      "javascript:alert(1)",
+      "extension/connect",
+    ]) {
       expect(safeNextPath(next)).toBe("/");
     }
   });

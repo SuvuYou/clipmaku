@@ -4,7 +4,11 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { markedPieces } from "@/lib/search/marks";
 import { cn } from "@/lib/utils";
 import { formatTime } from "@/lib/watch/lines";
@@ -30,7 +34,10 @@ function Sentence({ latest }: { latest: NonNullable<NotebookWord["latest"]> }) {
 
 function SavedPlace({ word }: { word: NotebookWord }) {
   const latest = word.latest;
-  if (!latest) return <span className="text-sm text-text-3">Not saved from a video yet.</span>;
+  if (!latest)
+    return (
+      <span className="text-sm text-text-3">Not saved from a video yet.</span>
+    );
   return (
     <>
       <span className="text-sm leading-normal text-text-2">
@@ -50,7 +57,10 @@ function SavedPlace({ word }: { word: NotebookWord }) {
           <span className="font-mono">{formatTime(latest.start_ms)}</span>
         )}
         <span className="truncate">{latest.video_title}</span>
-        <Link href={`/dashboard/vocabulary/${word.word_id}/connections`} className="flex items-center gap-1 text-accent-text hover:underline">
+        <Link
+          href={`/dashboard/vocabulary/${word.word_id}/connections`}
+          className="flex items-center gap-1 text-accent-text hover:underline"
+        >
           <Link2 aria-hidden="true" className="size-3" />
           {word.connections === 1 ? "1 place" : `${word.connections} places`}
         </Link>
@@ -99,7 +109,10 @@ export default function WordRow({
                 aria-label={`Status of ${word.lemma}: ${STATUS_LABELS[word.status]}`}
                 className="-m-1.5 shrink-0"
               >
-                <span aria-hidden="true" className={cn("size-2 rounded-full", STATUS_DOT[word.status])} />
+                <span
+                  aria-hidden="true"
+                  className={cn("size-2 rounded-full", STATUS_DOT[word.status])}
+                />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
@@ -114,7 +127,8 @@ export default function WordRow({
           <span
             className={cn(
               "pl-4 text-[13px] text-text-2 transition-[filter]",
-              hideMeanings && "blur-sm group-focus-within:blur-none group-hover:blur-none",
+              hideMeanings &&
+                "blur-sm group-focus-within:blur-none group-hover:blur-none",
             )}
           >
             {word.gloss}
@@ -125,10 +139,19 @@ export default function WordRow({
       <span className="flex min-w-0 flex-col gap-1 max-[700px]:col-span-2 max-[700px]:col-start-2 max-[700px]:row-start-2">
         <SavedPlace word={word} />
       </span>
-      <span className="pt-0.5 font-mono text-xs text-text-3 tabular-nums max-[700px]:hidden" title="Frequency rank">
+      <span
+        className="pt-0.5 font-mono text-xs text-text-3 tabular-nums max-[700px]:hidden"
+        title="Frequency rank"
+      >
         {word.rank ? `#${word.rank}` : "—"}
       </span>
-      <Button variant="ghost" size="sm" onClick={onEdit} aria-label={`Edit ${word.lemma}`} className="max-[700px]:col-start-3 max-[700px]:row-start-1">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onEdit}
+        aria-label={`Edit ${word.lemma}`}
+        className="max-[700px]:col-start-3 max-[700px]:row-start-1"
+      >
         <Pencil aria-hidden="true" className="size-3.5" />
         Edit
       </Button>

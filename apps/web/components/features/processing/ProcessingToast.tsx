@@ -107,7 +107,13 @@ export default function ProcessingToast({
             “{event.title}”
           </span>
         </p>
-        <Button variant="ghost" size="icon-sm" onClick={onDismiss} aria-label="Close" className="-mt-1 size-7">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onDismiss}
+          aria-label="Close"
+          className="-mt-1 size-7"
+        >
           <X className="size-4" aria-hidden="true" />
         </Button>
       </div>
@@ -164,7 +170,10 @@ export default function ProcessingToast({
       {(event.type === "ready" || canTranslateAgain) && (
         <div className="flex gap-2 pr-2">
           {event.type === "ready" && (
-            <Button asChild className={cn(smallButton, "font-semibold hover:bg-primary/90")}>
+            <Button
+              asChild
+              className={cn(smallButton, "font-semibold hover:bg-primary/90")}
+            >
               <Link href={`/watch/${event.video_id}`}>Open video</Link>
             </Button>
           )}
@@ -174,7 +183,10 @@ export default function ProcessingToast({
                 variant="secondary"
                 onClick={onRetryTranslation}
                 disabled={toast.retrying}
-                className={cn(smallButton, "bg-raised-2 text-foreground hover:bg-raised disabled:opacity-60")}
+                className={cn(
+                  smallButton,
+                  "bg-raised-2 text-foreground hover:bg-raised disabled:opacity-60",
+                )}
               >
                 {toast.retrying ? "Starting…" : "Translate again"}
               </Button>
@@ -196,7 +208,10 @@ export default function ProcessingToast({
                 variant="secondary"
                 onClick={onRetry}
                 disabled={toast.retrying}
-                className={cn(smallButton, "bg-raised-2 text-foreground hover:bg-raised disabled:opacity-60")}
+                className={cn(
+                  smallButton,
+                  "bg-raised-2 text-foreground hover:bg-raised disabled:opacity-60",
+                )}
               >
                 {toast.retrying ? "Retrying…" : "Retry"}
               </Button>

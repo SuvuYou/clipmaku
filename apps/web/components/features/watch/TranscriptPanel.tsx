@@ -29,9 +29,18 @@ import TranscriptLine from "./TranscriptLine";
 import GrammarBar, { type GrammarBarProps } from "./GrammarBar";
 
 export const TEXT_SIZES: Record<TranscriptSize, React.CSSProperties> = {
-  s: { "--transcript-text": "12px", "--transcript-translation": "11px" } as React.CSSProperties,
-  m: { "--transcript-text": "13px", "--transcript-translation": "11.5px" } as React.CSSProperties,
-  l: { "--transcript-text": "15px", "--transcript-translation": "13px" } as React.CSSProperties,
+  s: {
+    "--transcript-text": "12px",
+    "--transcript-translation": "11px",
+  } as React.CSSProperties,
+  m: {
+    "--transcript-text": "13px",
+    "--transcript-translation": "11.5px",
+  } as React.CSSProperties,
+  l: {
+    "--transcript-text": "15px",
+    "--transcript-translation": "13px",
+  } as React.CSSProperties,
 };
 
 export const FOLLOW_PAUSE_MS = 5000;
@@ -118,9 +127,14 @@ export default function TranscriptPanel({
   const currentPos = useClockValue(clock, (ms) => lastStartedIndex(lines, ms));
   const currentIndex = currentPos >= 0 ? lines[currentPos]!.index : -1;
   const currentLine = currentPos >= 0 ? lines[currentPos] : undefined;
-  const starts = useMemo(() => (currentLine ? wordStarts(currentLine) : []), [currentLine]);
+  const starts = useMemo(
+    () => (currentLine ? wordStarts(currentLine) : []),
+    [currentLine],
+  );
   const spoken = useClockValue(clock, (ms) =>
-    markSpoken && currentLine && ms < currentLine.end_ms ? currentWord(starts, ms) : -1,
+    markSpoken && currentLine && ms < currentLine.end_ms
+      ? currentWord(starts, ms)
+      : -1,
   );
   const shown = useMemo(() => filterLines(lines, query), [lines, query]);
   const hover = useHoverTip(lines, translations, video.language);
@@ -364,7 +378,13 @@ export default function TranscriptPanel({
                     readAlong={readAlong}
                     loopMark={loopMark(loop, line.index)}
                     inLoop={inLoop(loop, line.index)}
-                    loopLabel={!loop ? "Loop from here" : loop.b ? "Start a new loop here" : "Loop to here"}
+                    loopLabel={
+                      !loop
+                        ? "Loop from here"
+                        : loop.b
+                          ? "Start a new loop here"
+                          : "Loop to here"
+                    }
                     onLoop={onLoop}
                     onSeek={seekTo}
                     setRef={setRef}

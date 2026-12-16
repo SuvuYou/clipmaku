@@ -48,7 +48,12 @@ export const createCaptureRoute = defineRoute({
       youtube_video_id: z.string().min(1).max(20),
       title: z.string().min(1).max(300),
       channel_name: z.string().max(200).optional(),
-      duration_ms: z.number().int().min(0).max(24 * 60 * 60 * 1000).optional(),
+      duration_ms: z
+        .number()
+        .int()
+        .min(0)
+        .max(24 * 60 * 60 * 1000)
+        .optional(),
       playable_in_embed: z.boolean().optional(),
     }),
     track: z.object({

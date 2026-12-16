@@ -2,10 +2,21 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IDLE_MS, useIdleControls } from "./useIdleControls";
 
-function Bar({ enabled, menuOpen = false }: { enabled: boolean; menuOpen?: boolean }) {
+function Bar({
+  enabled,
+  menuOpen = false,
+}: {
+  enabled: boolean;
+  menuOpen?: boolean;
+}) {
   const { barRef, idle, shift } = useIdleControls(enabled);
   return (
-    <div ref={barRef} data-testid="bar" data-idle={idle || undefined} data-shift={shift}>
+    <div
+      ref={barRef}
+      data-testid="bar"
+      data-idle={idle || undefined}
+      data-shift={shift}
+    >
       <button type="button">Play</button>
       <button type="button" data-state={menuOpen ? "open" : "closed"}>
         Settings
@@ -17,7 +28,9 @@ function Bar({ enabled, menuOpen = false }: { enabled: boolean; menuOpen?: boole
 const bar = () => screen.getByTestId("bar");
 
 function hover(matches: boolean) {
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: matches && query === "(hover: hover)" }));
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: matches && query === "(hover: hover)",
+  }));
 }
 
 beforeEach(() => {

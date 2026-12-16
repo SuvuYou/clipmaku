@@ -2,7 +2,13 @@ import { CONNECTION_LINES } from "../vocabulary/connection-words";
 import { Injectable } from "@nestjs/common";
 import { db } from "@linguastream/db";
 import type { WordStatus } from "@linguastream/contracts";
-import { notebookCounts, notebookPage, type NotebookFilters, type NotebookPageInput, type NotebookRow } from "./notebook.sql";
+import {
+  notebookCounts,
+  notebookPage,
+  type NotebookFilters,
+  type NotebookPageInput,
+  type NotebookRow,
+} from "./notebook.sql";
 
 export interface NotebookWordRow {
   id: string;
@@ -21,7 +27,14 @@ export interface NotebookWordRow {
     sentence: string;
     line: { words: unknown } | null;
   }[];
-  decks: { deck: { id: string; name: string; icon: string | null; color: string | null } }[];
+  decks: {
+    deck: {
+      id: string;
+      name: string;
+      icon: string | null;
+      color: string | null;
+    };
+  }[];
 }
 
 export interface NotebookListRow {
@@ -34,8 +47,13 @@ export interface NotebookListRow {
 
 @Injectable()
 export class NotebookRepository {
-  async languages(userId: string): Promise<{ learningLanguage: string; nativeLanguage: string } | null> {
-    return db.user.findUnique({ where: { id: userId }, select: { learningLanguage: true, nativeLanguage: true } });
+  async languages(
+    userId: string,
+  ): Promise<{ learningLanguage: string; nativeLanguage: string } | null> {
+    return db.user.findUnique({
+      where: { id: userId },
+      select: { learningLanguage: true, nativeLanguage: true },
+    });
   }
 
   page(input: NotebookPageInput): Promise<NotebookRow[]> {
@@ -43,7 +61,9 @@ export class NotebookRepository {
   }
 
   async counts(filters: NotebookFilters): Promise<Map<string, number>> {
-    const rows = await db.$queryRaw<{ status: string; count: number }[]>(notebookCounts(filters));
+    const rows = await db.$queryRaw<{ status: string; count: number }[]>(
+      notebookCounts(filters),
+    );
     return new Map(rows.map((r) => [r.status, r.count]));
   }
 
@@ -74,20 +94,29 @@ export class NotebookRepository {
         },
         decks: {
           orderBy: { deck: { name: "asc" } },
-          select: { deck: { select: { id: true, name: true, icon: true, color: true } } },
+          select: {
+            deck: { select: { id: true, name: true, icon: true, color: true } },
+          },
         },
       },
     });
   }
 
   async vocabularyTotal(userId: string, language: string): Promise<number> {
-    return db.vocabularyWord.count({ where: { userId, language, addedAt: { not: null } } });
+    return db.vocabularyWord.count({
+      where: { userId, language, addedAt: { not: null } },
+    });
   }
 
   video(userId: string, videoId: string) {
     return db.video.findFirst({
       where: { id: videoId, userId },
-      select: { id: true, title: true, youtubeVideoId: true, channelName: true },
+      select: {
+        id: true,
+        title: true,
+        youtubeVideoId: true,
+        channelName: true,
+      },
     });
   }
 
@@ -100,7 +129,11 @@ export class NotebookRepository {
         name: true,
         icon: true,
         color: true,
-        _count: { select: { words: { where: { word: { addedAt: { not: null }, language } } } } },
+        _count: {
+          select: {
+            words: { where: { word: { addedAt: { not: null }, language } } },
+          },
+        },
       },
     });
   }

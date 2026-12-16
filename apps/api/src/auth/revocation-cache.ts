@@ -17,7 +17,10 @@ export class RevocationCache {
 
   constructor(@Inject(FIREBASE_AUTH) private readonly auth: FirebaseAuth) {}
 
-  async check(uid: string, authTimeSec: number): Promise<SessionProblem | null> {
+  async check(
+    uid: string,
+    authTimeSec: number,
+  ): Promise<SessionProblem | null> {
     const entry = await this.lookup(uid);
     if (!entry) return "unknown-user";
     if (entry.disabled) return "disabled";
@@ -31,12 +34,15 @@ export class RevocationCache {
 
   private async lookup(uid: string): Promise<Entry | null> {
     const cached = this.entries.get(uid);
-    if (cached && Date.now() - cached.checkedAt < RevocationCache.TTL_MS) return cached;
+    if (cached && Date.now() - cached.checkedAt < RevocationCache.TTL_MS)
+      return cached;
 
     try {
       const user = await this.auth.getUser(uid);
       const entry: Entry = {
-        validAfterMs: user.tokensValidAfterTime ? Date.parse(user.tokensValidAfterTime) : 0,
+        validAfterMs: user.tokensValidAfterTime
+          ? Date.parse(user.tokensValidAfterTime)
+          : 0,
         disabled: user.disabled,
         checkedAt: Date.now(),
       };

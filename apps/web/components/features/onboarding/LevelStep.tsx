@@ -12,7 +12,11 @@ import BandPicker from "./BandPicker";
 import OnboardingSteps from "./OnboardingSteps";
 import PlacementPreview from "./PlacementPreview";
 
-const LANGUAGE_NAMES: Record<string, string> = { de: "German", en: "English", uk: "Ukrainian" };
+const LANGUAGE_NAMES: Record<string, string> = {
+  de: "German",
+  en: "English",
+  uk: "Ukrainian",
+};
 
 const nameOf = (code: string) => LANGUAGE_NAMES[code] ?? code;
 
@@ -25,7 +29,8 @@ export default function LevelStep({ next }: { next: string | null }) {
   const chosen = picked ?? placement.data?.current_rank ?? null;
 
   const languages =
-    user.data && `Languages: ${nameOf(user.data.learning_language)} → ${nameOf(user.data.native_language)}`;
+    user.data &&
+    `Languages: ${nameOf(user.data.learning_language)} → ${nameOf(user.data.native_language)}`;
 
   const finish = () => {
     if (chosen === null) return;
@@ -45,26 +50,48 @@ export default function LevelStep({ next }: { next: string | null }) {
           Which words do you already know?
         </h1>
         <p className="max-w-[60ch] text-sm text-text-2">
-          Click the last row where you know every word. You can change any word later.
+          Click the last row where you know every word. You can change any word
+          later.
         </p>
       </div>
 
       {placement.data ? (
         <div className="grid items-start gap-5 min-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(300px,1fr)]">
-          <BandPicker bands={placement.data.bands} chosen={chosen} onChoose={setPicked} />
-          <PlacementPreview bands={placement.data.bands} preview={placement.data.preview} chosen={chosen}>
+          <BandPicker
+            bands={placement.data.bands}
+            chosen={chosen}
+            onChoose={setPicked}
+          />
+          <PlacementPreview
+            bands={placement.data.bands}
+            preview={placement.data.preview}
+            chosen={chosen}
+          >
             <div className="flex flex-col gap-2 max-[899px]:fixed max-[899px]:inset-x-0 max-[899px]:bottom-0 max-[899px]:z-10 max-[899px]:border-t max-[899px]:border-border max-[899px]:bg-background max-[899px]:px-4 max-[899px]:py-3">
               <div className="flex gap-2">
                 <Button asChild variant="secondary">
-                  <Link href={next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding"}>Back</Link>
+                  <Link
+                    href={
+                      next
+                        ? `/onboarding?next=${encodeURIComponent(next)}`
+                        : "/onboarding"
+                    }
+                  >
+                    Back
+                  </Link>
                 </Button>
-                <Button className="flex-1" disabled={chosen === null || save.isPending} onClick={finish}>
+                <Button
+                  className="flex-1"
+                  disabled={chosen === null || save.isPending}
+                  onClick={finish}
+                >
                   {save.isPending ? "Saving…" : next ? "Save" : "Continue"}
                 </Button>
               </div>
               {save.isError && (
                 <p role="alert" className="text-[13px] text-destructive">
-                  Couldn&apos;t save your level. Check your connection and try again.
+                  Couldn&apos;t save your level. Check your connection and try
+                  again.
                 </p>
               )}
             </div>
@@ -72,13 +99,19 @@ export default function LevelStep({ next }: { next: string | null }) {
         </div>
       ) : placement.isError ? (
         <div role="alert" className="flex flex-col items-start gap-3">
-          <p className="text-sm text-text-2">Couldn&apos;t load the word lists.</p>
+          <p className="text-sm text-text-2">
+            Couldn&apos;t load the word lists.
+          </p>
           <Button variant="secondary" onClick={() => void placement.refetch()}>
             Try again
           </Button>
         </div>
       ) : (
-        <div className="flex flex-col gap-1.5" aria-busy="true" aria-label="Loading">
+        <div
+          className="flex flex-col gap-1.5"
+          aria-busy="true"
+          aria-label="Loading"
+        >
           {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} className="h-11 rounded-lg" />
           ))}

@@ -5,7 +5,8 @@ import { Popover, RadioGroup } from "radix-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ACCENT, subtitleSwatchColour } from "@/lib/watch/colours";
 
-const colourOf = (id: string) => (id === "accent" ? ACCENT : subtitleSwatchColour(id as SubtitleSwatch));
+const colourOf = (id: string) =>
+  id === "accent" ? ACCENT : subtitleSwatchColour(id as SubtitleSwatch);
 
 export default function SwatchPicker<T extends string>({
   label,
@@ -71,7 +72,9 @@ export default function SwatchPicker<T extends string>({
           onPointerLeave={resetHover}
           className="z-50 flex flex-col gap-2 rounded-[16px] border border-border bg-popover p-3 shadow-float"
         >
-          <span className="text-[13px] font-semibold first-letter:uppercase">{label}</span>
+          <span className="text-[13px] font-semibold first-letter:uppercase">
+            {label}
+          </span>
           <RadioGroup.Root
             aria-label={`Colour for ${label}`}
             value={value}

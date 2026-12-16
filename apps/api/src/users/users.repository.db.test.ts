@@ -7,7 +7,12 @@ let n = 0;
 async function user() {
   n++;
   return db.user.create({
-    data: { firebaseUid: `users-${n}`, email: `users-${n}@example.com`, nativeLanguage: "en", learningLanguage: "de" },
+    data: {
+      firebaseUid: `users-${n}`,
+      email: `users-${n}@example.com`,
+      nativeLanguage: "en",
+      learningLanguage: "de",
+    },
   });
 }
 
@@ -24,8 +29,17 @@ describe("UsersRepository (Postgres)", () => {
   it("changes only the languages it is given, for that user only", async () => {
     const a = await user();
     const b = await user();
-    const updated = await repo.updateLanguages(a.id, { nativeLanguage: "uk", learningLanguage: undefined });
-    expect(updated).toMatchObject({ nativeLanguage: "uk", learningLanguage: "de", uiLanguage: "en" });
-    expect(await repo.findProfile(b.id)).toMatchObject({ nativeLanguage: "en" });
+    const updated = await repo.updateLanguages(a.id, {
+      nativeLanguage: "uk",
+      learningLanguage: undefined,
+    });
+    expect(updated).toMatchObject({
+      nativeLanguage: "uk",
+      learningLanguage: "de",
+      uiLanguage: "en",
+    });
+    expect(await repo.findProfile(b.id)).toMatchObject({
+      nativeLanguage: "en",
+    });
   });
 });

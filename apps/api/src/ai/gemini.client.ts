@@ -7,7 +7,12 @@ const GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash"] as const;
 
 export const GEMINI_TIMEOUT_MS = 90_000;
 
-type RawGeminiError = { status?: number; code?: number; message?: string; name?: string };
+type RawGeminiError = {
+  status?: number;
+  code?: number;
+  message?: string;
+  name?: string;
+};
 
 export class GeminiCallError extends Error {
   readonly code: string;
@@ -27,7 +32,11 @@ export class GeminiCallError extends Error {
 function describeStatus(error: RawGeminiError): number | "timeout" | null {
   const status = error?.status ?? error?.code;
   if (typeof status === "number") return status;
-  if (error?.name === "AbortError" || /timed? ?out|aborted/i.test(error?.message ?? "")) return "timeout";
+  if (
+    error?.name === "AbortError" ||
+    /timed? ?out|aborted/i.test(error?.message ?? "")
+  )
+    return "timeout";
   return null;
 }
 
@@ -38,7 +47,10 @@ function statusOf(error: RawGeminiError) {
 }
 
 function isRateLimit(error: RawGeminiError) {
-  return statusOf(error) === 429 || (error?.message ?? "").includes("RESOURCE_EXHAUSTED");
+  return (
+    statusOf(error) === 429 ||
+    (error?.message ?? "").includes("RESOURCE_EXHAUSTED")
+  );
 }
 
 function isRetryableError(error: RawGeminiError) {
@@ -75,7 +87,9 @@ export class GeminiClient {
     const cost = costMicroUsd(model, input, output);
     onCost?.(cost);
     await this.spend.record(cost).catch((err: unknown) => {
-      this.logger.error(`Spend not recorded: ${err instanceof Error ? err.name : typeof err}`);
+      this.logger.error(
+        `Spend not recorded: ${err instanceof Error ? err.name : typeof err}`,
+      );
     });
   }
 
@@ -100,17 +114,30 @@ export class GeminiClient {
 
       try {
         const model = this.genAI.getGenerativeModel(
-          { model: modelName, ...(options?.systemInstruction && { systemInstruction: options.systemInstruction }) },
+          {
+            model: modelName,
+            ...(options?.systemInstruction && {
+              systemInstruction: options.systemInstruction,
+            }),
+          },
           { timeout: GEMINI_TIMEOUT_MS },
         );
         const result = await model.generateContent({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: {
-            ...(options?.responseMimeType && { responseMimeType: options.responseMimeType }),
-            ...(options?.temperature !== undefined && { temperature: options.temperature }),
+            ...(options?.responseMimeType && {
+              responseMimeType: options.responseMimeType,
+            }),
+            ...(options?.temperature !== undefined && {
+              temperature: options.temperature,
+            }),
           },
         });
-        await this.recordUsage(modelName, result.response.usageMetadata, options?.onCost);
+        await this.recordUsage(
+          modelName,
+          result.response.usageMetadata,
+          options?.onCost,
+        );
         return result.response.text();
       } catch (error) {
         const raw = error as RawGeminiError;
@@ -119,7 +146,12 @@ export class GeminiClient {
         this.logger.warn(`${modelName} failed (status ${status ?? "unknown"})`);
 
         if (!retryable || i === models.length - 1) {
-          throw new GeminiCallError(modelName, status, retryable, isRateLimit(raw));
+          throw new GeminiCallError(
+            modelName,
+            status,
+            retryable,
+            isRateLimit(raw),
+          );
         }
         await sleep(1000);
       }

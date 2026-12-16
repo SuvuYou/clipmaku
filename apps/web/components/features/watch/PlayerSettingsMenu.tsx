@@ -7,7 +7,11 @@ import TranscriptSizeControl from "@/components/features/settings/TranscriptSize
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { NumberInput } from "@/components/ui/number-input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { usePreferences, useUpdatePreferences } from "@/hooks/usePreferences";
@@ -18,13 +22,27 @@ export const LINE_END_MODES = [
   { value: "continue", label: "Normal", Icon: Play },
   { value: "pause", label: "Pause", Icon: Pause },
   { value: "repeat", label: "Repeat", Icon: Repeat },
-] as const satisfies readonly { value: LineEnd; label: string; Icon: unknown }[];
+] as const satisfies readonly {
+  value: LineEnd;
+  label: string;
+  Icon: unknown;
+}[];
 
 function Caption({ children }: { children: React.ReactNode }) {
-  return <span className="flex items-center text-xs font-semibold text-text-3">{children}</span>;
+  return (
+    <span className="flex items-center text-xs font-semibold text-text-3">
+      {children}
+    </span>
+  );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex items-center gap-2.5 border-t border-white/6 px-3 py-2.5 text-sm first:border-t-0">
       <span className="flex-1">{label}</span>
@@ -67,7 +85,13 @@ export default function PlayerSettingsMenu({
           <Settings className="size-5" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent side="top" align="end" sideOffset={10} aria-label="Player settings" className="dark w-[340px] gap-3 rounded-[20px] p-3">
+      <PopoverContent
+        side="top"
+        align="end"
+        sideOffset={10}
+        aria-label="Player settings"
+        className="dark w-[340px] gap-3 rounded-[20px] p-3"
+      >
         <Caption>
           When a line ends
           <Kbd className="ml-auto">R</Kbd>
@@ -81,7 +105,11 @@ export default function PlayerSettingsMenu({
           onValueChange={(value) => value && onLineEnd(value as LineEnd)}
         >
           {LINE_END_MODES.map(({ value, label, Icon }) => (
-            <ToggleGroupItem key={value} value={value} className="h-[70px] rounded-[14px]">
+            <ToggleGroupItem
+              key={value}
+              value={value}
+              className="h-[70px] rounded-[14px]"
+            >
               <Icon className="size-[18px]" aria-hidden="true" />
               {label}
             </ToggleGroupItem>
@@ -97,7 +125,11 @@ export default function PlayerSettingsMenu({
           onValueChange={(value) => value && onRate(Number(value))}
         >
           {SPEEDS.map((speed) => (
-            <ToggleGroupItem key={speed} value={String(speed)} className="rounded-lg px-0">
+            <ToggleGroupItem
+              key={speed}
+              value={String(speed)}
+              className="rounded-lg px-0"
+            >
               {speed === 1 ? "1×" : speed}
             </ToggleGroupItem>
           ))}
@@ -111,7 +143,9 @@ export default function PlayerSettingsMenu({
               min={SUBTITLE_SIZE.min}
               max={SUBTITLE_SIZE.max}
               className="bg-transparent [&_input]:bg-transparent"
-              onValueChange={(size) => save({ subtitle_style: { original: { size } } })}
+              onValueChange={(size) =>
+                save({ subtitle_style: { original: { size } } })
+              }
             />
           </Row>
           <Row label="Translation size">
@@ -121,7 +155,9 @@ export default function PlayerSettingsMenu({
               min={SUBTITLE_SIZE.min}
               max={SUBTITLE_SIZE.max}
               className="bg-transparent [&_input]:bg-transparent"
-              onValueChange={(size) => save({ subtitle_style: { translation: { size } } })}
+              onValueChange={(size) =>
+                save({ subtitle_style: { translation: { size } } })
+              }
             />
           </Row>
           <Row label="Transcript text">
@@ -134,7 +170,9 @@ export default function PlayerSettingsMenu({
             <Switch
               aria-label="Pause while reading subtitles"
               checked={preferences.pause_while_reading}
-              onCheckedChange={(pause_while_reading) => save({ pause_while_reading })}
+              onCheckedChange={(pause_while_reading) =>
+                save({ pause_while_reading })
+              }
             />
           </Row>
           <Row label="Read-along highlight">
@@ -148,7 +186,9 @@ export default function PlayerSettingsMenu({
             <Switch
               aria-label="Translation on hover"
               checked={preferences.hover_translation}
-              onCheckedChange={(hover_translation) => save({ hover_translation })}
+              onCheckedChange={(hover_translation) =>
+                save({ hover_translation })
+              }
             />
           </Row>
         </div>

@@ -27,6 +27,9 @@ export const useSearchOverlay = create<SearchOverlayState>()(
       toggleExact: () => set((state) => ({ exact: !state.exact })),
       setScope: (scope) => set({ scope }),
     }),
-    { name: "linguastream-search", partialize: (state) => ({ exact: state.exact, scope: state.scope }) },
+    {
+      name: "linguastream-search",
+      partialize: (state) => ({ exact: state.exact, scope: state.scope }),
+    },
   ),
 );

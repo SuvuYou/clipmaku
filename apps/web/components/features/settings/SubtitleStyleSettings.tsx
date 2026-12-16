@@ -39,8 +39,16 @@ import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { usePreferences, useUpdatePreferences } from "@/hooks/usePreferences";
-import { SWATCH_COLOURS, subtitleSwatchColour, textColour } from "@/lib/watch/colours";
-import { FONT_LABELS, subtitleStyle, wordInk } from "@/lib/watch/subtitle-style";
+import {
+  SWATCH_COLOURS,
+  subtitleSwatchColour,
+  textColour,
+} from "@/lib/watch/colours";
+import {
+  FONT_LABELS,
+  subtitleStyle,
+  wordInk,
+} from "@/lib/watch/subtitle-style";
 import SwatchPicker from "./SwatchPicker";
 import TranscriptSizeControl from "./TranscriptSizeControl";
 
@@ -69,22 +77,42 @@ export function styleSummary(style: TrackStyle) {
 }
 
 function sameStyle(a: TrackStyle, b: TrackStyle) {
-  return (Object.keys(a) as (keyof TrackStyle)[]).every((key) => a[key] === b[key]);
+  return (Object.keys(a) as (keyof TrackStyle)[]).every(
+    (key) => a[key] === b[key],
+  );
 }
 
-function Row({ label, description, children }: { label: string; description?: string; children: React.ReactNode }) {
+function Row({
+  label,
+  description,
+  children,
+}: {
+  label: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border px-4 py-3 first:border-t-0">
       <div className="flex min-w-0 flex-col">
         <b className="text-sm font-semibold">{label}</b>
-        {description && <span className="text-[13px] text-text-3">{description}</span>}
+        {description && (
+          <span className="text-[13px] text-text-3">{description}</span>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-3">{children}</div>
     </div>
   );
 }
 
-function OpacitySlider({ label, value, onChange }: { label: string; value: number; onChange(value: number): void }) {
+function OpacitySlider({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange(value: number): void;
+}) {
   const [draft, setDraft] = useState<number | null>(null);
   return (
     <>
@@ -101,7 +129,9 @@ function OpacitySlider({ label, value, onChange }: { label: string; value: numbe
           if (next !== undefined && next !== value) onChange(next);
         }}
       />
-      <span className="w-10 text-right font-mono text-xs text-text-2">{draft ?? value}%</span>
+      <span className="w-10 text-right font-mono text-xs text-text-2">
+        {draft ?? value}%
+      </span>
     </>
   );
 }
@@ -115,7 +145,14 @@ function Colour({
   value: SubtitleSwatch;
   onChange(swatch: SubtitleSwatch): void;
 }) {
-  return <SwatchPicker label={label} value={value} onChange={onChange} swatches={SUBTITLE_SWATCHES} />;
+  return (
+    <SwatchPicker
+      label={label}
+      value={value}
+      onChange={onChange}
+      swatches={SUBTITLE_SWATCHES}
+    />
+  );
 }
 
 function WordInkRow({
@@ -126,7 +163,10 @@ function WordInkRow({
   onChange(change: OriginalTrackStyleChange): void;
 }) {
   return (
-    <Row label="Text on coloured words" description="Each word chip uses whichever reads better on it.">
+    <Row
+      label="Text on coloured words"
+      description="Each word chip uses whichever reads better on it."
+    >
       <span className="text-[13px] text-text-3">Light</span>
       <SwatchPicker
         label="light word text"
@@ -172,13 +212,20 @@ function TrackStyleFields({
         <span className="text-[13px] text-text-3">px</span>
       </Row>
       <Row label="Font">
-        <Select value={style.font} onValueChange={(font) => onChange({ font: font as SubtitleFont })}>
+        <Select
+          value={style.font}
+          onValueChange={(font) => onChange({ font: font as SubtitleFont })}
+        >
           <SelectTrigger aria-label={`${name} font`} className="w-32">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {SUBTITLE_FONTS.map((font) => (
-              <SelectItem key={font} value={font} style={{ fontFamily: `var(--font-${font})` }}>
+              <SelectItem
+                key={font}
+                value={font}
+                style={{ fontFamily: `var(--font-${font})` }}
+              >
                 {FONT_LABELS[font]}
               </SelectItem>
             ))}
@@ -194,7 +241,11 @@ function TrackStyleFields({
         </Toggle>
       </Row>
       <Row label="Text colour">
-        <Colour label={`${lower} text`} value={style.colour} onChange={(colour) => onChange({ colour })} />
+        <Colour
+          label={`${lower} text`}
+          value={style.colour}
+          onChange={(colour) => onChange({ colour })}
+        />
       </Row>
       {children}
       <Row label="Background" description="Colour and opacity behind the line.">
@@ -209,12 +260,17 @@ function TrackStyleFields({
           onChange={(background_opacity) => onChange({ background_opacity })}
         />
       </Row>
-      <Row label="Outline" description="Keeps text readable on a light picture.">
+      <Row
+        label="Outline"
+        description="Keeps text readable on a light picture."
+      >
         <ToggleGroup
           type="single"
           aria-label={`${name} outline`}
           value={style.outline}
-          onValueChange={(outline) => outline && onChange({ outline: outline as SubtitleOutline })}
+          onValueChange={(outline) =>
+            outline && onChange({ outline: outline as SubtitleOutline })
+          }
         >
           {OUTLINES.map(({ value, label }) => (
             <ToggleGroupItem key={value} value={value}>
@@ -224,7 +280,12 @@ function TrackStyleFields({
         </ToggleGroup>
       </Row>
       {style.outline !== "none" && (
-        <Row label={style.outline === "shadow" ? "Shadow colour" : "Outline colour"} description="Colour and opacity.">
+        <Row
+          label={
+            style.outline === "shadow" ? "Shadow colour" : "Outline colour"
+          }
+          description="Colour and opacity."
+        >
           <Colour
             label={`${lower} ${style.outline}`}
             value={style.outline_colour}
@@ -243,7 +304,11 @@ function TrackStyleFields({
 
 export default function SubtitleStyleSettings() {
   const preferences = usePreferences();
-  const { subtitle_style: styles, word_colours: colours, transcript_size: transcriptSize } = preferences;
+  const {
+    subtitle_style: styles,
+    word_colours: colours,
+    transcript_size: transcriptSize,
+  } = preferences;
   const { mutate: save } = useUpdatePreferences();
 
   return (
@@ -252,25 +317,45 @@ export default function SubtitleStyleSettings() {
         <h2 id="subtitles-title" className="text-xl font-bold">
           Subtitles
         </h2>
-        <p className="text-[13px] text-text-3">How the subtitle lines on the video look.</p>
+        <p className="text-[13px] text-text-3">
+          How the subtitle lines on the video look.
+        </p>
       </div>
 
-      <Accordion type="multiple" className="gap-2 overflow-visible rounded-none border-0">
+      <Accordion
+        type="multiple"
+        className="gap-2 overflow-visible rounded-none border-0"
+      >
         {(["original", "translation"] as const).map((track) => (
-          <AccordionItem key={track} value={track} className="rounded-xl border-0 bg-raised data-open:bg-raised">
+          <AccordionItem
+            key={track}
+            value={track}
+            className="rounded-xl border-0 bg-raised data-open:bg-raised"
+          >
             <div className="flex items-center pr-3">
               <AccordionTrigger className="gap-3 hover:no-underline">
                 <span className="flex flex-col gap-0.5">
                   <b className="text-sm font-semibold">{TRACKS[track].title}</b>
-                  <span className="text-[13px] font-normal text-text-3">{styleSummary(styles[track])}</span>
+                  <span className="text-[13px] font-normal text-text-3">
+                    {styleSummary(styles[track])}
+                  </span>
                 </span>
               </AccordionTrigger>
               <Button
                 variant="ghost"
                 size="sm"
                 aria-label={`Reset ${track} style`}
-                disabled={sameStyle(styles[track], DEFAULT_PREFERENCES.subtitle_style[track])}
-                onClick={() => save({ subtitle_style: { [track]: DEFAULT_PREFERENCES.subtitle_style[track] } })}
+                disabled={sameStyle(
+                  styles[track],
+                  DEFAULT_PREFERENCES.subtitle_style[track],
+                )}
+                onClick={() =>
+                  save({
+                    subtitle_style: {
+                      [track]: DEFAULT_PREFERENCES.subtitle_style[track],
+                    },
+                  })
+                }
                 className="text-accent-text"
               >
                 Reset
@@ -280,12 +365,16 @@ export default function SubtitleStyleSettings() {
               <TrackStyleFields
                 track={track}
                 style={styles[track]}
-                onChange={(change) => save({ subtitle_style: { [track]: change } })}
+                onChange={(change) =>
+                  save({ subtitle_style: { [track]: change } })
+                }
               >
                 {track === "original" && (
                   <WordInkRow
                     style={styles.original}
-                    onChange={(change) => save({ subtitle_style: { original: change } })}
+                    onChange={(change) =>
+                      save({ subtitle_style: { original: change } })
+                    }
                   />
                 )}
               </TrackStyleFields>
@@ -294,30 +383,53 @@ export default function SubtitleStyleSettings() {
         ))}
       </Accordion>
 
-      <section aria-labelledby="transcript-title" className="flex flex-col gap-2">
-        <h3 id="transcript-title" className="text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">
+      <section
+        aria-labelledby="transcript-title"
+        className="flex flex-col gap-2"
+      >
+        <h3
+          id="transcript-title"
+          className="text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase"
+        >
           Transcript
         </h3>
         <div className="rounded-xl bg-raised">
-          <Row label="Text size" description="Lines in the transcript sidebar. Also in the player settings panel.">
-            <TranscriptSizeControl value={transcriptSize} onChange={(size) => save({ transcript_size: size })} />
+          <Row
+            label="Text size"
+            description="Lines in the transcript sidebar. Also in the player settings panel."
+          >
+            <TranscriptSizeControl
+              value={transcriptSize}
+              onChange={(size) => save({ transcript_size: size })}
+            />
           </Row>
         </div>
       </section>
 
       <section aria-labelledby="playback-title" className="flex flex-col gap-2">
-        <h3 id="playback-title" className="text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">
+        <h3
+          id="playback-title"
+          className="text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase"
+        >
           Playback
         </h3>
         <div className="rounded-xl bg-raised">
-          <Row label="Pause while reading subtitles" description="Pauses while the pointer is over the subtitles.">
+          <Row
+            label="Pause while reading subtitles"
+            description="Pauses while the pointer is over the subtitles."
+          >
             <Switch
               aria-label="Pause while reading subtitles"
               checked={preferences.pause_while_reading}
-              onCheckedChange={(pause_while_reading) => save({ pause_while_reading })}
+              onCheckedChange={(pause_while_reading) =>
+                save({ pause_while_reading })
+              }
             />
           </Row>
-          <Row label="Resume when the pointer leaves" description="Plays on as soon as you move away.">
+          <Row
+            label="Resume when the pointer leaves"
+            description="Plays on as soon as you move away."
+          >
             <Switch
               aria-label="Resume when the pointer leaves"
               checked={preferences.resume_on_leave}
@@ -332,11 +444,21 @@ export default function SubtitleStyleSettings() {
             <Switch
               aria-label="Hide controls when idle"
               checked={preferences.hide_controls_when_idle}
-              onCheckedChange={(hide_controls_when_idle) => save({ hide_controls_when_idle })}
+              onCheckedChange={(hide_controls_when_idle) =>
+                save({ hide_controls_when_idle })
+              }
             />
           </Row>
-          <Row label="When a line ends" description="Keep playing, pause, or repeat the line.">
-            <Select value={preferences.line_end} onValueChange={(line_end) => save({ line_end: line_end as LineEnd })}>
+          <Row
+            label="When a line ends"
+            description="Keep playing, pause, or repeat the line."
+          >
+            <Select
+              value={preferences.line_end}
+              onValueChange={(line_end) =>
+                save({ line_end: line_end as LineEnd })
+              }
+            >
               <SelectTrigger aria-label="When a line ends" className="w-48">
                 <SelectValue />
               </SelectTrigger>
@@ -358,18 +480,35 @@ export default function SubtitleStyleSettings() {
         className="flex flex-col items-center gap-1.5 rounded-xl bg-inset px-4 py-6 text-center"
       >
         <Preview style={styles.original}>
-          Das sollte man <Chip status="learning" colours={colours} style={styles.original}>unbedingt</Chip>{" "}
-          <Chip status="unknown" colours={colours} style={styles.original}>probieren</Chip>.
+          Das sollte man{" "}
+          <Chip status="learning" colours={colours} style={styles.original}>
+            unbedingt
+          </Chip>{" "}
+          <Chip status="unknown" colours={colours} style={styles.original}>
+            probieren
+          </Chip>
+          .
         </Preview>
-        <Preview style={styles.translation}>You should definitely try that.</Preview>
+        <Preview style={styles.translation}>
+          You should definitely try that.
+        </Preview>
       </div>
     </section>
   );
 }
 
-function Preview({ style, children }: { style: TrackStyle; children: React.ReactNode }) {
+function Preview({
+  style,
+  children,
+}: {
+  style: TrackStyle;
+  children: React.ReactNode;
+}) {
   return (
-    <span className="rounded-md px-3 py-1 leading-normal" style={{ ...subtitleStyle(style), fontSize: `${style.size}px` }}>
+    <span
+      className="rounded-md px-3 py-1 leading-normal"
+      style={{ ...subtitleStyle(style), fontSize: `${style.size}px` }}
+    >
       {children}
     </span>
   );
@@ -393,7 +532,11 @@ function Chip({
     colours.mode === "background"
       ? {
           background: chip,
-          color: wordInk(chip, subtitleSwatchColour(style.word_ink_light).bg, subtitleSwatchColour(style.word_ink_dark).bg),
+          color: wordInk(
+            chip,
+            subtitleSwatchColour(style.word_ink_light).bg,
+            subtitleSwatchColour(style.word_ink_dark).bg,
+          ),
         }
       : { color: textColour(colour.swatch) };
   return (

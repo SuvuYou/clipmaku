@@ -1,4 +1,8 @@
-import { parseTranslations, translationInstruction, translationMessage } from "../../ai/prompts/translation";
+import {
+  parseTranslations,
+  translationInstruction,
+  translationMessage,
+} from "../../ai/prompts/translation";
 import { GeminiCallError } from "../../ai/gemini.client";
 import { TranslationProviderError, type Translator } from "./translate";
 
@@ -15,13 +19,19 @@ export interface TextGenerator {
   ): Promise<string>;
 }
 
-export function geminiTranslator(gemini: TextGenerator, model?: string): Translator {
+export function geminiTranslator(
+  gemini: TextGenerator,
+  model?: string,
+): Translator {
   return async (request) => {
     let costMicroUsd = 0;
     let answer: string;
     try {
       answer = await gemini.generateText(translationMessage(request), {
-        systemInstruction: translationInstruction(request.sourceLanguage, request.targetLanguage),
+        systemInstruction: translationInstruction(
+          request.sourceLanguage,
+          request.targetLanguage,
+        ),
         temperature: 0,
         responseMimeType: "application/json",
         onCost: (cost) => {
@@ -31,9 +41,19 @@ export function geminiTranslator(gemini: TextGenerator, model?: string): Transla
       });
     } catch (err) {
       if (err instanceof GeminiCallError)
-        throw new TranslationProviderError(`${err.model} ${err.status ?? "error"}`, err.retryable, err.limited);
-      throw new TranslationProviderError(err instanceof Error ? err.name : "unknown", true);
+        throw new TranslationProviderError(
+          `${err.model} ${err.status ?? "error"}`,
+          err.retryable,
+          err.limited,
+        );
+      throw new TranslationProviderError(
+        err instanceof Error ? err.name : "unknown",
+        true,
+      );
     }
-    return { translations: parseTranslations(answer, request.lines.length), costMicroUsd };
+    return {
+      translations: parseTranslations(answer, request.lines.length),
+      costMicroUsd,
+    };
   };
 }

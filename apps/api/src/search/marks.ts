@@ -19,7 +19,11 @@ export function headlineMarks(headline: string): TextRange[] {
   return marks;
 }
 
-export function wordMarks(text: string, words: readonly StoredWord[], lemmas: ReadonlySet<string>): TextRange[] {
+export function wordMarks(
+  text: string,
+  words: readonly StoredWord[],
+  lemmas: ReadonlySet<string>,
+): TextRange[] {
   const marks: TextRange[] = [];
   let cursor = 0;
   for (const word of words) {
@@ -28,7 +32,11 @@ export function wordMarks(text: string, words: readonly StoredWord[], lemmas: Re
     cursor = at + word.text.length;
     if (!word.lemma || !lemmas.has(word.lemma)) continue;
     const [, before = "", core = ""] = EDGES.exec(word.text) ?? [];
-    if (core) marks.push({ start: at + before.length, end: at + before.length + core.length });
+    if (core)
+      marks.push({
+        start: at + before.length,
+        end: at + before.length + core.length,
+      });
   }
   return marks;
 }
@@ -36,8 +44,14 @@ export function wordMarks(text: string, words: readonly StoredWord[], lemmas: Re
 export function exactMarks(text: string, query: string): TextRange[] {
   const words = query.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   if (words.length === 0) return [];
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${words.join("[^\\p{L}\\p{N}]+")}(?![\\p{L}\\p{N}])`, "giu");
-  return [...text.matchAll(pattern)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+  const pattern = new RegExp(
+    `(?<![\\p{L}\\p{N}])${words.join("[^\\p{L}\\p{N}]+")}(?![\\p{L}\\p{N}])`,
+    "giu",
+  );
+  return [...text.matchAll(pattern)].map((m) => ({
+    start: m.index,
+    end: m.index + m[0].length,
+  }));
 }
 
 export function clipWords(

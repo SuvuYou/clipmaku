@@ -1,4 +1,11 @@
-import { BadRequestException, Controller, Get, Logger, NotFoundException, type INestApplication } from "@nestjs/common";
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Logger,
+  NotFoundException,
+  type INestApplication,
+} from "@nestjs/common";
 import request from "supertest";
 import type { MockInstance } from "vitest";
 import { Public } from "../auth/public.decorator";
@@ -14,10 +21,13 @@ class ErrorsController {
 
   @Get("prisma")
   prisma() {
-    throw Object.assign(new Error("Unique constraint failed on lemma 'geheim'"), {
-      name: "PrismaClientKnownRequestError",
-      code: "P2002",
-    });
+    throw Object.assign(
+      new Error("Unique constraint failed on lemma 'geheim'"),
+      {
+        name: "PrismaClientKnownRequestError",
+        code: "P2002",
+      },
+    );
   }
 
   @Get("own")
@@ -36,7 +46,9 @@ describe("ApiErrorFilter", () => {
   let logged: MockInstance;
 
   beforeEach(async () => {
-    logged = vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+    logged = vi
+      .spyOn(Logger.prototype, "error")
+      .mockImplementation(() => undefined);
     app = await createTestApp({ controllers: [ErrorsController] });
   });
 
@@ -46,7 +58,9 @@ describe("ApiErrorFilter", () => {
   });
 
   it("answers an unexpected error with a bare 500 in the ApiError shape", async () => {
-    const res = await request(app.getHttpServer()).get("/api/test-errors/crash");
+    const res = await request(app.getHttpServer()).get(
+      "/api/test-errors/crash",
+    );
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Internal server error" });
@@ -57,7 +71,10 @@ describe("ApiErrorFilter", () => {
     await request(app.getHttpServer()).get("/api/test-errors/prisma");
 
     const lines = logged.mock.calls.map((call) => call.map(String).join(" "));
-    expect(lines).toEqual(["Unhandled Error", "Unhandled PrismaClientKnownRequestError (P2002)"]);
+    expect(lines).toEqual([
+      "Unhandled Error",
+      "Unhandled PrismaClientKnownRequestError (P2002)",
+    ]);
     expect(lines.join("\n")).not.toMatch(/secret|geheim/);
   });
 
@@ -70,12 +87,18 @@ describe("ApiErrorFilter", () => {
   });
 
   it("turns Nest's own exception bodies into the ApiError shape", async () => {
-    const builtin = await request(app.getHttpServer()).get("/api/test-errors/builtin");
-    const unknownRoute = await request(app.getHttpServer()).get("/api/test-errors/nope");
+    const builtin = await request(app.getHttpServer()).get(
+      "/api/test-errors/builtin",
+    );
+    const unknownRoute = await request(app.getHttpServer()).get(
+      "/api/test-errors/nope",
+    );
 
     expect(builtin.status).toBe(400);
     expect(builtin.body).toEqual({ error: "Pick a list first" });
     expect(unknownRoute.status).toBe(404);
-    expect(unknownRoute.body).toEqual({ error: "Cannot GET /api/test-errors/nope" });
+    expect(unknownRoute.body).toEqual({
+      error: "Cannot GET /api/test-errors/nope",
+    });
   });
 });

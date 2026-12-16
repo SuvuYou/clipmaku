@@ -195,7 +195,10 @@ describe("handler groups", () => {
       method: "PATCH",
       body: JSON.stringify({ native_language: "en" }),
     });
-    expect(await (await fetch(url)).json()).toEqual({ ...mockUser, native_language: "en" });
+    expect(await (await fetch(url)).json()).toEqual({
+      ...mockUser,
+      native_language: "en",
+    });
     resetMockUser();
     expect(await (await fetch(url)).json()).toEqual(mockUser);
   });
@@ -208,11 +211,17 @@ describe("handler groups", () => {
     const before = await (await fetch(url)).json();
     expect(before.bands).toHaveLength(7);
     expect(before.current_rank).toBeNull();
-    const saved = await fetch(new URL(setPlacementRoute.path, location.origin), {
-      method: "PUT",
-      body: JSON.stringify({ rank: 1000 }),
+    const saved = await fetch(
+      new URL(setPlacementRoute.path, location.origin),
+      {
+        method: "PUT",
+        body: JSON.stringify({ rank: 1000 }),
+      },
+    );
+    expect(await saved.json()).toEqual({
+      rank: 1000,
+      known_from_placement: 1000,
     });
-    expect(await saved.json()).toEqual({ rank: 1000, known_from_placement: 1000 });
     expect((await (await fetch(url)).json()).current_rank).toBe(1000);
   });
 });

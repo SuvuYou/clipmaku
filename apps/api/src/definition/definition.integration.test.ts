@@ -12,7 +12,11 @@ const answer = {
   context_sentence: "Das Haus ist groß.",
 };
 
-const query = { word: "Haus", lang: "de", context: "das Haus ist groß und alt" };
+const query = {
+  word: "Haus",
+  lang: "de",
+  context: "das Haus ist groß und alt",
+};
 
 describe("GET /api/definition", () => {
   let app: INestApplication;
@@ -24,9 +28,11 @@ describe("GET /api/definition", () => {
     gemini.generateText.mockReset().mockResolvedValue(JSON.stringify(answer));
     logs = "";
     for (const level of ["log", "warn", "error", "debug"] as const) {
-      vi.spyOn(Logger.prototype, level).mockImplementation((...args: unknown[]) => {
-        logs += JSON.stringify(args);
-      });
+      vi.spyOn(Logger.prototype, level).mockImplementation(
+        (...args: unknown[]) => {
+          logs += JSON.stringify(args);
+        },
+      );
     }
     store = new InMemoryUsageStore();
     app = await createTestApp({
@@ -53,7 +59,10 @@ describe("GET /api/definition", () => {
     expect(WordDefinition.parse(res.body)).toEqual(answer);
 
     const [message, options] = gemini.generateText.mock.calls[0]!;
-    expect(JSON.parse(message)).toEqual({ word: "Haus", text: "das Haus ist groß und alt" });
+    expect(JSON.parse(message)).toEqual({
+      word: "Haus",
+      text: "das Haus ist groß und alt",
+    });
     expect(options).toEqual({
       systemInstruction: definitionInstruction("de", "uk"),
       responseMimeType: "application/json",
@@ -61,7 +70,10 @@ describe("GET /api/definition", () => {
   });
 
   it("answers 401 without a session and never calls Gemini", async () => {
-    await request(app.getHttpServer()).get("/api/definition").query(query).expect(401);
+    await request(app.getHttpServer())
+      .get("/api/definition")
+      .query(query)
+      .expect(401);
     expect(gemini.generateText).not.toHaveBeenCalled();
   });
 
@@ -72,16 +84,22 @@ describe("GET /api/definition", () => {
   });
 
   it("answers 502 without Gemini's error text when Gemini fails", async () => {
-    gemini.generateText.mockRejectedValue(new Error("quota exceeded for das Haus ist groß"));
+    gemini.generateText.mockRejectedValue(
+      new Error("quota exceeded for das Haus ist groß"),
+    );
     const res = await get().expect(502);
-    expect(ApiError.parse(res.body)).toEqual({ error: "Failed to generate definition" });
+    expect(ApiError.parse(res.body)).toEqual({
+      error: "Failed to generate definition",
+    });
     expect(JSON.stringify(res.body)).not.toContain("quota");
   });
 
   it("answers 502 when Gemini's answer is not a definition", async () => {
     gemini.generateText.mockResolvedValueOnce("not json");
     await get().expect(502);
-    gemini.generateText.mockResolvedValueOnce(JSON.stringify({ translation: "house" }));
+    gemini.generateText.mockResolvedValueOnce(
+      JSON.stringify({ translation: "house" }),
+    );
     await get().expect(502);
   });
 
@@ -105,15 +123,22 @@ describe("GET /api/definition", () => {
       await get().expect(200);
       await get().expect(200);
       const res = await get().expect(429);
-      expect(ApiError.parse(res.body).error).toBe("Daily AI limit reached. It resets at midnight.");
+      expect(ApiError.parse(res.body).error).toBe(
+        "Daily AI limit reached. It resets at midnight.",
+      );
       expect(gemini.generateText).toHaveBeenCalledTimes(2);
     });
 
     it("answers 503 without calling Gemini once the month's spend cap is reached", async () => {
       vi.stubEnv("MONTHLY_SPEND_CAP_USD", "1");
-      store.values.set(`usage:spend:${new Date().toISOString().slice(0, 7)}`, 1_000_000);
+      store.values.set(
+        `usage:spend:${new Date().toISOString().slice(0, 7)}`,
+        1_000_000,
+      );
       const res = await get().expect(503);
-      expect(ApiError.parse(res.body).error).toBe("AI limit reached for this month");
+      expect(ApiError.parse(res.body).error).toBe(
+        "AI limit reached for this month",
+      );
       expect(gemini.generateText).not.toHaveBeenCalled();
       expect(logs).toContain("Monthly spend cap reached");
     });
@@ -121,7 +146,9 @@ describe("GET /api/definition", () => {
     it("refuses AI calls while their use can't be counted", async () => {
       store.failing = true;
       const res = await get().expect(503);
-      expect(ApiError.parse(res.body).error).toContain("AI is unavailable right now");
+      expect(ApiError.parse(res.body).error).toContain(
+        "AI is unavailable right now",
+      );
       expect(gemini.generateText).not.toHaveBeenCalled();
     });
   });

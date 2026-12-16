@@ -26,7 +26,9 @@ describe("useUser hook", () => {
       is_admin: false,
     });
 
-    const { result } = renderHook(() => useUser(), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useUser(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.data?.id).toBe("u1"));
     expect(fetch).toHaveBeenCalledWith("/api/user", { method: "GET" });
@@ -35,7 +37,9 @@ describe("useUser hook", () => {
   it("errors when the response doesn't match the contract", async () => {
     mockFetch(200, { id: "u1", email: "test@example.com" });
 
-    const { result } = renderHook(() => useUser(), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useUser(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error?.name).toBe("ApiContractError");
@@ -44,7 +48,9 @@ describe("useUser hook", () => {
   it("errors when the request fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("fail")));
 
-    const { result } = renderHook(() => useUser(), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useUser(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
   });

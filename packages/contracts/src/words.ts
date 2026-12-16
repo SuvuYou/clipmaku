@@ -174,7 +174,13 @@ export const WordPhrase = z.object({
   gloss: z.string().nullable(),
   gloss_language: z.string().nullable(),
   words: z
-    .array(z.object({ line_index: z.number().int().nonnegative(), i: z.number().int().nonnegative(), text: z.string() }))
+    .array(
+      z.object({
+        line_index: z.number().int().nonnegative(),
+        i: z.number().int().nonnegative(),
+        text: z.string(),
+      }),
+    )
     .min(2),
 });
 
@@ -248,7 +254,6 @@ export const lookupWordRoute = defineRoute({
   }),
   response: WordLookup,
 });
-
 
 export const SetWordStatus = z.object({
   language: z.string().min(2).max(16),
@@ -368,7 +373,9 @@ export const getWordUsageRoute = defineRoute({
   method: "GET",
   path: "/api/dictionary/:language/:lemma/usage",
   params: dictionaryParams,
-  query: SenseRef.extend({ sense_index: z.coerce.number().int().nonnegative().max(500) }),
+  query: SenseRef.extend({
+    sense_index: z.coerce.number().int().nonnegative().max(500),
+  }),
   response: WordUsage,
 });
 
@@ -401,5 +408,11 @@ export const USAGE_TAG_LABELS: Readonly<Record<string, string>> = {
 };
 
 export function usageLabels(tags: readonly string[]): string[] {
-  return [...new Set(tags.flatMap((tag) => (Object.hasOwn(USAGE_TAG_LABELS, tag) ? [USAGE_TAG_LABELS[tag]!] : [])))];
+  return [
+    ...new Set(
+      tags.flatMap((tag) =>
+        Object.hasOwn(USAGE_TAG_LABELS, tag) ? [USAGE_TAG_LABELS[tag]!] : [],
+      ),
+    ),
+  ];
 }

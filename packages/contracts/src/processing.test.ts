@@ -61,10 +61,18 @@ describe("processing contracts", () => {
       }),
     ).toMatchObject({ progress: { done: 120, total: 812 } });
     expect(
-      ProcessingEvent.parse({ type: "translation_failed", ...ids, error_code: "provider_unavailable" }),
+      ProcessingEvent.parse({
+        type: "translation_failed",
+        ...ids,
+        error_code: "provider_unavailable",
+      }),
     ).toMatchObject({ error_code: "provider_unavailable" });
     expect(
-      ProcessingEvent.safeParse({ type: "translation_failed", ...ids, error_code: "empty_track" }).success,
+      ProcessingEvent.safeParse({
+        type: "translation_failed",
+        ...ids,
+        error_code: "empty_track",
+      }).success,
     ).toBe(false);
     expect(
       ProcessingEvent.safeParse({

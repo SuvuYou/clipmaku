@@ -34,7 +34,11 @@ export class SavedLinesRepository {
     return rows.map(toSavedLine);
   }
 
-  async save(userId: string, videoId: string, index: number): Promise<SavedLine | null> {
+  async save(
+    userId: string,
+    videoId: string,
+    index: number,
+  ): Promise<SavedLine | null> {
     const track = await db.track.findFirst({
       where: { videoId, status: "ready", video: { userId } },
       orderBy: { createdAt: "desc" },
@@ -49,7 +53,10 @@ export class SavedLinesRepository {
             text: true,
             translations: {
               where: { translation: { status: "ready" } },
-              select: { text: true, translation: { select: { language: true } } },
+              select: {
+                text: true,
+                translation: { select: { language: true } },
+              },
             },
           },
         },
@@ -68,14 +75,19 @@ export class SavedLinesRepository {
         startMs: line.startMs,
         endMs: line.endMs,
         text: line.text,
-        translation: line.translations.find((t) => t.translation.language === nativeLanguage)?.text ?? null,
+        translation:
+          line.translations.find(
+            (t) => t.translation.language === nativeLanguage,
+          )?.text ?? null,
       },
     });
     return toSavedLine(row);
   }
 
   async delete(userId: string, savedLineId: string): Promise<boolean> {
-    const { count } = await db.savedLine.deleteMany({ where: { id: savedLineId, userId } });
+    const { count } = await db.savedLine.deleteMany({
+      where: { id: savedLineId, userId },
+    });
     return count > 0;
   }
 }

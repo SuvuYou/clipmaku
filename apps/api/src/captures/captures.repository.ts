@@ -27,12 +27,18 @@ export interface StoredTrack {
 @Injectable()
 export class CapturesRepository {
   async learningLanguage(userId: string): Promise<string | null> {
-    const user = await db.user.findUnique({ where: { id: userId }, select: { learningLanguage: true } });
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      select: { learningLanguage: true },
+    });
     return user?.learningLanguage ?? null;
   }
 
   async isBlocked(youtubeVideoId: string): Promise<boolean> {
-    const row = await db.blockedVideo.findUnique({ where: { youtubeVideoId }, select: { youtubeVideoId: true } });
+    const row = await db.blockedVideo.findUnique({
+      where: { youtubeVideoId },
+      select: { youtubeVideoId: true },
+    });
     return row !== null;
   }
 
@@ -46,14 +52,27 @@ export class CapturesRepository {
       },
       select: { id: true, videoId: true, status: true },
     });
-    return track && { videoId: track.videoId, trackId: track.id, status: track.status };
+    return (
+      track && {
+        videoId: track.videoId,
+        trackId: track.id,
+        status: track.status,
+      }
+    );
   }
 
-  async create(capture: NewCapture): Promise<{ track: StoredTrack; created: boolean }> {
+  async create(
+    capture: NewCapture,
+  ): Promise<{ track: StoredTrack; created: boolean }> {
     try {
       const track = await db.$transaction(async (tx) => {
         const video = await tx.video.upsert({
-          where: { userId_youtubeVideoId: { userId: capture.userId, youtubeVideoId: capture.youtubeVideoId } },
+          where: {
+            userId_youtubeVideoId: {
+              userId: capture.userId,
+              youtubeVideoId: capture.youtubeVideoId,
+            },
+          },
           create: {
             userId: capture.userId,
             youtubeVideoId: capture.youtubeVideoId,
@@ -62,7 +81,11 @@ export class CapturesRepository {
             durationMs: capture.durationMs,
             language: capture.language,
           },
-          update: { title: capture.title, channelName: capture.channelName, durationMs: capture.durationMs },
+          update: {
+            title: capture.title,
+            channelName: capture.channelName,
+            durationMs: capture.durationMs,
+          },
           select: { id: true },
         });
         return tx.track.create({
@@ -78,9 +101,20 @@ export class CapturesRepository {
           select: { id: true, videoId: true, status: true },
         });
       });
-      return { track: { videoId: track.videoId, trackId: track.id, status: track.status }, created: true };
+      return {
+        track: {
+          videoId: track.videoId,
+          trackId: track.id,
+          status: track.status,
+        },
+        created: true,
+      };
     } catch (err) {
-      if (!(err instanceof Prisma.PrismaClientKnownRequestError) || err.code !== "P2002") throw err;
+      if (
+        !(err instanceof Prisma.PrismaClientKnownRequestError) ||
+        err.code !== "P2002"
+      )
+        throw err;
       const existing = await this.findTrack(capture);
       if (!existing) throw err;
       return { track: existing, created: false };

@@ -131,7 +131,9 @@ export class DictionaryRepository {
       select: { word: true, pos: true, relations: true },
     });
     return rows.map((row) => {
-      const stored = (row.relations ?? {}) as Partial<Record<RelationKind, StoredTerm[]>>;
+      const stored = (row.relations ?? {}) as Partial<
+        Record<RelationKind, StoredTerm[]>
+      >;
       return {
         word: row.word,
         pos: row.pos,
@@ -143,21 +145,32 @@ export class DictionaryRepository {
     });
   }
 
-  async thesaurusSynonyms(language: string, lemma: string): Promise<StoredTerm[]> {
+  async thesaurusSynonyms(
+    language: string,
+    lemma: string,
+  ): Promise<StoredTerm[]> {
     const own = await db.thesaurusTerm.findMany({
       where: { language, wordLower: lemma.toLowerCase() },
       select: { synset: true },
     });
     if (own.length === 0) return [];
     const rows = await db.thesaurusTerm.findMany({
-      where: { language, synset: { in: [...new Set(own.map((r) => r.synset))] }, wordLower: { not: lemma.toLowerCase() } },
+      where: {
+        language,
+        synset: { in: [...new Set(own.map((r) => r.synset))] },
+        wordLower: { not: lemma.toLowerCase() },
+      },
       orderBy: [{ synset: "asc" }, { id: "asc" }],
       select: { word: true, tags: true },
     });
     return rows.map((row) => ({ word: row.word, tags: row.tags, note: null }));
   }
 
-  async etymology(language: string, lemma: string, nativeLanguage: string): Promise<EntryEtymology[]> {
+  async etymology(
+    language: string,
+    lemma: string,
+    nativeLanguage: string,
+  ): Promise<EntryEtymology[]> {
     const rows = await db.dictionaryEntry.findMany({
       where: { language, wordLower: lemma.toLowerCase() },
       orderBy: [{ senseCount: "desc" }, { id: "asc" }],
@@ -174,7 +187,13 @@ export class DictionaryRepository {
     });
     if (built.length === 0) return [];
 
-    const words = [...new Set(built.flatMap(({ construction }) => construction.parts.flatMap((p) => [p.word, bare(p.word)])))];
+    const words = [
+      ...new Set(
+        built.flatMap(({ construction }) =>
+          construction.parts.flatMap((p) => [p.word, bare(p.word)]),
+        ),
+      ),
+    ];
     const candidates = await db.dictionaryEntry.findMany({
       where: { language, wordLower: { in: words.map((w) => w.toLowerCase()) } },
       select: { word: true, pos: true, senses: true, senseCount: true },
@@ -183,27 +202,50 @@ export class DictionaryRepository {
       const tries = [
         (c: (typeof candidates)[number]) => c.word === word,
         (c: (typeof candidates)[number]) => c.word === bare(word),
-        (c: (typeof candidates)[number]) => c.word.toLowerCase() === bare(word).toLowerCase(),
+        (c: (typeof candidates)[number]) =>
+          c.word.toLowerCase() === bare(word).toLowerCase(),
       ];
       for (const test of tries) {
-        const found = candidates.filter(test).sort((a, b) => b.senseCount - a.senseCount)[0];
+        const found = candidates
+          .filter(test)
+          .sort((a, b) => b.senseCount - a.senseCount)[0];
         if (found) return found;
       }
       return null;
     };
-    const keyOf = (entry: { word: string; pos: string; senses: unknown }): GlossKey => {
+    const keyOf = (entry: {
+      word: string;
+      pos: string;
+      senses: unknown;
+    }): GlossKey => {
       const first = firstGlossOf(entry.senses);
-      return { word: entry.word, pos: entry.pos, gloss: first ? shortGloss(first) : "" };
+      return {
+        word: entry.word,
+        pos: entry.pos,
+        gloss: first ? shortGloss(first) : "",
+      };
     };
 
     const resolved = built.map(({ row, construction }) => ({
       row,
       construction,
-      parts: construction.parts.map((part) => ({ part, entry: part.kind === "interfix" ? null : match(part.word) })),
+      parts: construction.parts.map((part) => ({
+        part,
+        entry: part.kind === "interfix" ? null : match(part.word),
+      })),
     }));
-    const keys = resolved.flatMap(({ row, parts }) => [keyOf(row), ...parts.flatMap(({ entry }) => (entry ? [keyOf(entry)] : []))]);
-    const cached = nativeLanguage === "en" ? new Map<string, string>() : await this.glossTranslations(language, nativeLanguage, keys);
-    const meaning = (entry: { word: string; pos: string; senses: unknown } | null, fallback: string | null) => {
+    const keys = resolved.flatMap(({ row, parts }) => [
+      keyOf(row),
+      ...parts.flatMap(({ entry }) => (entry ? [keyOf(entry)] : [])),
+    ]);
+    const cached =
+      nativeLanguage === "en"
+        ? new Map<string, string>()
+        : await this.glossTranslations(language, nativeLanguage, keys);
+    const meaning = (
+      entry: { word: string; pos: string; senses: unknown } | null,
+      fallback: string | null,
+    ) => {
       if (!entry) return fallback;
       const key = keyOf(entry);
       return cached.get(glossKey(key)) ?? fallback ?? (key.gloss || null);
@@ -381,15 +423,30 @@ export class DictionaryRepository {
     });
   }
 
-  async usageNote(language: string, target: string, key: GlossKey): Promise<{ note: string | null } | null> {
+  async usageNote(
+    language: string,
+    target: string,
+    key: GlossKey,
+  ): Promise<{ note: string | null } | null> {
     const row = await db.usageNote.findUnique({
-      where: { language_word_pos_gloss_targetLanguage: { language, targetLanguage: target, ...key } },
+      where: {
+        language_word_pos_gloss_targetLanguage: {
+          language,
+          targetLanguage: target,
+          ...key,
+        },
+      },
       select: { note: true },
     });
     return row;
   }
 
-  async saveUsageNote(language: string, target: string, key: GlossKey, note: string | null) {
+  async saveUsageNote(
+    language: string,
+    target: string,
+    key: GlossKey,
+    note: string | null,
+  ) {
     await db.usageNote.createMany({
       data: [{ language, targetLanguage: target, ...key, note }],
       skipDuplicates: true,
@@ -448,13 +505,19 @@ export interface StoredRelations {
 
 interface StoredConstruction {
   source: "wiktionary" | "split";
-  parts: { word: string; kind: "prefix" | "suffix" | "interfix" | "word"; gloss: string | null }[];
+  parts: {
+    word: string;
+    kind: "prefix" | "suffix" | "interfix" | "word";
+    gloss: string | null;
+  }[];
 }
 
 const bare = (word: string) => word.replace(/^-+|-+$/g, "");
 
 function firstGlossOf(senses: unknown): string | null {
-  const first = Array.isArray(senses) ? (senses[0] as { gloss?: string } | undefined) : undefined;
+  const first = Array.isArray(senses)
+    ? (senses[0] as { gloss?: string } | undefined)
+    : undefined;
   return first?.gloss || null;
 }
 

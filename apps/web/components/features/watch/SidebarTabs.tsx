@@ -2,7 +2,11 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export type SidebarTab = "transcript" | "words" | "saved";
 
-const LABELS: Record<SidebarTab, string> = { transcript: "Transcript", words: "Words", saved: "Saved" };
+const LABELS: Record<SidebarTab, string> = {
+  transcript: "Transcript",
+  words: "Words",
+  saved: "Saved",
+};
 
 export default function SidebarTabs({
   tabs,

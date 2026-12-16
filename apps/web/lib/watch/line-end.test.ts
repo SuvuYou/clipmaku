@@ -2,7 +2,14 @@ import type { Line } from "@linguastream/contracts";
 import { describe, expect, it } from "vitest";
 import { lineEndAction } from "./line-end";
 
-const line = (index: number, start_ms: number, end_ms: number): Line => ({ index, start_ms, end_ms, text: `${index}`, translation: null, words: [] });
+const line = (index: number, start_ms: number, end_ms: number): Line => ({
+  index,
+  start_ms,
+  end_ms,
+  text: `${index}`,
+  translation: null,
+  words: [],
+});
 const LINES = [line(0, 1000, 3000), line(1, 3000, 5000), line(2, 8000, 9000)];
 
 describe("lineEndAction", () => {

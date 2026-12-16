@@ -1,4 +1,8 @@
-import { DEFAULT_PREFERENCES, type Line, type PackWord } from "@linguastream/contracts";
+import {
+  DEFAULT_PREFERENCES,
+  type Line,
+  type PackWord,
+} from "@linguastream/contracts";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -27,7 +31,9 @@ const TIPS = new Map([
   ["Hafen", "harbour"],
 ]);
 
-const actions = (selected: { index: number; i: number; lemma: string } | null = null) => ({
+const actions = (
+  selected: { index: number; i: number; lemma: string } | null = null,
+) => ({
   statuses: undefined,
   selected,
   pausedForWord: false,
@@ -35,7 +41,10 @@ const actions = (selected: { index: number; i: number; lemma: string } | null = 
   onGesture: vi.fn(() => true),
 });
 
-function renderSubtitles(tips: ReadonlyMap<string, string> | undefined, selected = actions()) {
+function renderSubtitles(
+  tips: ReadonlyMap<string, string> | undefined,
+  selected = actions(),
+) {
   render(
     <TooltipProvider>
       <SubtitleLines
@@ -54,14 +63,19 @@ function renderSubtitles(tips: ReadonlyMap<string, string> | undefined, selected
   );
 }
 
-const subtitleWord = (name: string) => screen.getAllByRole("button", { name }).find((el) => el.hasAttribute("data-word"))!;
+const subtitleWord = (name: string) =>
+  screen
+    .getAllByRole("button", { name })
+    .find((el) => el.hasAttribute("data-word"))!;
 
 describe("translation on hover", () => {
   it("shows the word and its translation over a subtitle word", async () => {
     const user = userEvent.setup();
     renderSubtitles(TIPS);
     await user.hover(subtitleWord("Hafen"));
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Hafen · harbour");
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Hafen · harbour",
+    );
     await user.unhover(subtitleWord("Hafen"));
     await user.hover(subtitleWord("Wir"));
     await new Promise((resolve) => setTimeout(resolve, 400));
@@ -103,11 +117,20 @@ describe("translation on hover", () => {
     };
     render(
       <TooltipProvider>
-        <WordsPanel tabs={<span />} words={[word]} language="de" colours={DEFAULT_PREFERENCES.word_colours} tips={TIPS} onOpen={vi.fn()} />
+        <WordsPanel
+          tabs={<span />}
+          words={[word]}
+          language="de"
+          colours={DEFAULT_PREFERENCES.word_colours}
+          tips={TIPS}
+          onOpen={vi.fn()}
+        />
       </TooltipProvider>,
     );
     await user.click(screen.getByRole("button", { name: /^Rank 1\u202f501/ }));
     await user.hover(screen.getByRole("button", { name: "Hafen" }));
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Hafen · harbour");
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Hafen · harbour",
+    );
   });
 });

@@ -6,8 +6,21 @@ import { NumberInput } from "./number-input";
 function setup(value = 28) {
   const onValueChange = vi.fn();
   const user = userEvent.setup();
-  const view = render(<NumberInput aria-label="Size" value={value} min={12} max={64} onValueChange={onValueChange} />);
-  return { user, onValueChange, field: screen.getByRole("spinbutton", { name: "Size" }), ...view };
+  const view = render(
+    <NumberInput
+      aria-label="Size"
+      value={value}
+      min={12}
+      max={64}
+      onValueChange={onValueChange}
+    />,
+  );
+  return {
+    user,
+    onValueChange,
+    field: screen.getByRole("spinbutton", { name: "Size" }),
+    ...view,
+  };
 }
 
 describe("NumberInput", () => {
@@ -55,9 +68,21 @@ describe("NumberInput", () => {
 
   it("disables the buttons at the bounds", () => {
     const { rerender, onValueChange } = setup(12);
-    expect(screen.getByRole("button", { name: "Decrease Size" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Decrease Size" }),
+    ).toBeDisabled();
     expect(screen.getByRole("button", { name: "Increase Size" })).toBeEnabled();
-    rerender(<NumberInput aria-label="Size" value={64} min={12} max={64} onValueChange={onValueChange} />);
-    expect(screen.getByRole("button", { name: "Increase Size" })).toBeDisabled();
+    rerender(
+      <NumberInput
+        aria-label="Size"
+        value={64}
+        min={12}
+        max={64}
+        onValueChange={onValueChange}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Increase Size" }),
+    ).toBeDisabled();
   });
 });

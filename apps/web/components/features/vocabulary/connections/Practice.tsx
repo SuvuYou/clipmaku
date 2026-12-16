@@ -4,7 +4,15 @@ import { useState } from "react";
 import { placeKey, type Selected } from "./places";
 import Sentence from "./Sentence";
 
-export default function Practice({ places, language, onDone }: { places: Selected[]; language: string; onDone(): void }) {
+export default function Practice({
+  places,
+  language,
+  onDone,
+}: {
+  places: Selected[];
+  language: string;
+  onDone(): void;
+}) {
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(false);
   const current = places[index]!;
@@ -17,19 +25,33 @@ export default function Practice({ places, language, onDone }: { places: Selecte
       {current.video.youtube_video_id && !current.video.removed ? (
         <ClipPlayer
           key={placeKey(current.video, current.place)}
-          clip={{ youtube_video_id: current.video.youtube_video_id, start_ms: current.place.start_ms, end_ms: current.place.end_ms }}
+          clip={{
+            youtube_video_id: current.video.youtube_video_id,
+            start_ms: current.place.start_ms,
+            end_ms: current.place.end_ms,
+          }}
           autoPlay
         />
       ) : (
-        <p className="rounded-xl bg-inset p-4 text-sm text-text-3">This clip&apos;s video was removed.</p>
+        <p className="rounded-xl bg-inset p-4 text-sm text-text-3">
+          This clip&apos;s video was removed.
+        </p>
       )}
       <p className="text-base leading-[1.45] font-semibold">
         <Sentence place={current.place} hidden={!shown} lang={language} />
       </p>
       {shown ? (
         <>
-          {current.place.translation && <span className="text-sm text-text-2">{current.place.translation}</span>}
-          {current.place.meaning?.gloss && <span className="text-sm">Meaning: {current.place.meaning.gloss}</span>}
+          {current.place.translation && (
+            <span className="text-sm text-text-2">
+              {current.place.translation}
+            </span>
+          )}
+          {current.place.meaning?.gloss && (
+            <span className="text-sm">
+              Meaning: {current.place.meaning.gloss}
+            </span>
+          )}
           <Button
             onClick={() => {
               if (last) onDone();

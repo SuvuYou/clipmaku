@@ -54,9 +54,12 @@ export default function PrivacyNote() {
   return (
     <article className="mx-auto flex w-full max-w-[720px] flex-col gap-6 p-6 max-[560px]:p-4">
       <header className="flex flex-col gap-2">
-        <h1 className="text-[26px] leading-tight font-bold tracking-[-0.01em]">Privacy note</h1>
+        <h1 className="text-[26px] leading-tight font-bold tracking-[-0.01em]">
+          Privacy note
+        </h1>
         <p className="text-sm text-text-2">
-          LinguaStream is a private project for a few friends. This page says what it keeps about you and why.
+          LinguaStream is a private project for a few friends. This page says
+          what it keeps about you and why.
         </p>
       </header>
       {SECTIONS.map((section) => (
@@ -69,7 +72,10 @@ export default function PrivacyNote() {
           </ul>
         </section>
       ))}
-      <Link href="/account" className="self-start text-sm text-accent-text underline underline-offset-4">
+      <Link
+        href="/account"
+        className="self-start text-sm text-accent-text underline underline-offset-4"
+      >
         Back to your account
       </Link>
     </article>

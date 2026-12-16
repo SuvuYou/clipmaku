@@ -18,7 +18,8 @@ export class DefinitionController {
   @RateLimit()
   define(
     @CurrentUser() user: AuthUser,
-    @ValidQuery(getWordDefinitionRoute) query: RequestQuery<typeof getWordDefinitionRoute>,
+    @ValidQuery(getWordDefinitionRoute)
+    query: RequestQuery<typeof getWordDefinitionRoute>,
   ): Promise<WordDefinition> {
     return this.definitions.define(user.id, query);
   }

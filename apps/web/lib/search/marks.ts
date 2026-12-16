@@ -5,7 +5,10 @@ export interface TextPiece {
   marked: boolean;
 }
 
-export function markedPieces(text: string, marks: readonly TextRange[]): TextPiece[] {
+export function markedPieces(
+  text: string,
+  marks: readonly TextRange[],
+): TextPiece[] {
   const pieces: TextPiece[] = [];
   let at = 0;
   for (const { start, end } of [...marks].sort((a, b) => a.start - b.start)) {

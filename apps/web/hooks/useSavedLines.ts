@@ -49,10 +49,20 @@ export function useToggleSavedLine(videoId: string) {
   const key = keyOf(videoId);
 
   return useMutation({
-    mutationFn: async ({ line, saved }: { line: Line; saved: SavedLine | undefined }): Promise<unknown> =>
+    mutationFn: async ({
+      line,
+      saved,
+    }: {
+      line: Line;
+      saved: SavedLine | undefined;
+    }): Promise<unknown> =>
       saved
-        ? apiRequest(deleteSavedLineRoute, { params: { savedLineId: saved.id } })
-        : apiRequest(saveLineRoute, { params: { videoId, index: String(line.index) } }),
+        ? apiRequest(deleteSavedLineRoute, {
+            params: { savedLineId: saved.id },
+          })
+        : apiRequest(saveLineRoute, {
+            params: { videoId, index: String(line.index) },
+          }),
     onMutate: async ({ line, saved }) => {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<SavedLines>(key);
@@ -60,13 +70,17 @@ export function useToggleSavedLine(videoId: string) {
       queryClient.setQueryData<SavedLines>(key, {
         lines: saved
           ? lines.filter((entry) => entry.id !== saved.id)
-          : [...lines, placeholder(videoId, line)].sort((a, b) => a.start_ms - b.start_ms),
+          : [...lines, placeholder(videoId, line)].sort(
+              (a, b) => a.start_ms - b.start_ms,
+            ),
       });
       return { previous };
     },
     onError: (_error, { saved }, context) => {
       queryClient.setQueryData(key, context?.previous);
-      toast.error(saved ? "Couldn't remove the line" : "Couldn't save the line");
+      toast.error(
+        saved ? "Couldn't remove the line" : "Couldn't save the line",
+      );
     },
     onSuccess: (_result, { saved }) => {
       toast(saved ? "Line removed" : "Line saved", { id: "saved-line" });
@@ -75,12 +89,19 @@ export function useToggleSavedLine(videoId: string) {
   });
 }
 
-export function useLineActions(videoId: string, enabled: boolean, jump: (ms: number) => void): LineActions {
+export function useLineActions(
+  videoId: string,
+  enabled: boolean,
+  jump: (ms: number) => void,
+): LineActions {
   const { data } = useSavedLines(videoId, enabled);
   const { mutate: toggle } = useToggleSavedLine(videoId);
   const saved = data?.lines;
 
-  const savedFor = useCallback((line: Line) => saved?.find((entry) => entry.start_ms === line.start_ms), [saved]);
+  const savedFor = useCallback(
+    (line: Line) => saved?.find((entry) => entry.start_ms === line.start_ms),
+    [saved],
+  );
 
   return useMemo(
     () => ({

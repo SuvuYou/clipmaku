@@ -12,7 +12,9 @@ export class ProcessingError extends Error {
 }
 
 export function toProcessingError(err: unknown): ProcessingError {
-  return err instanceof ProcessingError ? err : new ProcessingError("internal", true);
+  return err instanceof ProcessingError
+    ? err
+    : new ProcessingError("internal", true);
 }
 
 export function errorReason(err: unknown): string {
@@ -25,6 +27,7 @@ export function errorReason(err: unknown): string {
 }
 
 export function describeError(err: unknown): string {
-  if (err instanceof ProcessingError) return err.detail ? `${err.code}, ${err.detail}` : err.code;
+  if (err instanceof ProcessingError)
+    return err.detail ? `${err.code}, ${err.detail}` : err.code;
   return errorReason(err);
 }

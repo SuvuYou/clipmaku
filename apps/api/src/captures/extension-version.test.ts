@@ -1,5 +1,8 @@
 import { HttpException } from "@nestjs/common";
-import { assertSupportedVersion, isSupportedVersion } from "./extension-version";
+import {
+  assertSupportedVersion,
+  isSupportedVersion,
+} from "./extension-version";
 
 describe("isSupportedVersion", () => {
   it("accepts the minimum and newer versions", () => {
@@ -27,7 +30,9 @@ describe("assertSupportedVersion", () => {
     } catch (err) {
       expect(err).toBeInstanceOf(HttpException);
       expect((err as HttpException).getStatus()).toBe(426);
-      expect((err as HttpException).getResponse()).toEqual({ error: "Update the extension to version 0.2.0 or newer" });
+      expect((err as HttpException).getResponse()).toEqual({
+        error: "Update the extension to version 0.2.0 or newer",
+      });
     }
   });
 });

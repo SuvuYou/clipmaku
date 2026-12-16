@@ -16,10 +16,13 @@ export const savedLinesHandlers = [
       .sort((a, b) => a.start_ms - b.start_ms),
   })),
   mockRoute(saveLineRoute, ({ params }) => {
-    const line = mockVideos[params.videoId!]?.lines.find((l) => l.index === Number(params.index));
+    const line = mockVideos[params.videoId!]?.lines.find(
+      (l) => l.index === Number(params.index),
+    );
     if (!line) return undefined;
     const existing = [...saved.values()].find(
-      (entry) => entry.video_id === params.videoId && entry.start_ms === line.start_ms,
+      (entry) =>
+        entry.video_id === params.videoId && entry.start_ms === line.start_ms,
     );
     if (existing) return existing;
     const entry: SavedLine = {
@@ -36,6 +39,8 @@ export const savedLinesHandlers = [
     return entry;
   }),
   mockRoute(deleteSavedLineRoute, ({ params }) =>
-    saved.delete(params.savedLineId!) ? { saved_line_id: params.savedLineId! } : undefined,
+    saved.delete(params.savedLineId!)
+      ? { saved_line_id: params.savedLineId! }
+      : undefined,
   ),
 ];

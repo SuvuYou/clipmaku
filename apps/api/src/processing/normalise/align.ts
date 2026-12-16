@@ -13,7 +13,9 @@ export type Change =
   | { kind: "dropped"; i: number; captured: string }
   | { kind: "added"; afterI: number; returned: string };
 
-export type AlignResult = { ok: true; edits: Edit[] } | { ok: false; changes: Change[]; salvaged: Edit[] };
+export type AlignResult =
+  | { ok: true; edits: Edit[] }
+  | { ok: false; changes: Change[]; salvaged: Edit[] };
 
 const LEAD = /^[„“"»«‚‘'([¿¡–—-]+/u;
 const TRAIL = /[.,;:!?…"“”»«'’)\]–—-]+$/u;
@@ -30,7 +32,8 @@ export function splitToken(token: string) {
 const norm = (word: string) => splitToken(word).core.toLowerCase();
 
 function returnedTokens(text: string) {
-  const out: { before: string; core: string; after: string; raw: string }[] = [];
+  const out: { before: string; core: string; after: string; raw: string }[] =
+    [];
   for (const raw of text.split(/\s+/).filter(Boolean)) {
     const parts = splitToken(raw);
     if (!HAS_WORD.test(parts.core)) {
@@ -49,7 +52,10 @@ function lcsAlign(a: string[], b: string[]): [number, number][] {
   const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
   for (let x = n - 1; x >= 0; x--) {
     for (let y = m - 1; y >= 0; y--) {
-      dp[x]![y] = a[x] === b[y] ? dp[x + 1]![y + 1]! + 1 : Math.max(dp[x + 1]![y]!, dp[x]![y + 1]!);
+      dp[x]![y] =
+        a[x] === b[y]
+          ? dp[x + 1]![y + 1]! + 1
+          : Math.max(dp[x + 1]![y]!, dp[x]![y + 1]!);
     }
   }
   const pairs: [number, number][] = [];
@@ -65,10 +71,15 @@ function lcsAlign(a: string[], b: string[]): [number, number][] {
   return pairs;
 }
 
-function editFor(k: number, captured: string, returned: { before: string; core: string; after: string }): Edit | null {
+function editFor(
+  k: number,
+  captured: string,
+  returned: { before: string; core: string; after: string },
+): Edit | null {
   const cap = splitToken(captured);
   const edit: Edit = { i: k };
-  if (returned.before && returned.before !== cap.before) edit.before = returned.before;
+  if (returned.before && returned.before !== cap.before)
+    edit.before = returned.before;
   if (returned.after !== cap.after) edit.after = returned.after;
   if (returned.core !== cap.core) edit.casing = returned.core;
   if (/[.!?…]/.test(returned.after)) edit.sentenceEnd = true;
@@ -100,13 +111,23 @@ function compareWords(captured: string[], punctuated: string): AlignResult {
     }
     const next = pairs[k + 1];
     if (x >= 0 && next && next[0] === -1 && next[1] >= 0) {
-      changes.push({ kind: "changed", i: x, captured: captured[x]!, returned: returned[next[1]]!.raw });
+      changes.push({
+        kind: "changed",
+        i: x,
+        captured: captured[x]!,
+        returned: returned[next[1]]!.raw,
+      });
       lastI = x;
       k++;
       continue;
     }
     if (x === -1 && next && next[0] >= 0 && next[1] === -1) {
-      changes.push({ kind: "changed", i: next[0], captured: captured[next[0]]!, returned: returned[y]!.raw });
+      changes.push({
+        kind: "changed",
+        i: next[0],
+        captured: captured[next[0]]!,
+        returned: returned[y]!.raw,
+      });
       lastI = next[0];
       k++;
       continue;
@@ -114,7 +135,12 @@ function compareWords(captured: string[], punctuated: string): AlignResult {
     if (x >= 0) {
       changes.push({ kind: "dropped", i: x, captured: captured[x]! });
       lastI = x;
-    } else changes.push({ kind: "added", afterI: lastI, returned: returned[y]!.raw });
+    } else
+      changes.push({
+        kind: "added",
+        afterI: lastI,
+        returned: returned[y]!.raw,
+      });
   }
   const salvaged: Edit[] = [];
   for (const [x, y] of pairs) {
@@ -125,17 +151,27 @@ function compareWords(captured: string[], punctuated: string): AlignResult {
   return { ok: false, changes, salvaged };
 }
 
-export function deriveEdits(captured: string[], punctuated: string): AlignResult {
-  const keep = captured.map((w, k) => (HAS_WORD.test(w) ? k : -1)).filter((k) => k >= 0);
+export function deriveEdits(
+  captured: string[],
+  punctuated: string,
+): AlignResult {
+  const keep = captured
+    .map((w, k) => (HAS_WORD.test(w) ? k : -1))
+    .filter((k) => k >= 0);
   const result = compareWords(
     keep.map((k) => captured[k]!),
     punctuated,
   );
   const at = (i: number) => (i >= 0 ? keep[i]! : i);
-  if (result.ok) return { ok: true, edits: result.edits.map((e) => ({ ...e, i: at(e.i) })) };
+  if (result.ok)
+    return { ok: true, edits: result.edits.map((e) => ({ ...e, i: at(e.i) })) };
   return {
     ok: false,
-    changes: result.changes.map((c) => (c.kind === "added" ? { ...c, afterI: at(c.afterI) } : { ...c, i: at(c.i) })),
+    changes: result.changes.map((c) =>
+      c.kind === "added"
+        ? { ...c, afterI: at(c.afterI) }
+        : { ...c, i: at(c.i) },
+    ),
     salvaged: result.salvaged.map((e) => ({ ...e, i: at(e.i) })),
   };
 }
@@ -143,7 +179,11 @@ export function deriveEdits(captured: string[], punctuated: string): AlignResult
 export function applyEdit(word: string, edit: Edit | undefined): string {
   if (!edit) return word;
   const parts = splitToken(word);
-  return (edit.before ?? parts.before) + (edit.casing ?? parts.core) + (edit.after ?? parts.after);
+  return (
+    (edit.before ?? parts.before) +
+    (edit.casing ?? parts.core) +
+    (edit.after ?? parts.after)
+  );
 }
 
 export function mergeEdits(base: Edit[], extra: Edit[]): Edit[] {

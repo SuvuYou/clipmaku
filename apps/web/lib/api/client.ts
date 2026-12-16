@@ -30,7 +30,8 @@ interface RequestOptions {
 function buildUrl(path: string, { params, query }: RequestOptions): string {
   const filled = path.replace(/:(\w+)/g, (_, name: string) => {
     const value = params?.[name];
-    if (value === undefined) throw new Error(`Missing path param "${name}" for ${path}`);
+    if (value === undefined)
+      throw new Error(`Missing path param "${name}" for ${path}`);
     return encodeURIComponent(value);
   });
 
@@ -67,17 +68,23 @@ export async function apiRequest<TResponse extends z.ZodType>(
     const error = ApiError.safeParse(json);
     throw new ApiRequestError(
       res.status,
-      error.success ? error.data.error : `${routeName} failed with ${res.status}`,
+      error.success
+        ? error.data.error
+        : `${routeName} failed with ${res.status}`,
     );
   }
 
   const parsed = route.response.safeParse(json);
-  if (!parsed.success) throw new ApiContractError(routeName, parsed.error.issues);
+  if (!parsed.success)
+    throw new ApiContractError(routeName, parsed.error.issues);
 
   return parsed.data;
 }
 
-export async function apiDownload(route: RouteContract, options: RequestOptions = {}): Promise<Blob> {
+export async function apiDownload(
+  route: RouteContract,
+  options: RequestOptions = {},
+): Promise<Blob> {
   const routeName = `${route.method} ${route.path}`;
   const res = await fetch(buildUrl(route.path, options), {
     method: route.method,
@@ -88,7 +95,12 @@ export async function apiDownload(route: RouteContract, options: RequestOptions 
   });
   if (!res.ok) {
     const error = ApiError.safeParse(await res.json().catch(() => null));
-    throw new ApiRequestError(res.status, error.success ? error.data.error : `${routeName} failed with ${res.status}`);
+    throw new ApiRequestError(
+      res.status,
+      error.success
+        ? error.data.error
+        : `${routeName} failed with ${res.status}`,
+    );
   }
   return res.blob();
 }

@@ -5,13 +5,27 @@ import type { AbLoop } from "@/lib/watch/ab-loop";
 import { createPlaybackClock } from "@/lib/watch/playback-clock";
 import { useLineEnd } from "./useLineEnd";
 
-const line = (index: number, start_ms: number, end_ms: number): Line => ({ index, start_ms, end_ms, text: `${index}`, translation: null, words: [] });
+const line = (index: number, start_ms: number, end_ms: number): Line => ({
+  index,
+  start_ms,
+  end_ms,
+  text: `${index}`,
+  translation: null,
+  words: [],
+});
 const LINES = [line(0, 1000, 3000), line(1, 3000, 5000)];
 
 function setup(mode: LineEnd, playing = true, loop: AbLoop | null = null) {
   const clock = createPlaybackClock(2900);
-  const player = { playing, toggle: vi.fn(), seek: vi.fn((ms: number) => clock.jump(ms)) };
-  const hook = renderHook(({ mode }) => useLineEnd(clock, LINES, mode, player, loop), { initialProps: { mode } });
+  const player = {
+    playing,
+    toggle: vi.fn(),
+    seek: vi.fn((ms: number) => clock.jump(ms)),
+  };
+  const hook = renderHook(
+    ({ mode }) => useLineEnd(clock, LINES, mode, player, loop),
+    { initialProps: { mode } },
+  );
   return { clock, player, hook };
 }
 
@@ -47,7 +61,10 @@ describe("useLineEnd", () => {
   });
 
   it("keeps the line-end mode inside the loop", () => {
-    const { clock, player } = setup("repeat", true, { a: LINES[0]!, b: LINES[1]! });
+    const { clock, player } = setup("repeat", true, {
+      a: LINES[0]!,
+      b: LINES[1]!,
+    });
     clock.set(3010);
     expect(player.seek).toHaveBeenLastCalledWith(1000);
     const paused = setup("pause", true, { a: LINES[0]!, b: LINES[1]! });

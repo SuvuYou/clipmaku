@@ -11,7 +11,10 @@ export async function proxy(req: NextRequest) {
   if (!session && !isAuthPage && !isMockSignedIn) {
     const signIn = new URL("/auth/signin", req.url);
     if (req.nextUrl.pathname !== "/") {
-      signIn.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
+      signIn.searchParams.set(
+        "next",
+        req.nextUrl.pathname + req.nextUrl.search,
+      );
     }
     return NextResponse.redirect(signIn);
   }

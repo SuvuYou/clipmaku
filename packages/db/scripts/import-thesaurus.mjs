@@ -23,7 +23,10 @@ if (!process.env.DATABASE_URL) {
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 try {
-  const stats = await importThesaurus(client, path.resolve(process.env.INIT_CWD ?? process.cwd(), file));
+  const stats = await importThesaurus(
+    client,
+    path.resolve(process.env.INIT_CWD ?? process.cwd(), file),
+  );
   console.log(
     `Imported ${stats.terms.toLocaleString("en")} terms in ${stats.sets.toLocaleString("en")} synonym sets in ${stats.seconds} s.`,
   );

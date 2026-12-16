@@ -1,4 +1,7 @@
-import { punctuationMessage, punctuationRetryNote } from "../../ai/prompts/punctuation";
+import {
+  punctuationMessage,
+  punctuationRetryNote,
+} from "../../ai/prompts/punctuation";
 import { deriveEdits, type Edit } from "./align";
 
 export const CHUNK_WORDS = 1_000;

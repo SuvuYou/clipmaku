@@ -17,13 +17,24 @@ describe("index step", () => {
             { i: 0, text: "Ich", start_ms: 0, lemma: "ich", pos: "PRON" },
             { i: 1, text: "gehe", start_ms: 100, lemma: "gehen", pos: "VERB" },
             { i: 2, text: "gehe", start_ms: 200, lemma: "gehen", pos: "VERB" },
-            { i: 3, text: "Berlin.", start_ms: 300, lemma: "Berlin", pos: "PROPN" },
+            {
+              i: 3,
+              text: "Berlin.",
+              start_ms: 300,
+              lemma: "Berlin",
+              pos: "PROPN",
+            },
           ],
         },
       ]),
       replaceLemmaCounts: vi.fn(async () => {}),
     };
-    const handlers = createStepHandlers({ punctuate: vi.fn(), lexicon: null, analyse: vi.fn(), translate: vi.fn() });
+    const handlers = createStepHandlers({
+      punctuate: vi.fn(),
+      lexicon: null,
+      analyse: vi.fn(),
+      translate: vi.fn(),
+    });
     const context: StepContext = {
       trackId: "track-1",
       repository: repository as unknown as ProcessingRepository,
@@ -36,17 +47,34 @@ describe("index step", () => {
       { lemma: "gehen", count: 2 },
       { lemma: "ich", count: 1 },
     ]);
-    expect(log).toHaveBeenCalledWith("Track track-1: 2 lemmas, 3 words counted");
+    expect(log).toHaveBeenCalledWith(
+      "Track track-1: 2 lemmas, 3 words counted",
+    );
   });
 
   const context = (): StepContext => ({
     trackId: "track-1",
-    repository: { lineWords: vi.fn(async () => []), replaceLemmaCounts: vi.fn(async () => {}) } as unknown as ProcessingRepository,
+    repository: {
+      lineWords: vi.fn(async () => []),
+      replaceLemmaCounts: vi.fn(async () => {}),
+    } as unknown as ProcessingRepository,
     spend: { canSpend: async () => true, record: async () => {} },
   });
-  const report: PrepareReport = { translated: 4, described: 2, calls: 2, skipped: null, failures: 1 };
+  const report: PrepareReport = {
+    translated: 4,
+    described: 2,
+    calls: 2,
+    skipped: null,
+    failures: 1,
+  };
   const handlersWith = (prepare: (trackId: string) => Promise<PrepareReport>) =>
-    createStepHandlers({ punctuate: vi.fn(), lexicon: null, analyse: vi.fn(), translate: vi.fn(), words: { prepare } });
+    createStepHandlers({
+      punctuate: vi.fn(),
+      lexicon: null,
+      analyse: vi.fn(),
+      translate: vi.fn(),
+      words: { prepare },
+    });
 
   it("prepares word data after the counts and logs what it did", async () => {
     const log = vi.spyOn(Logger.prototype, "log").mockImplementation(() => {});
@@ -61,10 +89,22 @@ describe("index step", () => {
 
   it("stays quiet without a dictionary and never fails the track", async () => {
     const log = vi.spyOn(Logger.prototype, "log").mockImplementation(() => {});
-    const warn = vi.spyOn(Logger.prototype, "warn").mockImplementation(() => {});
-    await handlersWith(vi.fn(async () => ({ ...report, skipped: "not_imported" as const }))).index!(context());
+    const warn = vi
+      .spyOn(Logger.prototype, "warn")
+      .mockImplementation(() => {});
+    await handlersWith(
+      vi.fn(async () => ({ ...report, skipped: "not_imported" as const })),
+    ).index!(context());
     expect(log).toHaveBeenCalledTimes(1);
-    await expect(handlersWith(vi.fn(async (): Promise<PrepareReport> => Promise.reject(new Error("db down")))).index!(context())).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("Track track-1: word data failed"));
+    await expect(
+      handlersWith(
+        vi.fn(async (): Promise<PrepareReport> =>
+          Promise.reject(new Error("db down")),
+        ),
+      ).index!(context()),
+    ).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("Track track-1: word data failed"),
+    );
   });
 });

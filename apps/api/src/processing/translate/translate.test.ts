@@ -24,7 +24,14 @@ const echo: Translator = async (request) => ({
   costMicroUsd: 10,
 });
 
-function setup(translate: Translator = echo, options: { canSpend?: () => Promise<boolean>; chunkLines?: number; concurrency?: number } = {}) {
+function setup(
+  translate: Translator = echo,
+  options: {
+    canSpend?: () => Promise<boolean>;
+    chunkLines?: number;
+    concurrency?: number;
+  } = {},
+) {
   const saved: TranslatedLine[] = [];
   const requests: TranslationRequest[] = [];
   const progress: [number, number][] = [];
@@ -85,16 +92,30 @@ describe("translateLines", () => {
     const { deps, requests } = setup();
     const report = await translateLines(source(8, [0, 1, 2, 5]), deps);
 
-    expect(requests.map((r) => r.lines)).toEqual([["Zeile 3", "Zeile 4"], ["Zeile 6", "Zeile 7"]]);
+    expect(requests.map((r) => r.lines)).toEqual([
+      ["Zeile 3", "Zeile 4"],
+      ["Zeile 6", "Zeile 7"],
+    ]);
     expect(requests[0]!.before).toEqual(["Zeile 0", "Zeile 1", "Zeile 2"]);
     expect(requests[0]!.after).toEqual(["Zeile 5", "Zeile 6", "Zeile 7"]);
-    expect(report).toMatchObject({ status: "ready", translatedLines: 8, chunks: 2 });
+    expect(report).toMatchObject({
+      status: "ready",
+      translatedLines: 8,
+      chunks: 2,
+    });
   });
 
   it("does nothing when every line is translated", async () => {
     const { deps } = setup();
-    expect(await translateLines(source(3, [0, 1, 2]), deps)).toMatchObject({ status: "ready", chunks: 0, calls: 0 });
-    expect(await translateLines([], deps)).toMatchObject({ status: "ready", translatedLines: 0 });
+    expect(await translateLines(source(3, [0, 1, 2]), deps)).toMatchObject({
+      status: "ready",
+      chunks: 0,
+      calls: 0,
+    });
+    expect(await translateLines([], deps)).toMatchObject({
+      status: "ready",
+      translatedLines: 0,
+    });
     expect(deps.translate).not.toHaveBeenCalled();
   });
 
@@ -109,27 +130,38 @@ describe("translateLines", () => {
     });
     const report = await translateLines(source(3), deps);
 
-    expect(report).toMatchObject({ status: "ready", calls: 2, costMicroUsd: 15 });
+    expect(report).toMatchObject({
+      status: "ready",
+      calls: 2,
+      costMicroUsd: 15,
+    });
     expect(requests[1]!.wrongAnswer).toEqual({ received: 1 });
     expect(saved.map((l) => l.text)).toEqual(["Рядок 0", "Рядок 1", "Рядок 2"]);
   });
 
   it("splits a chunk in half when the second answer is still wrong", async () => {
     const { deps, requests, saved } = setup(async (request) =>
-      request.lines.length > 2 ? { translations: [], costMicroUsd: 1 } : echo(request),
+      request.lines.length > 2
+        ? { translations: [], costMicroUsd: 1 }
+        : echo(request),
     );
     const report = await translateLines(source(4), deps);
 
     expect(requests.map((r) => r.lines.length)).toEqual([4, 4, 2, 2]);
     expect(requests[2]!.after).toEqual(["Zeile 2", "Zeile 3"]);
     expect(requests[3]!.before).toEqual(["Zeile 0", "Zeile 1"]);
-    expect(report).toMatchObject({ status: "ready", translatedLines: 4, calls: 4 });
+    expect(report).toMatchObject({
+      status: "ready",
+      translatedLines: 4,
+      calls: 4,
+    });
     expect(saved).toHaveLength(4);
   });
 
   it("splits at once when the engines already gave up on a chunk with wrong answers", async () => {
     const { deps, requests, saved } = setup(async (request) => {
-      if (request.lines.length > 2) throw new TranslationAnswerError(request.lines.length, 1, true);
+      if (request.lines.length > 2)
+        throw new TranslationAnswerError(request.lines.length, 1, true);
       return echo(request);
     });
     const report = await translateLines(source(4), deps);
@@ -140,13 +172,26 @@ describe("translateLines", () => {
 
   it("fails as an invalid answer when a single line can't be translated, keeping what was done and starting nothing new", async () => {
     const { deps, saved } = setup(
-      async (request) => (request.lines.includes("Zeile 4") ? { translations: [], costMicroUsd: 0 } : echo(request)),
+      async (request) =>
+        request.lines.includes("Zeile 4")
+          ? { translations: [], costMicroUsd: 0 }
+          : echo(request),
       { chunkLines: 2 },
     );
     const report = await translateLines(source(10), deps);
 
-    expect(report).toMatchObject({ status: "failed", errorCode: "invalid_answer", translatedLines: 4, chunks: 5 });
-    expect(saved.map((l) => l.lineId)).toEqual(["line-0", "line-1", "line-2", "line-3"]);
+    expect(report).toMatchObject({
+      status: "failed",
+      errorCode: "invalid_answer",
+      translatedLines: 4,
+      chunks: 5,
+    });
+    expect(saved.map((l) => l.lineId)).toEqual([
+      "line-0",
+      "line-1",
+      "line-2",
+      "line-3",
+    ]);
   });
 
   it("retries a provider error once, then fails", async () => {
@@ -159,15 +204,28 @@ describe("translateLines", () => {
     const report = await translateLines(source(4), deps);
 
     expect(requests[1]!.wrongAnswer).toBeUndefined();
-    expect(report).toMatchObject({ status: "failed", errorCode: "internal", translatedLines: 2, calls: 4 });
+    expect(report).toMatchObject({
+      status: "failed",
+      errorCode: "internal",
+      translatedLines: 2,
+      calls: 4,
+    });
   });
 
   it("stops at the spend cap and reports it", async () => {
     let budget = 2;
-    const { deps } = setup(echo, { canSpend: async () => budget-- > 0, chunkLines: 2 });
+    const { deps } = setup(echo, {
+      canSpend: async () => budget-- > 0,
+      chunkLines: 2,
+    });
     const report = await translateLines(source(6), deps);
 
-    expect(report).toMatchObject({ status: "failed", errorCode: "spend_cap", translatedLines: 4, calls: 2 });
+    expect(report).toMatchObject({
+      status: "failed",
+      errorCode: "spend_cap",
+      translatedLines: 4,
+      calls: 2,
+    });
   });
 
   it("runs at most the given number of chunks at once", async () => {
@@ -186,7 +244,11 @@ describe("translateLines", () => {
     const report = await translateLines(source(8), deps);
 
     expect(peak).toBe(3);
-    expect(report).toMatchObject({ status: "ready", translatedLines: 8, calls: 8 });
+    expect(report).toMatchObject({
+      status: "ready",
+      translatedLines: 8,
+      calls: 8,
+    });
   });
 
   it("reports progress after every saved chunk", async () => {
@@ -201,13 +263,21 @@ describe("translateLines", () => {
   it("waits and asks again when the provider is busy, and names each failed try", async () => {
     const translate = vi
       .fn<Translator>()
-      .mockRejectedValueOnce(new TranslationProviderError("gemini-3.5-flash 503", true))
+      .mockRejectedValueOnce(
+        new TranslationProviderError("gemini-3.5-flash 503", true),
+      )
       .mockImplementation(echo);
     const { deps, failures } = setup(translate);
     const report = await translateLines(source(3), deps);
 
-    expect(report).toMatchObject({ status: "ready", translatedLines: 3, calls: 2 });
-    expect(failures).toEqual([{ fromLine: 0, toLine: 2, attempt: 1, reason: "gemini-3.5-flash 503" }]);
+    expect(report).toMatchObject({
+      status: "ready",
+      translatedLines: 3,
+      calls: 2,
+    });
+    expect(failures).toEqual([
+      { fromLine: 0, toLine: 2, attempt: 1, reason: "gemini-3.5-flash 503" },
+    ]);
   });
 
   it("fails as provider_unavailable when the provider keeps failing, and stops at once on an error that won't go away", async () => {
@@ -239,7 +309,10 @@ describe("translateLines", () => {
         .mockRejectedValueOnce(new RangeError("boom")),
     );
     const report = await translateLines(source(2), deps);
-    expect(failures.map((f) => f.reason)).toEqual(["answer had 1 of 2 lines", "RangeError"]);
+    expect(failures.map((f) => f.reason)).toEqual([
+      "answer had 1 of 2 lines",
+      "RangeError",
+    ]);
     expect(report.errorCode).toBe("internal");
   });
 });

@@ -34,7 +34,10 @@ export class BulkController {
   ): Promise<string> {
     const file = await this.bulk.exportAnki(user.id, body.word_ids);
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    res.setHeader("Content-Disposition", `attachment; filename="${ANKI_EXPORT_FILENAME}"`);
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${ANKI_EXPORT_FILENAME}"`,
+    );
     return file;
   }
 }

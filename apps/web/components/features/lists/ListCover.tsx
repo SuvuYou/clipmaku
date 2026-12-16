@@ -10,7 +10,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const count = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
 
 export default function ListCover({
   list,
@@ -28,10 +29,15 @@ export default function ListCover({
         className="flex flex-col gap-2.5 rounded-md text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
         <span
-          style={{ background: `linear-gradient(160deg, ${list.color} 0%, color-mix(in srgb, ${list.color} 75%, #000) 100%)` }}
+          style={{
+            background: `linear-gradient(160deg, ${list.color} 0%, color-mix(in srgb, ${list.color} 75%, #000) 100%)`,
+          }}
           className="relative flex aspect-[3/4] flex-col justify-end gap-1.5 rounded-[6px_14px_14px_6px] pt-5 pr-4 pb-4 pl-6 text-[#111] shadow-[0_14px_30px_rgba(0,0,0,0.4)]"
         >
-          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-3 rounded-l-[6px] bg-black/22" />
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 w-3 rounded-l-[6px] bg-black/22"
+          />
           <span
             aria-hidden="true"
             className="absolute top-4 left-[26px] flex size-[34px] items-center justify-center rounded-md bg-white/85 text-base font-bold"
@@ -39,7 +45,9 @@ export default function ListCover({
             {list.icon}
           </span>
           <b className="text-base">{list.name}</b>
-          {list.description && <span className="line-clamp-3 text-[13px]">{list.description}</span>}
+          {list.description && (
+            <span className="line-clamp-3 text-[13px]">{list.description}</span>
+          )}
         </span>
         <span className="flex justify-between text-[13px] text-text-3">
           <span>{count(list.words, "word", "words")}</span>
@@ -60,10 +68,14 @@ export default function ListCover({
         <DropdownMenuContent align="end">
           {list.due > 0 ? (
             <DropdownMenuItem asChild>
-              <Link href={`/dashboard/study?list=${list.id}`}>Review this list</Link>
+              <Link href={`/dashboard/study?list=${list.id}`}>
+                Review this list
+              </Link>
             </DropdownMenuItem>
           ) : (
-            <DropdownMenuItem disabled>Review this list (nothing due)</DropdownMenuItem>
+            <DropdownMenuItem disabled>
+              Review this list (nothing due)
+            </DropdownMenuItem>
           )}
           <DropdownMenuItem onSelect={onEdit}>Edit</DropdownMenuItem>
           <DropdownMenuSeparator />

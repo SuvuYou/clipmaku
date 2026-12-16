@@ -1,8 +1,12 @@
 import type { DictionaryEntry } from "@linguastream/contracts";
 
-export function syllabified(word: string, entries: readonly DictionaryEntry[]): string {
+export function syllabified(
+  word: string,
+  entries: readonly DictionaryEntry[],
+): string {
   const parts = entries[0]?.syllables ?? [];
-  if (parts.length < 2 || parts.join("").toLowerCase() !== word.toLowerCase()) return word;
+  if (parts.length < 2 || parts.join("").toLowerCase() !== word.toLowerCase())
+    return word;
   let at = 0;
   return parts
     .map((part) => {

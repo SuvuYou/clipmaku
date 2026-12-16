@@ -50,14 +50,22 @@ export function toPlace(row: PlaceRow, lemma: string): ReviewConnection {
     translation: row.translation,
     pos: row.pos,
     meaning: meaningOf(row.meaning),
-    highlight: [...new Set(words.filter((w) => vocabularyLemma(w) === lemma).map((w) => w.text))],
+    highlight: [
+      ...new Set(
+        words.filter((w) => vocabularyLemma(w) === lemma).map((w) => w.text),
+      ),
+    ],
   };
 }
 
 function meaningOf(value: unknown): ReviewConnection["meaning"] {
   const parsed = SensePick.safeParse(value);
   return parsed.success
-    ? { entry_word: parsed.data.entry_word, entry_pos: parsed.data.entry_pos, sense_index: parsed.data.sense_index }
+    ? {
+        entry_word: parsed.data.entry_word,
+        entry_pos: parsed.data.entry_pos,
+        sense_index: parsed.data.sense_index,
+      }
     : null;
 }
 
@@ -70,7 +78,11 @@ export function senseTranslationsOf(value: unknown): SenseTranslation[] {
 }
 
 export function sameSense(a: SenseRef, b: SenseRef): boolean {
-  return a.entry_word === b.entry_word && a.entry_pos === b.entry_pos && a.sense_index === b.sense_index;
+  return (
+    a.entry_word === b.entry_word &&
+    a.entry_pos === b.entry_pos &&
+    a.sense_index === b.sense_index
+  );
 }
 
 export function personalOf(word: {

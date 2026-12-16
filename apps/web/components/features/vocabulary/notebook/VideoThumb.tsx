@@ -2,7 +2,15 @@ import { useState } from "react";
 import { coverTint, thumbnailUrl } from "@/lib/library/format";
 import { cn } from "@/lib/utils";
 
-export default function VideoThumb({ id, youtubeVideoId, className }: { id: string; youtubeVideoId: string; className?: string }) {
+export default function VideoThumb({
+  id,
+  youtubeVideoId,
+  className,
+}: {
+  id: string;
+  youtubeVideoId: string;
+  className?: string;
+}) {
   const [failed, setFailed] = useState(false);
   return (
     <span

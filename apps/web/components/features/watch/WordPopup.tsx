@@ -1,6 +1,10 @@
 "use client";
 
-import type { SensePick, WordLookup, WordStatus } from "@linguastream/contracts";
+import type {
+  SensePick,
+  WordLookup,
+  WordStatus,
+} from "@linguastream/contracts";
 import { X } from "lucide-react";
 import { Popover } from "radix-ui";
 import type { RefObject } from "react";
@@ -28,7 +32,13 @@ const RANK_TITLES: Record<RankLook, string> = {
   rare: "Frequency rank",
 };
 
-export function Rank({ rank, status }: { rank: number; status: WordStatus | null }) {
+export function Rank({
+  rank,
+  status,
+}: {
+  rank: number;
+  status: WordStatus | null;
+}) {
   const look = rankLook(rank, status);
   return (
     <span
@@ -41,23 +51,45 @@ export function Rank({ rank, status }: { rank: number; status: WordStatus | null
         look === "rare" && "text-text-3",
       )}
     >
-      {look === "worth" && <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />}#{rank}
+      {look === "worth" && (
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+      )}
+      #{rank}
     </span>
   );
 }
 
-function Pill({ children, title }: { children: React.ReactNode; title?: string }) {
+function Pill({
+  children,
+  title,
+}: {
+  children: React.ReactNode;
+  title?: string;
+}) {
   return (
-    <span title={title} className="rounded-xs bg-raised px-1.5 py-0.5 text-[11px] text-text-2">
+    <span
+      title={title}
+      className="rounded-xs bg-raised px-1.5 py-0.5 text-[11px] text-text-2"
+    >
       {children}
     </span>
   );
 }
 
-function Body({ state, language }: { state: WordPopupState; language: string }) {
+function Body({
+  state,
+  language,
+}: {
+  state: WordPopupState;
+  language: string;
+}) {
   const { lookup } = state;
   if (state.isError)
-    return <p className="text-sm text-text-2">Couldn&apos;t load this word. Close and click it again.</p>;
+    return (
+      <p className="text-sm text-text-2">
+        Couldn&apos;t load this word. Close and click it again.
+      </p>
+    );
   if (!lookup)
     return (
       <div className="flex flex-col gap-2" aria-hidden="true">
@@ -66,9 +98,17 @@ function Body({ state, language }: { state: WordPopupState; language: string }) 
       </div>
     );
   const inContext = contextGloss(lookup, state.sense.pick);
-  const yours = personalTranslation(lookup.personal, senseRefFor(lookup.entries, state.sense.pick), lookup.entries);
+  const yours = personalTranslation(
+    lookup.personal,
+    senseRefFor(lookup.entries, state.sense.pick),
+    lookup.entries,
+  );
   if (!lookup.gloss && !inContext && !yours)
-    return <p className="text-sm text-text-3">No dictionary entry for this word yet.</p>;
+    return (
+      <p className="text-sm text-text-3">
+        No dictionary entry for this word yet.
+      </p>
+    );
   return (
     <p className="flex flex-wrap items-baseline gap-2 text-base">
       <span
@@ -90,7 +130,10 @@ function Body({ state, language }: { state: WordPopupState; language: string }) 
         <span className="text-xs text-accent-text">in this sentence</span>
       ) : (
         state.sense.loading && (
-          <span role="status" className="text-xs text-text-3 motion-safe:animate-pulse">
+          <span
+            role="status"
+            className="text-xs text-text-3 motion-safe:animate-pulse"
+          >
             checking this sentence…
           </span>
         )
@@ -153,12 +196,17 @@ export default function WordPopup({
             className="z-50 flex w-[min(336px,calc(100vw-24px))] flex-col gap-2.5 rounded-2xl border border-border bg-popup p-4 text-sm text-foreground shadow-float backdrop-blur-[20px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none"
           >
             <div className="flex items-center gap-1.5">
-              <span lang={language} className="min-w-0 truncate text-xl font-bold">
+              <span
+                lang={language}
+                className="min-w-0 truncate text-xl font-bold"
+              >
                 {state.lemma}
               </span>
               {pos && <Pill>{pos}</Pill>}
               <span className="ml-auto flex items-center gap-0.5">
-                {lookup?.rank != null && <Rank rank={lookup.rank} status={state.status} />}
+                {lookup?.rank != null && (
+                  <Rank rank={lookup.rank} status={state.status} />
+                )}
                 <Popover.Close
                   aria-label="Close"
                   className="flex size-7 items-center justify-center rounded-sm text-text-3 transition-colors hover:bg-raised hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
@@ -170,7 +218,12 @@ export default function WordPopup({
             <Body state={state} language={language} />
             <StatusPicker value={state.status} onChange={onStatusChange} />
             <div className="flex gap-2">
-              <SaveWordButton lookup={lookup} saving={saving} onSave={onSave} className="flex-1" />
+              <SaveWordButton
+                lookup={lookup}
+                saving={saving}
+                onSave={onSave}
+                className="flex-1"
+              />
               <Button
                 variant="ghost"
                 disabled={!lookup}

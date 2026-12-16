@@ -9,7 +9,14 @@ import { UsageStore, redisClientProvider } from "./usage-store";
 @Module({
   imports: [UsersModule],
   controllers: [UsageController],
-  providers: [redisClientProvider, UsageStore, clockProvider, SpendLimiter, UsageCounter, UsageService],
+  providers: [
+    redisClientProvider,
+    UsageStore,
+    clockProvider,
+    SpendLimiter,
+    UsageCounter,
+    UsageService,
+  ],
   exports: [UsageService, SpendLimiter, UsageCounter],
 })
 export class UsageModule {}

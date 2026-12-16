@@ -21,14 +21,19 @@ import {
   type WordGestures,
 } from "@linguastream/contracts";
 
-function pick<T>(schema: { safeParse(value: unknown): { success: boolean; data?: T } }, value: unknown, fallback: T): T {
+function pick<T>(
+  schema: { safeParse(value: unknown): { success: boolean; data?: T } },
+  value: unknown,
+  fallback: T,
+): T {
   const parsed = schema.safeParse(value);
   return parsed.success ? (parsed.data as T) : fallback;
 }
 
 type Raw = Record<string, unknown>;
 
-const objectOf = (value: unknown): Raw => (value && typeof value === "object" ? (value as Raw) : {});
+const objectOf = (value: unknown): Raw =>
+  value && typeof value === "object" ? (value as Raw) : {};
 
 function statusColour(value: unknown, fallback: StatusColour): StatusColour {
   const raw = objectOf(value);
@@ -79,31 +84,60 @@ export function preferencesOf(stored: unknown): UserPreferences {
   return {
     subtitle_visibility: {
       original: pick(TrackVisibility, visibility.original, defaults.original),
-      translation: pick(TrackVisibility, visibility.translation, defaults.translation),
+      translation: pick(
+        TrackVisibility,
+        visibility.translation,
+        defaults.translation,
+      ),
     },
     word_colours: wordColours(raw.word_colours),
     mark_spoken_word:
-      typeof raw.mark_spoken_word === "boolean" ? raw.mark_spoken_word : DEFAULT_PREFERENCES.mark_spoken_word,
+      typeof raw.mark_spoken_word === "boolean"
+        ? raw.mark_spoken_word
+        : DEFAULT_PREFERENCES.mark_spoken_word,
     hover_translation:
-      typeof raw.hover_translation === "boolean" ? raw.hover_translation : DEFAULT_PREFERENCES.hover_translation,
-    spoken_word_colour: pick(SpokenWordColour, raw.spoken_word_colour, DEFAULT_PREFERENCES.spoken_word_colour),
-    read_along_style: pick(ReadAlongStyle, raw.read_along_style, DEFAULT_PREFERENCES.read_along_style),
+      typeof raw.hover_translation === "boolean"
+        ? raw.hover_translation
+        : DEFAULT_PREFERENCES.hover_translation,
+    spoken_word_colour: pick(
+      SpokenWordColour,
+      raw.spoken_word_colour,
+      DEFAULT_PREFERENCES.spoken_word_colour,
+    ),
+    read_along_style: pick(
+      ReadAlongStyle,
+      raw.read_along_style,
+      DEFAULT_PREFERENCES.read_along_style,
+    ),
     line_end: pick(LineEnd, raw.line_end, DEFAULT_PREFERENCES.line_end),
     subtitle_style: {
       original: originalStyle(style.original),
-      translation: pick(TrackStyle, style.translation, DEFAULT_PREFERENCES.subtitle_style.translation),
+      translation: pick(
+        TrackStyle,
+        style.translation,
+        DEFAULT_PREFERENCES.subtitle_style.translation,
+      ),
     },
-    transcript_size: pick(TranscriptSize, raw.transcript_size, DEFAULT_PREFERENCES.transcript_size),
+    transcript_size: pick(
+      TranscriptSize,
+      raw.transcript_size,
+      DEFAULT_PREFERENCES.transcript_size,
+    ),
     pause_while_reading:
-      typeof raw.pause_while_reading === "boolean" ? raw.pause_while_reading : DEFAULT_PREFERENCES.pause_while_reading,
+      typeof raw.pause_while_reading === "boolean"
+        ? raw.pause_while_reading
+        : DEFAULT_PREFERENCES.pause_while_reading,
     resume_on_leave:
-      typeof raw.resume_on_leave === "boolean" ? raw.resume_on_leave : DEFAULT_PREFERENCES.resume_on_leave,
+      typeof raw.resume_on_leave === "boolean"
+        ? raw.resume_on_leave
+        : DEFAULT_PREFERENCES.resume_on_leave,
     hide_controls_when_idle:
       typeof raw.hide_controls_when_idle === "boolean"
         ? raw.hide_controls_when_idle
         : DEFAULT_PREFERENCES.hide_controls_when_idle,
     word_gestures: wordGestures(raw.word_gestures),
-    card_layout: cardLayoutOf(raw.card_layout) ?? DEFAULT_PREFERENCES.card_layout,
+    card_layout:
+      cardLayoutOf(raw.card_layout) ?? DEFAULT_PREFERENCES.card_layout,
   };
 }
 

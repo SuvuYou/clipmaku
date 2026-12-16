@@ -36,7 +36,11 @@ export interface UseLine {
 
 @Injectable()
 export class WordLookupRepository {
-  async linesWithLemma(userId: string, videoId: string, lemma: string): Promise<UseLine[] | null> {
+  async linesWithLemma(
+    userId: string,
+    videoId: string,
+    lemma: string,
+  ): Promise<UseLine[] | null> {
     const track = await db.track.findFirst({
       where: { videoId, status: "ready", video: { userId } },
       orderBy: { createdAt: "desc" },
@@ -57,13 +61,23 @@ export class WordLookupRepository {
     }));
   }
 
-  async line(userId: string, videoId: string, index: number): Promise<LookupLine | null> {
+  async line(
+    userId: string,
+    videoId: string,
+    index: number,
+  ): Promise<LookupLine | null> {
     const track = await db.track.findFirst({
       where: { videoId, status: "ready", video: { userId } },
       orderBy: { createdAt: "desc" },
       select: {
         language: true,
-        video: { select: { youtubeVideoId: true, title: true, user: { select: { nativeLanguage: true } } } },
+        video: {
+          select: {
+            youtubeVideoId: true,
+            title: true,
+            user: { select: { nativeLanguage: true } },
+          },
+        },
         lines: {
           where: { index: { in: [index - 1, index, index + 1] } },
           select: {
@@ -75,7 +89,10 @@ export class WordLookupRepository {
             words: true,
             translations: {
               where: { translation: { status: "ready" } },
-              select: { text: true, translation: { select: { language: true } } },
+              select: {
+                text: true,
+                translation: { select: { language: true } },
+              },
             },
           },
         },
@@ -93,7 +110,9 @@ export class WordLookupRepository {
       language: track.language,
       nativeLanguage,
       text: line.text,
-      translation: line.translations.find((t) => t.translation.language === nativeLanguage)?.text ?? null,
+      translation:
+        line.translations.find((t) => t.translation.language === nativeLanguage)
+          ?.text ?? null,
       words: (line.words as unknown as StoredWord[] | null) ?? [],
       nearbyWords: track.lines
         .filter((l) => l.index !== index)
@@ -106,7 +125,10 @@ export class WordLookupRepository {
           startMs: l.startMs,
           endMs: l.endMs,
           text: l.text,
-          translation: l.translations.find((t) => t.translation.language === nativeLanguage)?.text ?? null,
+          translation:
+            l.translations.find(
+              (t) => t.translation.language === nativeLanguage,
+            )?.text ?? null,
           words: (l.words as unknown as StoredWord[] | null) ?? [],
         })),
     };

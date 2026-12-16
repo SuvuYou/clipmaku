@@ -75,7 +75,10 @@ export interface ParticleLink {
   particleLemma: string;
 }
 
-export function applyTokens(sentence: Sentence, tokens: NlpToken[]): ParticleLink[] {
+export function applyTokens(
+  sentence: Sentence,
+  tokens: NlpToken[],
+): ParticleLink[] {
   const wordOfToken = tokens.map((token) => {
     let k = sentence.words.length - 1;
     while (k > 0 && sentence.words[k]!.offset > token.start) k--;
@@ -107,7 +110,11 @@ export function applyTokens(sentence: Sentence, tokens: NlpToken[]): ParticleLin
     if (t < 0 || tokens[t]!.dep !== "svp") return;
     const verbWord = sentence.words[wordOfToken[tokens[t]!.head]!];
     if (!verbWord || verbWord.word === word || !verbWord.word.lemma) return;
-    links.push({ particle: word, verb: verbWord.word, particleLemma: tokens[t]!.lemma.toLowerCase() });
+    links.push({
+      particle: word,
+      verb: verbWord.word,
+      particleLemma: tokens[t]!.lemma.toLowerCase(),
+    });
   });
   return links;
 }
@@ -138,7 +145,10 @@ export interface LemmaLexicon {
   nounForms(forms: string[]): Promise<Map<string, NounForm>>;
   entryWords(words: string[]): Promise<Set<string>>;
   headwords(pos: DictionaryPos[], words: string[]): Promise<Set<string> | null>;
-  formLemmas(pos: DictionaryPos[], forms: string[]): Promise<Map<string, string>>;
+  formLemmas(
+    pos: DictionaryPos[],
+    forms: string[],
+  ): Promise<Map<string, string>>;
 }
 
 const LEMMA_GROUPS: { spacy: string[]; dictionary: DictionaryPos[] }[] = [
@@ -152,37 +162,64 @@ export async function preferWrittenNouns(
   words: StoredWord[],
   nouns: Pick<LemmaLexicon, "nounForms" | "entryWords">,
 ): Promise<void> {
-  const nounWords = words.filter((w) => w.pos === "NOUN" && w.lemma && w.particle_of === undefined);
-  const forms = [...new Set(nounWords.map((w) => w.text.replace(EDGE_PUNCTUATION, "")).filter(Boolean))];
+  const nounWords = words.filter(
+    (w) => w.pos === "NOUN" && w.lemma && w.particle_of === undefined,
+  );
+  const forms = [
+    ...new Set(
+      nounWords
+        .map((w) => w.text.replace(EDGE_PUNCTUATION, ""))
+        .filter(Boolean),
+    ),
+  ];
   if (forms.length === 0) return;
   const found = await nouns.nounForms(forms);
   const fallback = nounWords.filter((w) => {
     const known = found.get(w.text.replace(EDGE_PUNCTUATION, ""));
-    return known && !known.entry && known.lemmas.length === 1 && !known.lemmas.includes(w.lemma!);
+    return (
+      known &&
+      !known.entry &&
+      known.lemmas.length === 1 &&
+      !known.lemmas.includes(w.lemma!)
+    );
   });
-  const entries = fallback.length > 0 ? await nouns.entryWords([...new Set(fallback.map((w) => w.lemma!))]) : new Set<string>();
+  const entries =
+    fallback.length > 0
+      ? await nouns.entryWords([...new Set(fallback.map((w) => w.lemma!))])
+      : new Set<string>();
   for (const word of nounWords) {
     const form = word.text.replace(EDGE_PUNCTUATION, "");
     const known = found.get(form);
     if (!known || known.lemmas.includes(word.lemma!)) continue;
     if (known.entry) word.lemma = form;
-    else if (known.lemmas.length === 1 && !entries.has(word.lemma!)) word.lemma = known.lemmas[0]!;
+    else if (known.lemmas.length === 1 && !entries.has(word.lemma!))
+      word.lemma = known.lemmas[0]!;
   }
 }
 
-const bareForm = (text: string) => text.replace(EDGE_PUNCTUATION, "").toLowerCase();
+const bareForm = (text: string) =>
+  text.replace(EDGE_PUNCTUATION, "").toLowerCase();
 
-export async function correctLemmas(words: StoredWord[], lexicon: LemmaLexicon): Promise<void> {
+export async function correctLemmas(
+  words: StoredWord[],
+  lexicon: LemmaLexicon,
+): Promise<void> {
   for (const { spacy, dictionary } of LEMMA_GROUPS) {
-    const group = words.filter((w) => w.lemma && w.pos && spacy.includes(w.pos));
+    const group = words.filter(
+      (w) => w.lemma && w.pos && spacy.includes(w.pos),
+    );
     if (group.length === 0) continue;
     const lemmas = [...new Set(group.map((w) => w.lemma!))];
     const known = await lexicon.headwords(dictionary, lemmas);
     if (!known) return;
     const candidates = group.filter((w) => !known.has(w.lemma!.toLowerCase()));
-    const elsewhere = await lexicon.entryWords([...new Set(candidates.map((w) => w.lemma!))]);
+    const elsewhere = await lexicon.entryWords([
+      ...new Set(candidates.map((w) => w.lemma!)),
+    ]);
     const unknown = candidates.filter((w) => !elsewhere.has(w.lemma!));
-    const forms = [...new Set(unknown.map((w) => bareForm(w.text)).filter(Boolean))];
+    const forms = [
+      ...new Set(unknown.map((w) => bareForm(w.text)).filter(Boolean)),
+    ];
     if (forms.length === 0) continue;
     const byForm = await lexicon.formLemmas(dictionary, forms);
     for (const word of unknown) {
@@ -192,11 +229,19 @@ export async function correctLemmas(words: StoredWord[], lexicon: LemmaLexicon):
   }
 }
 
-export async function joinParticles(links: ParticleLink[], lexicon: LemmaLexicon | null): Promise<void> {
+export async function joinParticles(
+  links: ParticleLink[],
+  lexicon: LemmaLexicon | null,
+): Promise<void> {
   const joined = links.map(({ verb, particleLemma }) =>
-    verb.lemma!.startsWith(particleLemma) ? verb.lemma! : particleLemma + verb.lemma!,
+    verb.lemma!.startsWith(particleLemma)
+      ? verb.lemma!
+      : particleLemma + verb.lemma!,
   );
-  const verbs = lexicon && links.length > 0 ? await lexicon.headwords(["verb"], [...new Set(joined)]) : null;
+  const verbs =
+    lexicon && links.length > 0
+      ? await lexicon.headwords(["verb"], [...new Set(joined)])
+      : null;
   links.forEach(({ particle, verb }, k) => {
     const lemma = joined[k]!;
     if (verbs && !verbs.has(lemma.toLowerCase())) return;
@@ -214,7 +259,9 @@ export async function analyseLines(
   const sentences = sentencesOf(lines);
   const tokens =
     sentences.length > 0 ? await analyse(sentences.map((s) => s.text)) : [];
-  const links = sentences.flatMap((sentence, k) => applyTokens(sentence, tokens[k] ?? []));
+  const links = sentences.flatMap((sentence, k) =>
+    applyTokens(sentence, tokens[k] ?? []),
+  );
   const words = lines.flatMap((line) => line.words);
   if (lexicon) await correctLemmas(words, lexicon);
   await joinParticles(links, lexicon);

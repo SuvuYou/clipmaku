@@ -46,7 +46,9 @@ export default function SignIn() {
           body: JSON.stringify({ idToken }),
         });
 
-        router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")));
+        router.push(
+          safeNextPath(new URLSearchParams(window.location.search).get("next")),
+        );
         router.refresh();
       } catch (err: Error | unknown) {
         if (err instanceof Error) {

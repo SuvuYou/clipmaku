@@ -43,7 +43,11 @@ export function cardState(
         return { kind: "waiting" };
       case "step":
         return event.progress
-          ? { kind: "preparing", stage: "Translating", percent: percentOf(event.progress) }
+          ? {
+              kind: "preparing",
+              stage: "Translating",
+              percent: percentOf(event.progress),
+            }
           : preparing(event.step, event.step_index, event.step_count);
       case "ready":
       case "translation_failed":
@@ -56,7 +60,10 @@ export function cardState(
   if (!track || track.status === "pending") return { kind: "waiting" };
   if (track.status === "ready") {
     const translation = video.translation;
-    if (translation?.status === "pending" || translation?.status === "processing")
+    if (
+      translation?.status === "pending" ||
+      translation?.status === "processing"
+    )
       return {
         kind: "preparing",
         stage: "Translating",

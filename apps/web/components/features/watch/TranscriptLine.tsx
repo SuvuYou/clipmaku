@@ -7,13 +7,21 @@ import type {
 import { Repeat2 } from "lucide-react";
 import { Fragment, memo } from "react";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { matchRanges, type TextRange } from "@/lib/watch/lines";
 import { cn } from "@/lib/utils";
 import { transcriptColour } from "@/lib/watch/colours";
 import { dimmed, FOCUS_FADE, spokenClass } from "@/lib/watch/read-along";
-import { statusOf, wordRanges, type WordRange, type WordStatuses } from "@/lib/watch/words";
-
+import {
+  statusOf,
+  wordRanges,
+  type WordRange,
+  type WordStatuses,
+} from "@/lib/watch/words";
 
 type WordSpan = WordRange & { colour?: string };
 
@@ -23,14 +31,22 @@ interface Piece {
   matched: boolean;
 }
 
-function wordSpans(line: Line, statuses: WordStatuses | undefined, colours: WordColours): WordSpan[] {
+function wordSpans(
+  line: Line,
+  statuses: WordStatuses | undefined,
+  colours: WordColours,
+): WordSpan[] {
   return wordRanges(line).map((range) => ({
     ...range,
     colour: transcriptColour(statusOf(statuses, range.lemma), colours),
   }));
 }
 
-function pieces(text: string, spans: readonly WordSpan[], ranges: readonly TextRange[]): Piece[] {
+function pieces(
+  text: string,
+  spans: readonly WordSpan[],
+  ranges: readonly TextRange[],
+): Piece[] {
   const cuts = new Set([0, text.length]);
   for (const s of spans) cuts.add(s.start).add(s.end);
   for (const [start, end] of ranges) cuts.add(start).add(end);
@@ -48,16 +64,29 @@ function pieces(text: string, spans: readonly WordSpan[], ranges: readonly TextR
   return out;
 }
 
-function Piece({ piece, spoken, readAlong }: { piece: Piece; spoken: number; readAlong: ReadAlongStyle }) {
+function Piece({
+  piece,
+  spoken,
+  readAlong,
+}: {
+  piece: Piece;
+  spoken: number;
+  readAlong: ReadAlongStyle;
+}) {
   const { word } = piece;
   const isSpoken = !!word && word.n === spoken;
-  const dim = piece.text.trim() !== "" && dimmed(readAlong, spoken, word ? word.n : -1);
+  const dim =
+    piece.text.trim() !== "" && dimmed(readAlong, spoken, word ? word.n : -1);
   if (!word?.colour && !isSpoken && !dim) return piece.text;
   return (
     <span
       data-spoken={isSpoken ? "" : undefined}
       data-dimmed={dim ? "" : undefined}
-      className={cn(word?.colour, isSpoken && spokenClass(readAlong, "transcript"), dim && cn(FOCUS_FADE, "opacity-40"))}
+      className={cn(
+        word?.colour,
+        isSpoken && spokenClass(readAlong, "transcript"),
+        dim && cn(FOCUS_FADE, "opacity-40"),
+      )}
     >
       {piece.text}
     </span>
@@ -87,7 +116,10 @@ function MarkedText({
   }
   return runs.map((run, k) =>
     run[0]!.matched ? (
-      <mark key={k} className="rounded-[calc(4px*var(--r))] bg-foreground/20 font-semibold text-inherit">
+      <mark
+        key={k}
+        className="rounded-[calc(4px*var(--r))] bg-foreground/20 font-semibold text-inherit"
+      >
         {run.map((piece, j) => (
           <Piece key={j} piece={piece} spoken={spoken} readAlong={readAlong} />
         ))}
@@ -178,7 +210,8 @@ function TranscriptLine({
           <span
             className={cn(
               "pointer-events-none absolute top-2.5 left-1.5 flex flex-col gap-0.5 transition-opacity motion-reduce:transition-none",
-              onLoop && "group-focus-within/row:opacity-0 group-hover/row:opacity-0",
+              onLoop &&
+                "group-focus-within/row:opacity-0 group-hover/row:opacity-0",
             )}
           >
             {[...loopMark].map((mark) => (
@@ -187,7 +220,9 @@ function TranscriptLine({
                 className="flex size-4 items-center justify-center rounded-[5px] bg-primary text-[10px] font-bold text-primary-foreground"
               >
                 <span aria-hidden="true">{mark}</span>
-                <span className="sr-only">{mark === "A" ? "Loop start" : "Loop end"}</span>
+                <span className="sr-only">
+                  {mark === "A" ? "Loop start" : "Loop end"}
+                </span>
               </span>
             ))}
           </span>
@@ -203,7 +238,13 @@ function TranscriptLine({
               originalVisibility === "blur" && BLURRED,
             )}
           >
-            <MarkedText text={line.text} spans={wordSpans(line, statuses, colours)} query={query} spoken={spoken} readAlong={readAlong} />
+            <MarkedText
+              text={line.text}
+              spans={wordSpans(line, statuses, colours)}
+              query={query}
+              spoken={spoken}
+              readAlong={readAlong}
+            />
           </span>
         )}
         {showTranslation && (
@@ -214,11 +255,19 @@ function TranscriptLine({
               translationVisibility === "blur" && BLURRED,
             )}
           >
-            <MarkedText text={line.translation!} spans={[]} query={query} spoken={-1} readAlong={readAlong} />
+            <MarkedText
+              text={line.translation!}
+              spans={[]}
+              query={query}
+              spoken={-1}
+              readAlong={readAlong}
+            />
           </span>
         )}
         {!showOriginal && !showTranslation && (
-          <span className="text-[length:var(--transcript-text,13px)] text-text-3 italic">Hidden</span>
+          <span className="text-[length:var(--transcript-text,13px)] text-text-3 italic">
+            Hidden
+          </span>
         )}
       </Button>
       {onLoop && (

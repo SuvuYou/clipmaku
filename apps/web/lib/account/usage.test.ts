@@ -10,7 +10,12 @@ describe("usage labels", () => {
       ]),
     ).toEqual([
       { feature: "videos", today: 1, month: 3, label: "Videos added" },
-      { feature: "ai_meaning", today: 0, month: 40, label: "Meaning picks (AI)" },
+      {
+        feature: "ai_meaning",
+        today: 0,
+        month: 40,
+        label: "Meaning picks (AI)",
+      },
     ]);
   });
 

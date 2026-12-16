@@ -11,20 +11,28 @@ export interface SplitRepair {
   translation: string | null;
 }
 
-export function planSplitRepair(lemma: string, line: NearbyLine, neighbours: readonly NearbyLine[]): SplitRepair | null {
+export function planSplitRepair(
+  lemma: string,
+  line: NearbyLine,
+  neighbours: readonly NearbyLine[],
+): SplitRepair | null {
   const parts = line.words.filter((w) => vocabularyLemma(w) === lemma);
   if (parts.length === 0) return null;
   const partners = parts.map((w) => splitPartner(w, neighbours));
   if (partners.some((p) => p === null)) return null;
   const partner = partners[0]!;
   if (partners.some((p) => p!.lineId !== partner.lineId)) return null;
-  const [first, second] = partner.index < line.index ? [partner, line] : [line, partner];
+  const [first, second] =
+    partner.index < line.index ? [partner, line] : [line, partner];
   return {
     lineId: first.lineId,
     nextLineId: second.lineId,
     startMs: first.startMs,
     endMs: second.endMs,
     sentence: `${first.text} ${second.text}`,
-    translation: first.translation && second.translation ? `${first.translation} ${second.translation}` : null,
+    translation:
+      first.translation && second.translation
+        ? `${first.translation} ${second.translation}`
+        : null,
   };
 }

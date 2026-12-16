@@ -5,7 +5,12 @@ import type { SpendLimiter } from "../usage/spend-limiter";
 import { VocabularyRepository } from "../vocabulary/vocabulary.repository";
 import { DictionaryRepository, glossKey } from "./dictionary.repository";
 import { WORD_AI, type WordAi } from "./word-ai";
-import { glossKeyOf, packWord, pickEntry, type EntrySummary } from "./word-pack";
+import {
+  glossKeyOf,
+  packWord,
+  pickEntry,
+  type EntrySummary,
+} from "./word-pack";
 import { WordPackRepository, type PackTarget } from "./word-pack.repository";
 
 export const GLOSS_BATCH = 80;
@@ -23,17 +28,24 @@ export interface PrepareReport {
 type Spend = Pick<SpendLimiter, "canSpend">;
 
 const chunks = <T>(items: T[], size: number) =>
-  Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+  Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
+    items.slice(i * size, (i + 1) * size),
+  );
 
 @Injectable()
 export class WordPackService {
   private readonly logger = new Logger("WordPack");
 
   constructor(
-    @Inject(DictionaryRepository) private readonly dictionary: DictionaryRepository,
+    @Inject(DictionaryRepository)
+    private readonly dictionary: DictionaryRepository,
     @Inject(WordPackRepository) private readonly packs: WordPackRepository,
     @Inject(WORD_AI) private readonly ai: WordAi,
-    @Inject(VocabularyRepository) private readonly vocabulary: Pick<VocabularyRepository, "statuses" | "ownTranslations">,
+    @Inject(VocabularyRepository)
+    private readonly vocabulary: Pick<
+      VocabularyRepository,
+      "statuses" | "ownTranslations"
+    >,
   ) {}
 
   async build(userId: string, videoId: string): Promise<WordPack | null> {
@@ -44,7 +56,11 @@ export class WordPackService {
     const { entries, missing } = await this.lookup(target, lemmas);
     const [ranks, translations, aiWords, statuses, own] = await Promise.all([
       this.dictionary.ranks(target.language, lemmas),
-      this.dictionary.glossTranslations(target.language, target.nativeLanguage, [...entries.values()].map(glossKeyOf)),
+      this.dictionary.glossTranslations(
+        target.language,
+        target.nativeLanguage,
+        [...entries.values()].map(glossKeyOf),
+      ),
       this.dictionary.aiWords(target.language, target.nativeLanguage, missing),
       this.vocabulary.statuses(userId, target.language, lemmas),
       this.vocabulary.ownTranslations(userId, target.language, lemmas),
@@ -56,7 +72,9 @@ export class WordPackService {
           lemma,
           count,
           entry,
-          translation: entry ? (translations.get(glossKey(glossKeyOf(entry))) ?? null) : null,
+          translation: entry
+            ? (translations.get(glossKey(glossKeyOf(entry))) ?? null)
+            : null,
           ai: aiWords.get(lemma) ?? null,
           rank: ranks.get(lemma) ?? null,
           status: statuses.get(lemma) ?? "unknown",
@@ -65,18 +83,31 @@ export class WordPackService {
         target.nativeLanguage,
       );
     });
-    return { video_id: videoId, language: target.language, native_language: target.nativeLanguage, words };
+    return {
+      video_id: videoId,
+      language: target.language,
+      native_language: target.nativeLanguage,
+      words,
+    };
   }
 
   async prepare(trackId: string, spend: Spend): Promise<PrepareReport> {
-    const report: PrepareReport = { translated: 0, described: 0, calls: 0, skipped: null, failures: 0 };
+    const report: PrepareReport = {
+      translated: 0,
+      described: 0,
+      calls: 0,
+      skipped: null,
+      failures: 0,
+    };
     const target = await this.packs.trackTarget(trackId);
     if (!target) return report;
     if (!(await this.dictionary.isImported(target.language))) {
       report.skipped = "not_imported";
       return report;
     }
-    const lemmas = (await this.packs.lemmaCounts(target.videoId)).map((c) => c.lemma);
+    const lemmas = (await this.packs.lemmaCounts(target.videoId)).map(
+      (c) => c.lemma,
+    );
     const { entries, missing } = await this.lookup(target, lemmas);
 
     const ask = async <T>(call: () => Promise<T>): Promise<T | null> => {
@@ -89,13 +120,21 @@ export class WordPackService {
         return await call();
       } catch (err) {
         report.failures++;
-        this.logger.warn(`Track ${trackId}: word data call failed: ${describeError(err)}`);
+        this.logger.warn(
+          `Track ${trackId}: word data call failed: ${describeError(err)}`,
+        );
         return null;
       }
     };
 
-    const known = await this.dictionary.aiWords(target.language, target.nativeLanguage, missing);
-    const toDescribe = missing.filter((l) => !known.has(l)).slice(0, MAX_MISSING_PER_VIDEO);
+    const known = await this.dictionary.aiWords(
+      target.language,
+      target.nativeLanguage,
+      missing,
+    );
+    const toDescribe = missing
+      .filter((l) => !known.has(l))
+      .slice(0, MAX_MISSING_PER_VIDEO);
     const examples = await this.packs.examples(trackId, toDescribe);
     for (const batch of chunks(toDescribe, MISSING_BATCH)) {
       if (report.skipped) break;
@@ -111,21 +150,36 @@ export class WordPackService {
         const answer = answers.get(i);
         return answer ? [{ lemma, ...answer }] : [];
       });
-      await this.dictionary.saveAiWords(target.language, target.nativeLanguage, words);
+      await this.dictionary.saveAiWords(
+        target.language,
+        target.nativeLanguage,
+        words,
+      );
       report.described += words.length;
     }
 
     if (target.nativeLanguage !== "en") {
-      const keys = [...new Map([...entries.values()].map((e) => [glossKey(glossKeyOf(e)), e])).values()].filter(
-        (e) => e.firstGloss,
+      const keys = [
+        ...new Map(
+          [...entries.values()].map((e) => [glossKey(glossKeyOf(e)), e]),
+        ).values(),
+      ].filter((e) => e.firstGloss);
+      const have = await this.dictionary.glossTranslations(
+        target.language,
+        target.nativeLanguage,
+        keys.map(glossKeyOf),
       );
-      const have = await this.dictionary.glossTranslations(target.language, target.nativeLanguage, keys.map(glossKeyOf));
       const todo = keys.filter((e) => !have.has(glossKey(glossKeyOf(e))));
       for (const batch of chunks(todo, GLOSS_BATCH)) {
         if (report.skipped) break;
         const answers = await ask(() =>
           this.ai.translateGlosses(
-            batch.map((e) => ({ word: e.word, pos: e.pos, gloss: glossKeyOf(e).gloss, example: e.firstExample })),
+            batch.map((e) => ({
+              word: e.word,
+              pos: e.pos,
+              gloss: glossKeyOf(e).gloss,
+              example: e.firstExample,
+            })),
             target.language,
             target.nativeLanguage,
           ),
@@ -135,7 +189,11 @@ export class WordPackService {
           const text = answers.get(i);
           return text ? [{ ...glossKeyOf(e), text }] : [];
         });
-        await this.dictionary.saveGlossTranslations(target.language, target.nativeLanguage, items);
+        await this.dictionary.saveGlossTranslations(
+          target.language,
+          target.nativeLanguage,
+          items,
+        );
         report.translated += items.length;
       }
     }

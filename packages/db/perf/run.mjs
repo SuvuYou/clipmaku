@@ -18,11 +18,14 @@ const RUNS = 5;
 function perfUrl() {
   const fromEnv = process.env.PERF_DATABASE_URL;
   const base = fromEnv ?? process.env.DATABASE_URL;
-  if (!base) throw new Error("Set PERF_DATABASE_URL or DATABASE_URL in the root .env.");
+  if (!base)
+    throw new Error("Set PERF_DATABASE_URL or DATABASE_URL in the root .env.");
   const url = new URL(base);
   if (!fromEnv) url.pathname = "/linguastream_perf";
   if (!url.pathname.endsWith("_perf")) {
-    throw new Error(`Refusing to run against "${url.pathname.slice(1)}": the name must end in "_perf".`);
+    throw new Error(
+      `Refusing to run against "${url.pathname.slice(1)}": the name must end in "_perf".`,
+    );
   }
   return url.toString();
 }
@@ -34,7 +37,10 @@ async function createDatabaseIfMissing(url) {
   const client = new pg.Client({ connectionString: admin.toString() });
   await client.connect();
   try {
-    const { rowCount } = await client.query("SELECT 1 FROM pg_database WHERE datname = $1", [name]);
+    const { rowCount } = await client.query(
+      "SELECT 1 FROM pg_database WHERE datname = $1",
+      [name],
+    );
     if (!rowCount) await client.query(`CREATE DATABASE "${name}"`);
   } finally {
     await client.end();
@@ -154,7 +160,9 @@ function queries(p, scenario) {
 
 async function params(client) {
   const lit = (v) => client.escapeLiteral(v);
-  const user = (await client.query("SELECT id FROM users ORDER BY firebase_uid LIMIT 1")).rows[0].id;
+  const user = (
+    await client.query("SELECT id FROM users ORDER BY firebase_uid LIMIT 1")
+  ).rows[0].id;
   const video = (
     await client.query(
       `SELECT v.id FROM videos v JOIN connections c ON c.video_id = v.id
@@ -162,7 +170,9 @@ async function params(client) {
       [user],
     )
   ).rows[0].id;
-  const track = (await client.query("SELECT id FROM tracks WHERE video_id = $1", [video])).rows[0].id;
+  const track = (
+    await client.query("SELECT id FROM tracks WHERE video_id = $1", [video])
+  ).rows[0].id;
   const word = (
     await client.query(
       `SELECT w.id FROM vocabulary_words w JOIN connections c ON c.word_id = w.id
@@ -170,7 +180,12 @@ async function params(client) {
       [user],
     )
   ).rows[0].id;
-  return { user: lit(user), video: lit(video), track: lit(track), word: lit(word) };
+  return {
+    user: lit(user),
+    video: lit(video),
+    track: lit(track),
+    word: lit(word),
+  };
 }
 
 async function explain(client, q) {
@@ -237,7 +252,8 @@ const sizes = (
     FROM pg_class WHERE relname IN ('lines', 'vocabulary_words', 'cards', 'connections', 'review_logs')
     ORDER BY relname`)
 ).rows;
-const version = (await client.query("SHOW server_version")).rows[0].server_version;
+const version = (await client.query("SHOW server_version")).rows[0]
+  .server_version;
 await client.end();
 
 const fmt = (ms) => (ms < 10 ? ms.toFixed(2) : ms.toFixed(0));

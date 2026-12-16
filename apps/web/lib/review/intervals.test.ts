@@ -3,7 +3,8 @@ import { memoryStorage } from "@/helpers/tests/memory-storage";
 import { formatInterval, readDirection, writeDirection } from "./intervals";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
-const after = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000).toISOString();
+const after = (minutes: number) =>
+  new Date(NOW.getTime() + minutes * 60_000).toISOString();
 
 describe("formatInterval", () => {
   it("speaks in minutes, hours, days, months and years", () => {

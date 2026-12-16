@@ -8,7 +8,9 @@ export async function resetDatabase() {
 
   if (tables.length === 0) return;
 
-  const list = tables.map(({ tablename }) => `"public"."${tablename}"`).join(", ");
+  const list = tables
+    .map(({ tablename }) => `"public"."${tablename}"`)
+    .join(", ");
 
   await db.$executeRawUnsafe(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`);
 }

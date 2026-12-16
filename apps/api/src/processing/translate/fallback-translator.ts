@@ -1,7 +1,15 @@
 import { MODEL_PRICES_MICRO_USD_PER_TOKEN } from "../../usage/usage-config";
-import { TranslationAnswerError, TranslationProviderError, type TranslationRequest, type Translator } from "./translate";
+import {
+  TranslationAnswerError,
+  TranslationProviderError,
+  type TranslationRequest,
+  type Translator,
+} from "./translate";
 
-export const DEFAULT_TRANSLATION_ENGINES = ["gemini-3.1-flash-lite", "gemini-3.5-flash"] as const;
+export const DEFAULT_TRANSLATION_ENGINES = [
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash",
+] as const;
 export const ENGINE_COOLDOWN_MS = 10 * 60 * 1000;
 
 export interface TranslationEngine {
@@ -15,7 +23,10 @@ export interface FallbackOptions {
   log?: (message: string) => void;
 }
 
-export function translationEngines(setting: string | undefined, log: (message: string) => void = () => {}): string[] {
+export function translationEngines(
+  setting: string | undefined,
+  log: (message: string) => void = () => {},
+): string[] {
   const names = (setting ?? "")
     .split(",")
     .map((name) => name.trim())
@@ -30,18 +41,24 @@ export function translationEngines(setting: string | undefined, log: (message: s
 
 function reasonOf(err: unknown) {
   if (err instanceof TranslationProviderError) return err.reason;
-  if (err instanceof TranslationAnswerError) return `answer had ${err.received ?? "no"} of ${err.expected} lines`;
+  if (err instanceof TranslationAnswerError)
+    return `answer had ${err.received ?? "no"} of ${err.expected} lines`;
   return err instanceof Error ? err.name : typeof err;
 }
 
-export function fallbackTranslator(engines: readonly TranslationEngine[], options: FallbackOptions = {}): Translator {
+export function fallbackTranslator(
+  engines: readonly TranslationEngine[],
+  options: FallbackOptions = {},
+): Translator {
   const cooldownMs = options.cooldownMs ?? ENGINE_COOLDOWN_MS;
   const now = options.now ?? Date.now;
   const log = options.log ?? (() => {});
   const coolingUntil = new Map<string, number>();
 
   return async (request: TranslationRequest) => {
-    const ready = engines.filter((engine) => (coolingUntil.get(engine.name) ?? 0) <= now());
+    const ready = engines.filter(
+      (engine) => (coolingUntil.get(engine.name) ?? 0) <= now(),
+    );
     const order = ready.length ? ready : engines;
     let providerError: TranslationProviderError | null = null;
     let anyRetryable = false;
@@ -70,8 +87,14 @@ export function fallbackTranslator(engines: readonly TranslationEngine[], option
       }
     }
 
-    if (wrong && !providerError) throw new TranslationAnswerError(wrong.expected, wrong.received, true);
-    if (providerError) throw new TranslationProviderError(providerError.reason, anyRetryable, providerError.limited);
+    if (wrong && !providerError)
+      throw new TranslationAnswerError(wrong.expected, wrong.received, true);
+    if (providerError)
+      throw new TranslationProviderError(
+        providerError.reason,
+        anyRetryable,
+        providerError.limited,
+      );
     throw new TranslationProviderError("no translation engine", false);
   };
 }

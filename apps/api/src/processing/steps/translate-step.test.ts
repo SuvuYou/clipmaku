@@ -1,7 +1,11 @@
 import { Logger } from "@nestjs/common";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ProcessingRepository } from "../processing.repository";
-import { TranslationProviderError, type SourceLine, type Translator } from "../translate/translate";
+import {
+  TranslationProviderError,
+  type SourceLine,
+  type Translator,
+} from "../translate/translate";
 import { createStepHandlers, type StepContext } from "./index";
 
 const lines: SourceLine[] = [
@@ -9,7 +13,10 @@ const lines: SourceLine[] = [
   { lineId: "l1", index: 1, text: "und willkommen", translated: false },
 ];
 
-function setup(target: { sourceLanguage: string; targetLanguage: string } | null, translate?: Translator) {
+function setup(
+  target: { sourceLanguage: string; targetLanguage: string } | null,
+  translate?: Translator,
+) {
   const repository = {
     translationTarget: vi.fn(async () => target),
     startTranslation: vi.fn(async () => "translation-1"),
@@ -18,7 +25,10 @@ function setup(target: { sourceLanguage: string; targetLanguage: string } | null
     finishTranslation: vi.fn(async () => {}),
     saveTranslationProgress: vi.fn(async () => {}),
   };
-  const report = { progress: vi.fn(async () => {}), translationFailed: vi.fn(async () => {}) };
+  const report = {
+    progress: vi.fn(async () => {}),
+    translationFailed: vi.fn(async () => {}),
+  };
   const usage = { count: vi.fn(async () => {}) };
   const handlers = createStepHandlers({
     punctuate: vi.fn(),
@@ -26,7 +36,10 @@ function setup(target: { sourceLanguage: string; targetLanguage: string } | null
     analyse: vi.fn(),
     translate:
       translate ??
-      (async (request) => ({ translations: request.lines.map((l) => `uk:${l}`), costMicroUsd: 1234 })),
+      (async (request) => ({
+        translations: request.lines.map((l) => `uk:${l}`),
+        costMicroUsd: 1234,
+      })),
     retryDelayMs: 0,
   });
   const context: StepContext = {
@@ -46,7 +59,10 @@ describe("translate step", () => {
     vi.spyOn(Logger.prototype, "log").mockImplementation(() => {});
     lines[0]!.translated = true;
     try {
-      const { run, usage } = setup({ sourceLanguage: "de", targetLanguage: "uk" });
+      const { run, usage } = setup({
+        sourceLanguage: "de",
+        targetLanguage: "uk",
+      });
       await run();
       expect(usage.count).toHaveBeenCalledWith("translations", 1);
     } finally {
@@ -56,15 +72,21 @@ describe("translate step", () => {
 
   it("translates into the owner's native language, reports progress and logs the cost without any text", async () => {
     const log = vi.spyOn(Logger.prototype, "log").mockImplementation(() => {});
-    const { run, repository, report, usage } = setup({ sourceLanguage: "de", targetLanguage: "uk" });
+    const { run, repository, report, usage } = setup({
+      sourceLanguage: "de",
+      targetLanguage: "uk",
+    });
     await run();
     expect(usage.count).toHaveBeenCalledWith("translations", 2);
 
     expect(repository.startTranslation).toHaveBeenCalledWith("track-1", "uk");
-    expect(repository.saveLineTranslations).toHaveBeenCalledWith("translation-1", [
-      { lineId: "l0", text: "uk:Hallo zusammen" },
-      { lineId: "l1", text: "uk:und willkommen" },
-    ]);
+    expect(repository.saveLineTranslations).toHaveBeenCalledWith(
+      "translation-1",
+      [
+        { lineId: "l0", text: "uk:Hallo zusammen" },
+        { lineId: "l1", text: "uk:und willkommen" },
+      ],
+    );
     expect(repository.finishTranslation).toHaveBeenCalledWith("translation-1", {
       status: "ready",
       errorCode: null,
@@ -78,7 +100,10 @@ describe("translate step", () => {
       [0, 2],
       [2, 2],
     ]);
-    expect(repository.saveTranslationProgress).toHaveBeenCalledWith("translation-1", 2);
+    expect(repository.saveTranslationProgress).toHaveBeenCalledWith(
+      "translation-1",
+      2,
+    );
     expect(report.translationFailed).not.toHaveBeenCalled();
     const messages = log.mock.calls.map((c) => String(c[0]));
     expect(messages).toEqual([
@@ -90,16 +115,27 @@ describe("translate step", () => {
 
   it("finishes the step with a failed translation instead of failing the track, and says why", async () => {
     vi.spyOn(Logger.prototype, "log").mockImplementation(() => {});
-    const warn = vi.spyOn(Logger.prototype, "warn").mockImplementation(() => {});
-    const { run, repository, report } = setup({ sourceLanguage: "de", targetLanguage: "uk" }, async () => {
-      throw new TranslationProviderError("gemini-3.5-flash 503", true);
-    });
+    const warn = vi
+      .spyOn(Logger.prototype, "warn")
+      .mockImplementation(() => {});
+    const { run, repository, report } = setup(
+      { sourceLanguage: "de", targetLanguage: "uk" },
+      async () => {
+        throw new TranslationProviderError("gemini-3.5-flash 503", true);
+      },
+    );
     await expect(run()).resolves.toBeUndefined();
     expect(repository.finishTranslation).toHaveBeenCalledWith(
       "translation-1",
-      expect.objectContaining({ status: "failed", errorCode: "provider_unavailable", translatedLines: 0 }),
+      expect.objectContaining({
+        status: "failed",
+        errorCode: "provider_unavailable",
+        translatedLines: 0,
+      }),
     );
-    expect(report.translationFailed).toHaveBeenCalledWith("provider_unavailable");
+    expect(report.translationFailed).toHaveBeenCalledWith(
+      "provider_unavailable",
+    );
     expect(warn.mock.calls.map((c) => String(c[0]))).toEqual([
       "Track track-1 → uk: lines 0–1, try 1 failed: gemini-3.5-flash 503",
       "Track track-1 → uk: lines 0–1, try 2 failed: gemini-3.5-flash 503",

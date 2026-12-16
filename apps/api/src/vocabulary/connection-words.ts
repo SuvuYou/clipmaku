@@ -10,9 +10,13 @@ export interface ConnectionLines {
   nextLine?: { words: unknown } | null;
 }
 
-const wordsOf = (line: { words: unknown } | null | undefined) => (line?.words as StoredWord[] | null) ?? [];
+const wordsOf = (line: { words: unknown } | null | undefined) =>
+  (line?.words as StoredWord[] | null) ?? [];
 
-export function connectionWords(row: ConnectionLines, { particles = false } = {}): StoredWord[] {
+export function connectionWords(
+  row: ConnectionLines,
+  { particles = false } = {},
+): StoredWord[] {
   const words = [...wordsOf(row.line), ...wordsOf(row.nextLine)];
   return particles ? words : words.filter((w) => w.particle_of === undefined);
 }

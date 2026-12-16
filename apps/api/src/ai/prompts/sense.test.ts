@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isRelationGloss, parseSense, senseInstruction, senseMessage, type SenseQuestion } from "./sense";
+import {
+  isRelationGloss,
+  parseSense,
+  senseInstruction,
+  senseMessage,
+  type SenseQuestion,
+} from "./sense";
 
 const question: SenseQuestion = {
   sentence: "Ich mag es, aber es ist teuer.",
@@ -19,9 +25,17 @@ describe("sense prompt", () => {
   });
 
   it("accepts a listed sense with a short gloss, also inside a code fence", () => {
-    expect(parseSense('{"n": 2, "gloss": " але "}', question)).toEqual({ n: 2, gloss: "але" });
-    expect(parseSense('```json\n{"n": 1}\n```', question)).toEqual({ n: 1, gloss: null });
-    expect(parseSense(`{"n": 2, "gloss": "${"x".repeat(61)}"}`, question)).toEqual({ n: 2, gloss: null });
+    expect(parseSense('{"n": 2, "gloss": " але "}', question)).toEqual({
+      n: 2,
+      gloss: "але",
+    });
+    expect(parseSense('```json\n{"n": 1}\n```', question)).toEqual({
+      n: 1,
+      gloss: null,
+    });
+    expect(
+      parseSense(`{"n": 2, "gloss": "${"x".repeat(61)}"}`, question),
+    ).toEqual({ n: 2, gloss: null });
   });
 
   it("rejects unknown senses and broken answers", () => {

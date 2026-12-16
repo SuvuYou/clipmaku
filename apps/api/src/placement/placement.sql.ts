@@ -1,6 +1,11 @@
 import { Prisma } from "@linguastream/db";
 
-export function bandSamples(language: string, fromRanks: number[], toRanks: number[], size: number) {
+export function bandSamples(
+  language: string,
+  fromRanks: number[],
+  toRanks: number[],
+  size: number,
+) {
   return Prisma.sql`
     WITH bands AS (
       SELECT * FROM unnest(${fromRanks}::int[], ${toRanks}::int[]) AS b(from_rank, to_rank)

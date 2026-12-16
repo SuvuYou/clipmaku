@@ -71,7 +71,9 @@ export function useLiveTranslationProgress(videoId: string) {
         setLive((current) => ({
           progress,
           start:
-            current && current.start.done <= sample.done ? current.start : sample,
+            current && current.start.done <= sample.done
+              ? current.start
+              : sample,
           last: sample,
         }));
       }),

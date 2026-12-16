@@ -20,7 +20,11 @@ import { useShortcuts } from "@/hooks/useShortcuts";
 import { useVideo } from "@/hooks/useVideo";
 import { useRefreshOnProcessing } from "@/hooks/useVideoActions";
 import { useVideoPlayer } from "@/hooks/useVideoPlayer";
-import { useFetchWordUses, useWordPack, useWordTranslations } from "@/hooks/useWords";
+import {
+  useFetchWordUses,
+  useWordPack,
+  useWordTranslations,
+} from "@/hooks/useWords";
 import { ApiRequestError } from "@/lib/api/client";
 import { nextLoop, type AbLoop } from "@/lib/watch/ab-loop";
 import { activeIndex, lineTargets, type LineTargets } from "@/lib/watch/lines";
@@ -57,7 +61,8 @@ const NORMAL_WIDTH = "calc((100dvh - 11rem) * 16 / 9)";
 const FULLSCREEN_WIDTH = "calc(100dvh * 16 / 9)";
 
 const THEATER_GLOW = {
-  backgroundImage: "radial-gradient(60% 55% at 50% 38%, var(--a14) 0%, transparent 70%)",
+  backgroundImage:
+    "radial-gradient(60% 55% at 50% 38%, var(--a14) 0%, transparent 70%)",
 };
 
 function Layout({
@@ -88,7 +93,8 @@ function Layout({
     const root = rootRef.current;
     const bar = controlsRef?.current;
     if (!fullscreen || !root || !bar) return;
-    const measure = () => root.style.setProperty("--controls-h", `${bar.offsetHeight}px`);
+    const measure = () =>
+      root.style.setProperty("--controls-h", `${bar.offsetHeight}px`);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(bar);
@@ -105,7 +111,10 @@ function Layout({
     <div
       ref={rootRef}
       data-fullscreen={fullscreen || undefined}
-      className={cn("@container h-dvh text-foreground", fullscreen ? "bg-black" : "bg-background")}
+      className={cn(
+        "@container h-dvh text-foreground",
+        fullscreen ? "bg-black" : "bg-background",
+      )}
       style={theater && !fullscreen ? THEATER_GLOW : undefined}
     >
       <div className="flex h-full flex-col">
@@ -128,7 +137,8 @@ function Layout({
             <div
               className={cn(
                 "mx-auto flex w-full flex-col gap-3 @max-[600px]:max-w-none! @max-[600px]:gap-0",
-                theater && "@min-[960px]:min-h-0 @min-[960px]:flex-1 @min-[960px]:justify-center",
+                theater &&
+                  "@min-[960px]:min-h-0 @min-[960px]:flex-1 @min-[960px]:justify-center",
               )}
               style={width}
             >
@@ -142,7 +152,8 @@ function Layout({
                 className={cn(
                   "mx-auto w-full transition-opacity duration-200 [view-transition-name:watch-controls] motion-reduce:transition-none @max-[600px]:max-w-none!",
                   theater && "@min-[960px]:mt-auto",
-                  fullscreen && "dark absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent px-4 pt-12 pb-3",
+                  fullscreen &&
+                    "dark absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent px-4 pt-12 pb-3",
                   controlsIdle && "opacity-0",
                 )}
                 style={fullscreen ? undefined : width}
@@ -206,7 +217,15 @@ function LoadingScreen() {
   );
 }
 
-function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; word: string | null }) {
+function Watch({
+  video,
+  startMs,
+  word,
+}: {
+  video: VideoDetail;
+  startMs: number;
+  word: string | null;
+}) {
   useRefreshOnProcessing(video.id);
   const [clock] = useState(() => createPlaybackClock(startMs));
   const hostRef = useRef<HTMLDivElement>(null);
@@ -223,7 +242,8 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
   const preferences = usePreferences();
   const visibility = preferences.subtitle_visibility;
   const colours = preferences.word_colours;
-  const markSpoken = preferences.mark_spoken_word && video.track?.is_auto_captions === true;
+  const markSpoken =
+    preferences.mark_spoken_word && video.track?.is_auto_captions === true;
   useWordColourVariables(colours, preferences.spoken_word_colour);
   const { mutate: updatePreferences } = useUpdatePreferences();
   const setVisibility = useCallback(
@@ -273,11 +293,17 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
     video,
     state === "ready",
     player,
-    shownTab === "words" ? "Words" : shownTab === "saved" ? "Saved" : "Transcript",
+    shownTab === "words"
+      ? "Words"
+      : shownTab === "saved"
+        ? "Saved"
+        : "Transcript",
     preferences.word_gestures,
   );
   const allTranslations = useWordTranslations(video.id, state === "ready");
-  const translations = preferences.hover_translation ? allTranslations : undefined;
+  const translations = preferences.hover_translation
+    ? allTranslations
+    : undefined;
   const fetchUses = useFetchWordUses(video.id);
   const linkedWord = useRef(word);
   useEffect(() => {
@@ -297,7 +323,8 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
     async (lemma: string, element: HTMLElement) => {
       try {
         const first = (await fetchUses(lemma)).uses[0];
-        if (first) onSelect({ index: first.line_index, i: first.i, lemma }, element);
+        if (first)
+          onSelect({ index: first.line_index, i: first.i, lemma }, element);
       } catch {
         toast.error(`Couldn't open "${lemma}". Try again.`);
       }
@@ -310,7 +337,8 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
   const { playing, toggle: togglePlayback } = player;
   const toggleBreakdown = useCallback(
     (line?: Line) => {
-      const index = line?.index ?? lineList[activeIndex(lineList, clock.get())]?.index;
+      const index =
+        line?.index ?? lineList[activeIndex(lineList, clock.get())]?.index;
       if (index === undefined) return;
       if (breakdown === index) {
         setBreakdown(null);
@@ -327,13 +355,22 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
     wasPlaying.current = playing;
   }, [playing]);
   const lineActions = useMemo(
-    () => ({ ...savedLineActions, breakdown: { index: breakdown, onToggle: toggleBreakdown } }),
+    () => ({
+      ...savedLineActions,
+      breakdown: { index: breakdown, onToggle: toggleBreakdown },
+    }),
     [savedLineActions, breakdown, toggleBreakdown],
   );
-  const loopFrom = useCallback((line: Line) => setLoop((current) => nextLoop(current, line)), []);
+  const loopFrom = useCallback(
+    (line: Line) => setLoop((current) => nextLoop(current, line)),
+    [],
+  );
   const fullscreen = useFullscreen();
   const staged = theater && !fullscreen.active;
-  const idleControls = useIdleControls((preferences.hide_controls_when_idle || fullscreen.active) && player.playing);
+  const idleControls = useIdleControls(
+    (preferences.hide_controls_when_idle || fullscreen.active) &&
+      player.playing,
+  );
   const reading = useReadingPause(player, {
     enabled: preferences.pause_while_reading && player.status === "ready",
     resume: preferences.resume_on_leave,
@@ -360,7 +397,12 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
     { code: "KeyT", run: toggleTheater },
     { code: "KeyF", enabled: fullscreen.supported, run: fullscreen.toggle },
     { code: "KeyG", enabled: navigable, run: () => toggleBreakdown() },
-    { code: "Escape", enabled: breakdown !== null, ignoreWithin: "[role=dialog]", run: () => setBreakdown(null) },
+    {
+      code: "Escape",
+      enabled: breakdown !== null,
+      ignoreWithin: "[role=dialog]",
+      run: () => setBreakdown(null),
+    },
     ...Object.entries(LINE_KEYS).map(([code, target]) => ({
       code,
       enabled: navigable,
@@ -369,7 +411,9 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
   ]);
 
   const styles = preferences.subtitle_style;
-  const slotHeight = Math.ceil(styles.original.size * 1.5 * 2 + styles.translation.size * 1.5 + 44);
+  const slotHeight = Math.ceil(
+    styles.original.size * 1.5 * 2 + styles.translation.size * 1.5 + 44,
+  );
   const theaterWidth = `min(1600px, calc((100dvh - 13rem - ${slotHeight}px) * 16 / 9))`;
   const subtitles = (placement: "overlay" | "below") => (
     <SubtitleLines
@@ -457,7 +501,10 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
                 className="pointer-events-none absolute inset-0 transition-transform duration-200 motion-reduce:transition-none"
                 style={
                   fullscreen.active && !idleControls.idle
-                    ? { transform: "translateY(calc(-1 * var(--controls-h, 0px)))" }
+                    ? {
+                        transform:
+                          "translateY(calc(-1 * var(--controls-h, 0px)))",
+                      }
                     : undefined
                 }
               >
@@ -469,7 +516,12 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
             <div
               data-subtitle-slot=""
               className="shrink-0 transition-transform duration-200 [view-transition-name:watch-subtitles] motion-reduce:transition-none"
-              style={{ height: slotHeight, transform: idleControls.shift ? `translateY(${idleControls.shift}px)` : undefined }}
+              style={{
+                height: slotHeight,
+                transform: idleControls.shift
+                  ? `translateY(${idleControls.shift}px)`
+                  : undefined,
+              }}
             >
               {subtitles("below")}
             </div>
@@ -490,7 +542,11 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
           onClearLoop={() => setLoop(null)}
           theater={theater}
           onTheater={fullscreen.active ? undefined : toggleTheater}
-          fullscreen={fullscreen.supported ? { active: fullscreen.active, onToggle: fullscreen.toggle } : undefined}
+          fullscreen={
+            fullscreen.supported
+              ? { active: fullscreen.active, onToggle: fullscreen.toggle }
+              : undefined
+          }
           subtitles={{
             visibility,
             language: video.language,
@@ -519,25 +575,33 @@ function Watch({ video, startMs, word }: { video: VideoDetail; startMs: number; 
             onOpen={(lemma, element) => void openWord(lemma, element)}
           />
         ) : (
-        <TranscriptPanel
-          video={video}
-          lines={lines.lines}
-          state={state}
-          clock={clock}
-          followKey={followKey}
-          visibility={visibility}
-          statuses={words.statuses}
-          translations={translations}
-          colours={colours}
-          markSpoken={markSpoken}
-          readAlong={preferences.read_along_style}
-          textSize={preferences.transcript_size}
-          loop={loop}
-          onLoop={navigable ? loopFrom : undefined}
-          onSeek={player.seek}
-          tabs={sidebarHeader}
-          grammar={navigable ? { videoId: video.id, index: breakdown, onToggle: () => toggleBreakdown() } : undefined}
-        />
+          <TranscriptPanel
+            video={video}
+            lines={lines.lines}
+            state={state}
+            clock={clock}
+            followKey={followKey}
+            visibility={visibility}
+            statuses={words.statuses}
+            translations={translations}
+            colours={colours}
+            markSpoken={markSpoken}
+            readAlong={preferences.read_along_style}
+            textSize={preferences.transcript_size}
+            loop={loop}
+            onLoop={navigable ? loopFrom : undefined}
+            onSeek={player.seek}
+            tabs={sidebarHeader}
+            grammar={
+              navigable
+                ? {
+                    videoId: video.id,
+                    index: breakdown,
+                    onToggle: () => toggleBreakdown(),
+                  }
+                : undefined
+            }
+          />
         ))
       }
       theater={staged}

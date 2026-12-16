@@ -12,8 +12,11 @@ describe("add-video helpers", () => {
   });
 
   it("has a message for every send result; only sent and in-library close the dialog", () => {
-    for (const state of SendState.options) expect(sendMessage(state, "de").text).toBeTruthy();
-    expect(SendState.options.filter((state) => sendMessage(state, "de").done)).toEqual(["sent", "in-library"]);
+    for (const state of SendState.options)
+      expect(sendMessage(state, "de").text).toBeTruthy();
+    expect(
+      SendState.options.filter((state) => sendMessage(state, "de").done),
+    ).toEqual(["sent", "in-library"]);
     expect(sendMessage("no-captions", "de").text).toContain("German");
   });
 });

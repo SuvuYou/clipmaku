@@ -17,7 +17,13 @@ function readPage(value: string | null) {
   return Number.isInteger(page) && page >= 1 ? page - 1 : 0;
 }
 
-function Grid({ children, busy }: { children: React.ReactNode; busy?: boolean }) {
+function Grid({
+  children,
+  busy,
+}: {
+  children: React.ReactNode;
+  busy?: boolean;
+}) {
   return (
     <div
       aria-busy={busy}
@@ -123,7 +129,11 @@ export default function LibraryScreen() {
             The server didn&apos;t answer. Try again in a moment.
           </p>
           <span className="mt-2 text-sm font-semibold">
-            <Button variant="secondary" onClick={() => void videos.refetch()} className="h-9 bg-raised-2 px-4 font-semibold text-foreground hover:bg-raised">
+            <Button
+              variant="secondary"
+              onClick={() => void videos.refetch()}
+              className="h-9 bg-raised-2 px-4 font-semibold text-foreground hover:bg-raised"
+            >
               Try again
             </Button>
           </span>
@@ -131,7 +141,9 @@ export default function LibraryScreen() {
       ) : data && data.total === 0 ? (
         search ? (
           <Message title={`No videos match “${search}”`}>
-            <p className="text-sm text-text-2">Try another word from the title or channel.</p>
+            <p className="text-sm text-text-2">
+              Try another word from the title or channel.
+            </p>
           </Message>
         ) : (
           <Message title="Your library is empty">
@@ -144,7 +156,11 @@ export default function LibraryScreen() {
       ) : data && data.items.length === 0 ? (
         <Message title="This page is empty">
           <span className="mt-2 text-sm font-semibold">
-            <Button variant="secondary" onClick={() => navigate({ page: 0 })} className="h-9 bg-raised-2 px-4 font-semibold text-foreground hover:bg-raised">
+            <Button
+              variant="secondary"
+              onClick={() => navigate({ page: 0 })}
+              className="h-9 bg-raised-2 px-4 font-semibold text-foreground hover:bg-raised"
+            >
               Go to the first page
             </Button>
           </span>
@@ -158,8 +174,12 @@ export default function LibraryScreen() {
                   key={video.id}
                   video={video}
                   state={cardState(video, events[video.id])}
-                  retrying={retry.isPending && retry.variables?.video.id === video.id}
-                  retryFailed={retry.isError && retry.variables?.video.id === video.id}
+                  retrying={
+                    retry.isPending && retry.variables?.video.id === video.id
+                  }
+                  retryFailed={
+                    retry.isError && retry.variables?.video.id === video.id
+                  }
                   onRetry={() => retryFor(video)}
                   deleting={remove.isPending && remove.variables === video.id}
                   deleteFailed={remove.isError && remove.variables === video.id}

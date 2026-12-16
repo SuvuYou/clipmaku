@@ -1,6 +1,10 @@
 "use client";
 
-import { knownPercent, type Coverage, type LibraryVideo } from "@linguastream/contracts";
+import {
+  knownPercent,
+  type Coverage,
+  type LibraryVideo,
+} from "@linguastream/contracts";
 import { CircleAlert, LoaderCircle, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -61,10 +65,19 @@ function CoverageBar({ coverage }: { coverage: Coverage }) {
       <span className="dark absolute bottom-2.5 left-2 rounded-sm bg-black/75 px-1.5 py-0.5 font-mono text-xs">
         {percent}% known
       </span>
-      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 flex h-1 gap-px">
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 flex h-1 gap-px"
+      >
         <span className="bg-known" style={{ width: width(coverage.known) }} />
-        <span className="bg-learning" style={{ width: width(coverage.learning) }} />
-        <span className="bg-unknown" style={{ width: width(coverage.unknown) }} />
+        <span
+          className="bg-learning"
+          style={{ width: width(coverage.learning) }}
+        />
+        <span
+          className="bg-unknown"
+          style={{ width: width(coverage.unknown) }}
+        />
       </span>
     </>
   );
@@ -132,7 +145,9 @@ export default function VideoCard({
             />
           )}
           <StatusOverlay state={state} />
-          {state.kind === "ready" && video.coverage && <CoverageBar coverage={video.coverage} />}
+          {state.kind === "ready" && video.coverage && (
+            <CoverageBar coverage={video.coverage} />
+          )}
           {state.kind === "ready" && video.duration_ms !== null && (
             <span className="dark absolute right-2 bottom-2.5 rounded-sm bg-black/75 px-1.5 py-0.5 font-mono text-xs">
               {formatTime(video.duration_ms)}
@@ -180,7 +195,10 @@ export default function VideoCard({
             className="pointer-events-auto rounded-md px-3 text-[13px] hover:bg-primary hover:opacity-90 disabled:opacity-60"
           >
             {retrying ? (
-              <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin motion-reduce:animate-none" />
+              <LoaderCircle
+                aria-hidden="true"
+                className="size-3.5 animate-spin motion-reduce:animate-none"
+              />
             ) : (
               <RotateCw aria-hidden="true" className="size-3.5" />
             )}

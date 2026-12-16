@@ -6,8 +6,21 @@ import { useReadingPause } from "./useReadingPause";
 const mouse = { pointerType: "mouse" } as PointerEvent;
 const touch = { pointerType: "touch" } as PointerEvent;
 
-function setup(initial: { playing?: boolean; enabled?: boolean; resume?: boolean; holding?: boolean } = {}) {
-  const props = { playing: true, enabled: true, resume: true, holding: false, ...initial };
+function setup(
+  initial: {
+    playing?: boolean;
+    enabled?: boolean;
+    resume?: boolean;
+    holding?: boolean;
+  } = {},
+) {
+  const props = {
+    playing: true,
+    enabled: true,
+    resume: true,
+    holding: false,
+    ...initial,
+  };
   const toggle = vi.fn(() => {
     props.playing = !props.playing;
     queueMicrotask(() => view.rerender({ ...props }));

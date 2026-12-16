@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
 
 export interface ReadingPause {
   paused: boolean;
@@ -10,7 +16,11 @@ export interface ReadingPause {
 
 export function useReadingPause(
   player: { playing: boolean; toggle(): void },
-  { enabled, resume, holding }: { enabled: boolean; resume: boolean; holding: boolean },
+  {
+    enabled,
+    resume,
+    holding,
+  }: { enabled: boolean; resume: boolean; holding: boolean },
 ): ReadingPause {
   const { playing, toggle } = player;
   const [paused, setPaused] = useState(false);

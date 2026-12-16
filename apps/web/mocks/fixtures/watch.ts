@@ -107,7 +107,11 @@ const LONG_SENTENCE: [string, string] = [
   "And if you're still hungry in the late morning, which is pretty much always the case for me, it's worth a detour to the Schanze, where there are countless little shops offering homemade rolls, cakes and coffee specialities from all over the world.",
 ];
 
-function wordsOf(text: string, startMs: number, lengthMs: number): Line["words"] {
+function wordsOf(
+  text: string,
+  startMs: number,
+  lengthMs: number,
+): Line["words"] {
   const words = text.split(/\s+/);
   return words.map((word, i) => ({
     i,
@@ -166,7 +170,12 @@ function video(
       line_count: 0,
     },
     translation_language: "en",
-    translation: { language: "en", status: "ready", error_code: null, progress: null },
+    translation: {
+      language: "en",
+      status: "ready",
+      error_code: null,
+      progress: null,
+    },
     ...rest,
   };
 }
@@ -195,7 +204,12 @@ export const mockVideos: Record<string, { video: VideoDetail; lines: Line[] }> =
         video: video(MOCK_VIDEO_IDS.noTranslation, {
           durationMs: NORMAL_MS,
           translation_language: null,
-          translation: { language: "en", status: "none", error_code: null, progress: null },
+          translation: {
+            language: "en",
+            status: "none",
+            error_code: null,
+            progress: null,
+          },
         }),
         lines: buildLines(NORMAL_MS, { translated: false }),
       },

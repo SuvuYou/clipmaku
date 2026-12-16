@@ -1,6 +1,10 @@
 import type { NextDue, ReviewRating } from "@linguastream/contracts";
 
-export const RATINGS: readonly { rating: ReviewRating; key: keyof NextDue; label: string }[] = [
+export const RATINGS: readonly {
+  rating: ReviewRating;
+  key: keyof NextDue;
+  label: string;
+}[] = [
   { rating: 1, key: "again", label: "Again" },
   { rating: 2, key: "hard", label: "Hard" },
   { rating: 3, key: "good", label: "Good" },
@@ -8,7 +12,9 @@ export const RATINGS: readonly { rating: ReviewRating; key: keyof NextDue; label
 ];
 
 export function formatInterval(due: string, now: Date): string {
-  const minutes = Math.round((new Date(due).getTime() - now.getTime()) / 60_000);
+  const minutes = Math.round(
+    (new Date(due).getTime() - now.getTime()) / 60_000,
+  );
   if (minutes < 1) return "<1 min";
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.round(minutes / 60);

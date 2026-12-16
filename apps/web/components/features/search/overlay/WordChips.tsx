@@ -15,7 +15,11 @@ export default function WordChips({
   onSave(i: number): void;
 }) {
   return (
-    <div role="group" aria-label="Pick a word to save" className="mt-1.5 flex flex-wrap gap-1.5">
+    <div
+      role="group"
+      aria-label="Pick a word to save"
+      className="mt-1.5 flex flex-wrap gap-1.5"
+    >
       {clip.words.map((w) => (
         <Button
           key={w.i}
@@ -35,8 +39,14 @@ export default function WordChips({
           {saving === w.i ? "Saving…" : w.text}
         </Button>
       ))}
-      {clip.words.length === 0 && <span className="text-xs text-text-3">No words to save in this line.</span>}
-      {failed && <span className="text-xs text-destructive">Couldn&apos;t save</span>}
+      {clip.words.length === 0 && (
+        <span className="text-xs text-text-3">
+          No words to save in this line.
+        </span>
+      )}
+      {failed && (
+        <span className="text-xs text-destructive">Couldn&apos;t save</span>
+      )}
     </div>
   );
 }

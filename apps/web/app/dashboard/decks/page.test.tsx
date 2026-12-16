@@ -9,6 +9,9 @@ describe("old deck pages", () => {
   it("send the user to Lists", () => {
     Decks();
     Deck();
-    expect(redirect.mock.calls).toEqual([["/dashboard/lists"], ["/dashboard/lists"]]);
+    expect(redirect.mock.calls).toEqual([
+      ["/dashboard/lists"],
+      ["/dashboard/lists"],
+    ]);
   });
 });

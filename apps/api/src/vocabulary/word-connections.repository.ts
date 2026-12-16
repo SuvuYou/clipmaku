@@ -55,15 +55,29 @@ export class WordConnectionsRepository {
     return db.video.findMany({
       where: { userId, id: { in: ids } },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { id: true, youtubeVideoId: true, title: true, channelName: true },
+      select: {
+        id: true,
+        youtubeVideoId: true,
+        title: true,
+        channelName: true,
+      },
     });
   }
 
-  async deleteConnection(userId: string, wordId: string, connectionId: string): Promise<number | null> {
+  async deleteConnection(
+    userId: string,
+    wordId: string,
+    connectionId: string,
+  ): Promise<number | null> {
     return db.$transaction(async (tx) => {
-      const word = await tx.vocabularyWord.findFirst({ where: { id: wordId, userId }, select: { id: true } });
+      const word = await tx.vocabularyWord.findFirst({
+        where: { id: wordId, userId },
+        select: { id: true },
+      });
       if (!word) return null;
-      const { count } = await tx.connection.deleteMany({ where: { id: connectionId, wordId } });
+      const { count } = await tx.connection.deleteMany({
+        where: { id: connectionId, wordId },
+      });
       if (count === 0) return null;
       return tx.connection.count({ where: { wordId } });
     });

@@ -9,7 +9,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { SETTINGS_SECTIONS, useSettingsDialog } from "@/hooks/useSettingsDialog";
+import {
+  SETTINGS_SECTIONS,
+  useSettingsDialog,
+} from "@/hooks/useSettingsDialog";
 import SubtitleStyleSettings from "./SubtitleStyleSettings";
 import WordColoursSettings from "./WordColoursSettings";
 
@@ -29,8 +32,12 @@ export default function SettingsDialog() {
           aria-label="Settings sections"
           className="flex w-[220px] shrink-0 flex-col gap-1 border-r border-border p-4 max-[600px]:w-full max-[600px]:flex-row max-[600px]:items-center max-[600px]:border-r-0 max-[600px]:border-b"
         >
-          <DialogTitle className="px-2.5 pb-3 text-xl font-bold max-[600px]:pb-0">Settings</DialogTitle>
-          <DialogDescription className="sr-only">Change how LinguaStream looks and behaves.</DialogDescription>
+          <DialogTitle className="px-2.5 pb-3 text-xl font-bold max-[600px]:pb-0">
+            Settings
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Change how LinguaStream looks and behaves.
+          </DialogDescription>
           {SETTINGS_SECTIONS.map(({ id, label }) => (
             <Button
               key={id}

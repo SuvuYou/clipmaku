@@ -14,7 +14,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { useSignOut } from "@/hooks/useSignOut";
 import { useUser } from "@/hooks/useUser";
 
-export function initials(name: string | null | undefined, email: string | undefined) {
+export function initials(
+  name: string | null | undefined,
+  email: string | undefined,
+) {
   const source = name?.trim() || email?.split("@")[0] || "";
   const parts = source.split(/[\s._-]+/).filter(Boolean);
   const letters =
@@ -32,7 +35,9 @@ export default function AccountMenu() {
         aria-label={`Account ${initials(user?.display_name, user?.email)}`}
         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-raised-2 text-text-2 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:text-foreground"
       >
-        <span aria-hidden="true" className="text-[13px] font-semibold">{initials(user?.display_name, user?.email)}</span>
+        <span aria-hidden="true" className="text-[13px] font-semibold">
+          {initials(user?.display_name, user?.email)}
+        </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         {user && (
@@ -63,7 +68,11 @@ export default function AccountMenu() {
             handleSignOut();
           }}
         >
-          {signingOut ? <Spinner className="size-4" /> : <LogOut className="size-4" />}
+          {signingOut ? (
+            <Spinner className="size-4" />
+          ) : (
+            <LogOut className="size-4" />
+          )}
           {signingOut ? "Signing out…" : "Sign out"}
         </DropdownMenuItem>
       </DropdownMenuContent>

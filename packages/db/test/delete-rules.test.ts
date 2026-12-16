@@ -1,7 +1,12 @@
 // One test per row of the delete-rules table in docs/changes/006-data-model/spec.md.
 import { describe, expect, it } from "vitest";
 import { db } from "../src/client.js";
-import { createFullSetup, createTrack, createWord, createConnection } from "./helpers/factories.js";
+import {
+  createFullSetup,
+  createTrack,
+  createWord,
+  createConnection,
+} from "./helpers/factories.js";
 
 async function counts() {
   return {
@@ -62,7 +67,9 @@ describe("deleting a video", () => {
 
     await db.video.delete({ where: { id: video.id } });
 
-    const kept = await db.connection.findUniqueOrThrow({ where: { id: connection.id } });
+    const kept = await db.connection.findUniqueOrThrow({
+      where: { id: connection.id },
+    });
     expect(kept).toMatchObject({
       videoId: null,
       lineId: null,
@@ -108,7 +115,9 @@ describe("deleting a track (reprocessing)", () => {
 
     await db.track.delete({ where: { id: track.id } });
 
-    const kept = await db.connection.findUniqueOrThrow({ where: { id: connection.id } });
+    const kept = await db.connection.findUniqueOrThrow({
+      where: { id: connection.id },
+    });
     expect(kept.lineId).toBeNull();
     expect(kept.videoId).toBe(video.id);
   });
@@ -144,7 +153,9 @@ describe("deleting a connection", () => {
 
     await db.connection.delete({ where: { id: connection.id } });
 
-    expect(await db.vocabularyWord.findUnique({ where: { id: word.id } })).not.toBeNull();
+    expect(
+      await db.vocabularyWord.findUnique({ where: { id: word.id } }),
+    ).not.toBeNull();
     expect(await db.card.count()).toBe(1);
   });
 

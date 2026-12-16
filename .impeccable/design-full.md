@@ -171,6 +171,7 @@ The density is that of a study tool, not a marketing site: 14 px body text, 4 px
 The design reference is the Theme Studio (D-089): 21 screens with a live token editor. Its patterns come from the products studied in `docs/Inspiration/` (Language Reactor, Trancy, FluentAI, Lingopie, TubeVocab), reduced to one visual language.
 
 **Key Characteristics:**
+
 - Dark-first graphite surfaces stepped by tone (#111113 → #2A2A2F).
 - One accent (#83BAE7) that is also the "now" colour: play button, active tab, current line.
 - Word status shown as tinted backgrounds with dark ink, never as text colour alone on the video.
@@ -183,16 +184,20 @@ The design reference is the Theme Studio (D-089): 21 screens with a live token e
 A graphite neutral ramp, one cool blue accent, and three reserved pastel hues for word status.
 
 ### Primary
+
 - **Screening Blue** (accent): the only interactive colour. Primary buttons, the play button, the active tab and nav item (as an 18 % tint), the current transcript line (13 % tint), the selected word, focus rings, A–B loop marks, progress. Text on solid accent uses **on-accent** (#141416, picked by luminance). Accent-coloured text uses a lighter mix (70 % white toward accent) for contrast on dark.
 
 ### Word status (reserved)
+
 - **Coral** (unknown), **Butter** (learning), **Mint** (known): the colour of a word's status, and nothing else. On the video and in samples they are backgrounds with a dark ink (the status hue mixed 82–84 % toward black). In the transcript, where lines are dense, they become text colour. Ignored words have no colour. The user can change all three in Settings → Word colours.
 
 ### Feedback
+
 - **Soft Red** (destructive): delete actions and failures, as a 12–16 % tint with red text.
 - **Amber** (warning): warnings that aren't failures (missing translation, limits). Kept apart from the learning yellow.
 
 ### Neutral
+
 - **Theatre Black** (bg): the page.
 - **Graphite** (panel): side panels, dialogs, drawers.
 - **Raised Graphite** (raised): cards, settings groups, the word-details meaning cards.
@@ -204,9 +209,10 @@ A graphite neutral ramp, one cool blue accent, and three reserved pastel hues fo
 - **Subtitle backing** (subtitle-backing): behind subtitles on the video, at 78 % (target language) and 60 % (translation) opacity.
 
 ### Named Rules
+
 **The One Voice Rule.** The accent marks what is active or actionable now. If something is blue, the user should be able to click it or it should be the thing playing.
 
-**The Reserved Hues Rule.** Coral, butter and mint mean word status everywhere they appear. Review grades, list colours, warnings and demo banners don't borrow them. *Known gaps in the Studio, to fix in the colorize round:* review grade buttons (Again/Hard/Good), the danger red #FF8A80 written as a literal, the demo bar using `learning`, and list colours that repeat the status hexes.
+**The Reserved Hues Rule.** Coral, butter and mint mean word status everywhere they appear. Review grades, list colours, warnings and demo banners don't borrow them. _Known gaps in the Studio, to fix in the colorize round:_ review grade buttons (Again/Hard/Good), the danger red #FF8A80 written as a literal, the demo bar using `learning`, and list colours that repeat the status hexes.
 
 **Implementation names.** In the web app the tokens keep shadcn's variable names (card [4b]): Studio `accent` → shadcn `--primary`, Studio `raised-2` → shadcn `--accent` (hover/selected surface), `panel` → `--card`/`--popover`, `line` → `--border`/`--input`, `text-3` → `--muted-foreground`. Studio-only tokens (status hues and inks, `inset`, `raised`, play/tab/current-row tokens) are added on top. The app is dark only for now; a light theme comes later (#62).
 
@@ -219,6 +225,7 @@ A graphite neutral ramp, one cool blue accent, and three reserved pastel hues fo
 **Character:** Onest is a friendly, slightly rounded grotesque that stays readable for German compounds at subtitle sizes; the mono face makes numbers (0:17, #1240, ×3) scan as data, not prose.
 
 ### Hierarchy
+
 - **Page title** (700, 26 px, −0.01em): one per page (Library, Vocabulary, Session done, a word on Connections).
 - **Dialog title** (700, 20 px): dialogs and the sign-in card.
 - **Header title** (600, 16 px): the video title in the watch-page header.
@@ -231,6 +238,7 @@ A graphite neutral ramp, one cool blue accent, and three reserved pastel hues fo
 - **Mono** (400, 11–13 px): times, ranks, counts, keyboard hints, numeric inputs.
 
 ### Named Rules
+
 **The Numbers Are Mono Rule.** Times, frequency ranks, occurrence counts and usage figures are set in JetBrains Mono. Words and sentences never are.
 
 **The Subtitles Win Rule.** On the watch page nothing is larger or brighter than the target-language subtitle line.
@@ -250,12 +258,14 @@ A 4 px spacing grid (4, 8, 12, 16, 20, 24, 32). Pages pad 24 px (32 at the botto
 Tonal layering at rest, glass and shadow only for things that float. Surfaces step up in lightness (inset → bg → panel → raised → raised-2) instead of using borders. Floating layers over the video (word popup, line actions, subtitle visibility panel, player settings, processing toast, bulk bar) use a translucent graphite with `backdrop-filter: blur(16–22px)` and a 1 px white hairline at 8–12 % opacity.
 
 ### Shadow Vocabulary
+
 - **Tip** (`box-shadow: 0 10px 24px rgba(0,0,0,.4)`): hover glosses.
 - **Float** (`box-shadow: 0 16px 40px rgba(0,0,0,.5)`): toasts, word popup.
 - **Panel** (`box-shadow: 0 24px 60px rgba(0,0,0,.55–.6)`): player settings, edit drawer.
 - **Dialog** (`box-shadow: 0 30px 80px rgba(0,0,0,.6)`): settings and modal dialogs, the theater video.
 
 ### Named Rules
+
 **The Flat-At-Rest Rule.** Anything that sits in the page flow has no shadow. A shadow means "this is above something and will go away".
 
 ## Shapes
@@ -265,6 +275,7 @@ Soft, rounded rectangles that scale with one user setting. Every radius is a bas
 ## Components
 
 ### Buttons
+
 - **Shape:** gently rounded (12 px × `--r`).
 - **Default:** lifted graphite (raised-2) with primary text, 40 px tall, 16 px side padding, icon gap 8 px.
 - **Primary:** solid accent with on-accent text, weight 600. One per area.
@@ -273,11 +284,13 @@ Soft, rounded rectangles that scale with one user setting. Every radius is a bas
 - **Focus:** 2 px accent outline, 2 px offset, on every focusable element.
 
 ### Segmented controls and tabs
+
 - **Segmented:** an inset well (4 px padding) with transparent options; the selected one is lifted graphite with weight 600. Used for settings choices, transcript size, speed.
 - **Tabs and nav:** transparent tertiary-text items; the current one gets the 18 % accent tint and accent-tinted text.
 - **Option cards** (subtitle visibility, playback mode, highlight style): when selected, 18 % accent fill with a 45 % accent border.
 
 ### Cards / Containers
+
 - **Corner Style:** 12 px (cards), 14 px (settings groups), 18 px (side panels).
 - **Background:** raised graphite on panel graphite; no border.
 - **Shadow Strategy:** none at rest (see Elevation).
@@ -285,28 +298,34 @@ Soft, rounded rectangles that scale with one user setting. Every radius is a bas
 - **Internal Padding:** 12 × 16 px.
 
 ### Inputs / Fields
+
 - **Style:** inset well background, 1 px hairline border, 10 px radius, 38 px tall; placeholders in tertiary text.
 - **Focus:** the shared accent outline.
 
 ### Navigation
+
 - **Top nav:** a single row with a hairline underline; items are 36 px tall, 14 px, secondary text; the current page gets the accent tint. Review shows a due count. Search opens the ⌘K palette.
 - **Settings nav:** section captions in caps, items as plain links, current item highlighted.
 
 ### Pagination
+
 - **Where:** long lists (Library: 24 videos per page, Vocabulary: 25 words per page, and other lists as needed), right-aligned under the list.
 - **Desktop:** a range summary on the left ("26–50 of 128 words", numbers in mono), then previous, page numbers with an ellipsis, next. Buttons are 32 px, 8 px radius, secondary text; hover fills with raised graphite.
 - **Current page:** the same 18 % accent tint and accent text as the active tab.
 - **Phone (container under 600 px):** the summary and page numbers hide; previous and next sit at the ends with "Page 2 of 6" between them.
 
 ### Word marks (signature component)
+
 How a word looks depends on where it is. On the video: a status-coloured background with dark ink and a 6 px radius; the selected word is solid accent; a word being read along is underlined in accent. In the transcript: status as text colour. On cards and in Vocabulary: the saved word in bold inside its sentence. The **status picker** is a four-way segmented control (Unknown, Learning, Known, Ignore) in which the selected option fills with its status colour.
 
 ### Floating glass (signature component)
+
 Word popup, line actions, subtitle visibility, player settings, toasts and the bulk bar share one recipe: translucent graphite, background blur, white hairline, a shadow from the vocabulary above, and a radius one step larger than the controls inside it.
 
 ## Do's and Don'ts
 
 ### Do:
+
 - **Do** take every colour from a token; mix tints with `color-mix` from the accent (10, 14, 18, 35, 45 %).
 - **Do** keep the accent for what is active or clickable now.
 - **Do** show word status as a background with its ink on the video, and as text colour in the transcript.
@@ -316,6 +335,7 @@ Word popup, line actions, subtitle visibility, player settings, toasts and the b
 - **Do** mark German and English text with the right `lang` attribute.
 
 ### Don't:
+
 - **Don't** use coral, butter or mint for anything other than word status (grades, lists, warnings, banners).
 - **Don't** hard-code colours (#D4D4D8, rgba whites); use a token.
 - **Don't** put shadows or blur on surfaces that sit in the page flow.

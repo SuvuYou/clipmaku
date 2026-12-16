@@ -7,7 +7,9 @@ import { VideoPlayerFactoryContext } from "@/hooks/useVideoPlayer";
 import type { VideoPlayerFactory } from "@/lib/watch/video-player";
 import ConnectionsScreen, { meaningCounts } from "./ConnectionsScreen";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ back: vi.fn(), push: vi.fn() }),
+}));
 
 const WORD = "0190f3c2-7d1a-7c00-8a00-0000000000aa";
 const V1 = "0190f3c2-7d1a-7c00-8a00-000000000001";
@@ -26,7 +28,12 @@ const place = (over: Partial<WordConnection>): WordConnection => ({
   ...over,
 });
 
-const absolutely = { entry_word: "unbedingt", entry_pos: "adv", sense_index: 0, gloss: "absolutely" };
+const absolutely = {
+  entry_word: "unbedingt",
+  entry_pos: "adv",
+  sense_index: 0,
+  gloss: "absolutely",
+};
 
 function fixture(page: number): WordConnections {
   const videos: WordConnections["videos"] = [
@@ -38,7 +45,13 @@ function fixture(page: number): WordConnections {
       removed: false,
       connections: [
         place({ id: C1, meaning: absolutely }),
-        place({ start_ms: 482_000, end_ms: 485_000, sentence: "Das müsst ihr unbedingt probieren.", marks: [{ start: 14, end: 23 }], meaning: absolutely }),
+        place({
+          start_ms: 482_000,
+          end_ms: 485_000,
+          sentence: "Das müsst ihr unbedingt probieren.",
+          marks: [{ start: 14, end: 23 }],
+          meaning: absolutely,
+        }),
       ],
     },
     {
@@ -48,7 +61,13 @@ function fixture(page: number): WordConnections {
       channel_name: "Omas Küche",
       removed: false,
       connections: [
-        place({ start_ms: 880_000, end_ms: 884_000, sentence: "Nicht unbedingt.", marks: [{ start: 6, end: 15 }], meaning: { ...absolutely, sense_index: 1, gloss: "not necessarily" } }),
+        place({
+          start_ms: 880_000,
+          end_ms: 884_000,
+          sentence: "Nicht unbedingt.",
+          marks: [{ start: 6, end: 15 }],
+          meaning: { ...absolutely, sense_index: 1, gloss: "not necessarily" },
+        }),
       ],
     },
     {
@@ -57,11 +76,23 @@ function fixture(page: number): WordConnections {
       title: "Removed videos",
       channel_name: null,
       removed: true,
-      connections: [place({ id: C2, start_ms: 3000, sentence: "Weg unbedingt.", marks: [{ start: 4, end: 13 }] })],
+      connections: [
+        place({
+          id: C2,
+          start_ms: 3000,
+          sentence: "Weg unbedingt.",
+          marks: [{ start: 4, end: 13 }],
+        }),
+      ],
     },
   ];
   const shown = videos
-    .map((video) => ({ ...video, connections: video.connections.filter((c) => !api.empty && !api.deleted.has(c.id)) }))
+    .map((video) => ({
+      ...video,
+      connections: video.connections.filter(
+        (c) => !api.empty && !api.deleted.has(c.id),
+      ),
+    }))
     .filter((video) => video.connections.length > 0);
   const size = api.pageSize;
   return {
@@ -75,8 +106,16 @@ function fixture(page: number): WordConnections {
   };
 }
 
-const api = { fail: false, missing: false, empty: false, pageSize: 3, calls: [] as string[], deleted: new Set<string>() };
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const api = {
+  fail: false,
+  missing: false,
+  empty: false,
+  pageSize: 3,
+  calls: [] as string[],
+  deleted: new Set<string>(),
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status });
 
 beforeEach(() => {
   api.fail = false;
@@ -94,8 +133,16 @@ beforeEach(() => {
       if (api.missing) return json({ error: "Word not found" }, 404);
       if (url.pathname === `/api/vocabulary/words/${WORD}`)
         return json({
-          word_id: WORD, own_translation: null, sense_translations: [], note: null, language: "de", lemma: "unbedingt",
-          status: "learning", front_connection_id: null, places: [], places_total: 2,
+          word_id: WORD,
+          own_translation: null,
+          sense_translations: [],
+          note: null,
+          language: "de",
+          lemma: "unbedingt",
+          status: "learning",
+          front_connection_id: null,
+          places: [],
+          places_total: 2,
         });
       if (url.pathname === `/api/vocabulary/words/${WORD}/connections`)
         return json(fixture(Number(url.searchParams.get("page") ?? 0)));
@@ -140,46 +187,89 @@ function renderScreen() {
   return userEvent.setup();
 }
 
-const group = (title: string) => within(screen.getByRole("region", { name: title }));
+const group = (title: string) =>
+  within(screen.getByRole("region", { name: title }));
 
 describe("ConnectionsScreen", () => {
   it("shows the word, how many connections it has and them grouped by video with the word marked", async () => {
     renderScreen();
-    expect(await screen.findByRole("heading", { level: 1, name: "unbedingt" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "unbedingt" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("4 connections")).toBeInTheDocument();
     expect(screen.queryByRole("radiogroup")).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
     const hamburg = group("Ein Tag in Hamburg");
-    expect(hamburg.getByText("Nordlicht Reisen · 2 connections")).toBeInTheDocument();
-    expect(hamburg.getAllByText("unbedingt", { selector: "b" })).toHaveLength(2);
+    expect(
+      hamburg.getByText("Nordlicht Reisen · 2 connections"),
+    ).toBeInTheDocument();
+    expect(hamburg.getAllByText("unbedingt", { selector: "b" })).toHaveLength(
+      2,
+    );
     expect(hamburg.getAllByText("meaning: absolutely")).toHaveLength(2);
-    expect(screen.getByText("absolutely ×2 · not necessarily ×1")).toBeInTheDocument();
+    expect(
+      screen.getByText("absolutely ×2 · not necessarily ×1"),
+    ).toBeInTheDocument();
   });
 
   it("deletes a connection from its menu, and puts it back when that fails", async () => {
     const user = renderScreen();
     await screen.findByRole("region", { name: "Ein Tag in Hamburg" });
-    await user.click(group("Ein Tag in Hamburg").getByRole("button", { name: "More actions: 0:17" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Delete connection" }));
-    expect(api.calls).toContain(`DELETE /api/vocabulary/words/${WORD}/connections/${C1}`);
-    await waitFor(() => expect(group("Ein Tag in Hamburg").getAllByRole("listitem")).toHaveLength(1));
-    await waitFor(() => expect(screen.getByText("3 connections")).toBeInTheDocument());
+    await user.click(
+      group("Ein Tag in Hamburg").getByRole("button", {
+        name: "More actions: 0:17",
+      }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Delete connection" }),
+    );
+    expect(api.calls).toContain(
+      `DELETE /api/vocabulary/words/${WORD}/connections/${C1}`,
+    );
+    await waitFor(() =>
+      expect(group("Ein Tag in Hamburg").getAllByRole("listitem")).toHaveLength(
+        1,
+      ),
+    );
+    await waitFor(() =>
+      expect(screen.getByText("3 connections")).toBeInTheDocument(),
+    );
 
     api.fail = true;
-    await user.click(group("Kochen mit Oma").getByRole("button", { name: "More actions: 14:40" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Delete connection" }));
-    await waitFor(() => expect(screen.getByRole("region", { name: "Kochen mit Oma" })).toBeInTheDocument());
+    await user.click(
+      group("Kochen mit Oma").getByRole("button", {
+        name: "More actions: 14:40",
+      }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Delete connection" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("region", { name: "Kochen mit Oma" }),
+      ).toBeInTheDocument(),
+    );
     expect(screen.getByText("3 connections")).toBeInTheDocument();
   });
 
   it("plays the selected connection in the preview and can't play removed videos", async () => {
     const user = renderScreen();
     await screen.findByRole("region", { name: "Ein Tag in Hamburg" });
-    expect(group("Removed videos").getByRole("button", { name: /^Play/ })).toBeDisabled();
-    expect(group("Removed videos").getByRole("button", { name: "More actions: 0:03" })).toBeEnabled();
-    await user.click(group("Kochen mit Oma").getByRole("button", { name: "Play 14:40" }));
+    expect(
+      group("Removed videos").getByRole("button", { name: /^Play/ }),
+    ).toBeDisabled();
+    expect(
+      group("Removed videos").getByRole("button", {
+        name: "More actions: 0:03",
+      }),
+    ).toBeEnabled();
+    await user.click(
+      group("Kochen mit Oma").getByRole("button", { name: "Play 14:40" }),
+    );
     const preview = within(screen.getByRole("complementary"));
-    expect(preview.getByText("Kochen mit Oma · 14:40–14:44")).toBeInTheDocument();
+    expect(
+      preview.getByText("Kochen mit Oma · 14:40–14:44"),
+    ).toBeInTheDocument();
     await waitFor(() => expect(factory).toHaveBeenCalled());
   });
 
@@ -188,16 +278,22 @@ describe("ConnectionsScreen", () => {
     const user = renderScreen();
     await screen.findByRole("region", { name: "Ein Tag in Hamburg" });
     await user.click(screen.getByRole("button", { name: "Page 2" }));
-    expect(await screen.findByRole("region", { name: "Removed videos" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("region", { name: "Removed videos" }),
+    ).toBeInTheDocument();
     expect(api.calls.at(-1)).toContain("page=1");
   });
 
   it("practises the connections without grading anything", async () => {
     const user = renderScreen();
     await screen.findByRole("region", { name: "Ein Tag in Hamburg" });
-    await user.click(screen.getByRole("button", { name: "Practise these 4 connections" }));
+    await user.click(
+      screen.getByRole("button", { name: "Practise these 4 connections" }),
+    );
     const practice = within(screen.getByRole("region", { name: "Practice" }));
-    expect(practice.getByText("1 of 4 · Ein Tag in Hamburg")).toBeInTheDocument();
+    expect(
+      practice.getByText("1 of 4 · Ein Tag in Hamburg"),
+    ).toBeInTheDocument();
     expect(practice.getByLabelText("hidden word")).toBeInTheDocument();
     await user.click(practice.getByRole("button", { name: "Show" }));
     expect(practice.getByText("Meaning: absolutely")).toBeInTheDocument();
@@ -205,7 +301,9 @@ describe("ConnectionsScreen", () => {
       await user.click(practice.getByRole("button", { name: "Next" }));
       await user.click(practice.getByRole("button", { name: "Show" }));
     }
-    expect(practice.getByText("This clip's video was removed.")).toBeInTheDocument();
+    expect(
+      practice.getByText("This clip's video was removed."),
+    ).toBeInTheDocument();
     await user.click(practice.getByRole("button", { name: "Done" }));
     expect(screen.queryByRole("region", { name: "Practice" })).toBeNull();
     expect(api.calls.some((c) => c.includes("/review/"))).toBe(false);
@@ -220,11 +318,19 @@ describe("ConnectionsScreen", () => {
   it("says when the word isn't the user's", async () => {
     api.missing = true;
     renderScreen();
-    expect(await screen.findByText("This word isn't in your vocabulary.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("This word isn't in your vocabulary."),
+    ).toBeInTheDocument();
   });
 
   it("counts meanings, most used first", () => {
-    const m = (gloss: string | null) => place({ meaning: { ...absolutely, gloss } });
-    expect(meaningCounts([m("b"), m("a"), m("b"), m(null), place({})])).toEqual([["b", 2], ["a", 1]]);
+    const m = (gloss: string | null) =>
+      place({ meaning: { ...absolutely, gloss } });
+    expect(meaningCounts([m("b"), m("a"), m("b"), m(null), place({})])).toEqual(
+      [
+        ["b", 2],
+        ["a", 1],
+      ],
+    );
   });
 });

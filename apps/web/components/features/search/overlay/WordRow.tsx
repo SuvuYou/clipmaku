@@ -12,10 +12,23 @@ const STATUS_DOT = {
   ignored: "bg-ignored",
 } as const;
 
-export default function WordRow({ word, first, onOpen }: { word: SearchWord; first: SearchClip | undefined; onOpen(): void }) {
+export default function WordRow({
+  word,
+  first,
+  onOpen,
+}: {
+  word: SearchWord;
+  first: SearchClip | undefined;
+  onOpen(): void;
+}) {
   return (
-    <section aria-label="Word" className="flex flex-col gap-1 px-4 pt-1.5 pb-2.5">
-      <h3 className="pt-1.5 text-[11px] font-semibold tracking-wide text-text-3">WORD</h3>
+    <section
+      aria-label="Word"
+      className="flex flex-col gap-1 px-4 pt-1.5 pb-2.5"
+    >
+      <h3 className="pt-1.5 text-[11px] font-semibold tracking-wide text-text-3">
+        WORD
+      </h3>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <p className="min-w-0 flex-1">
           <b lang="de" className="text-lg">
@@ -29,12 +42,18 @@ export default function WordRow({ word, first, onOpen }: { word: SearchWord; fir
           ))}
         </p>
         <span className="flex items-center gap-1.5 text-xs text-text-2">
-          <span aria-hidden="true" className={cn("size-2 rounded-full", STATUS_DOT[word.status])} />
+          <span
+            aria-hidden="true"
+            className={cn("size-2 rounded-full", STATUS_DOT[word.status])}
+          />
           {STATUS_LABELS[word.status]}
         </span>
         {first && (
           <Button asChild size="sm" variant="secondary">
-            <Link href={`/watch/${first.video_id}?t=${first.start_ms}&word=${encodeURIComponent(word.lemma)}`} onClick={onOpen}>
+            <Link
+              href={`/watch/${first.video_id}?t=${first.start_ms}&word=${encodeURIComponent(word.lemma)}`}
+              onClick={onOpen}
+            >
               Details
             </Link>
           </Button>

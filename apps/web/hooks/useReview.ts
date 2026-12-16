@@ -19,7 +19,8 @@ export const reviewQueueKey = ["review-queue"];
 export function useReviewQueue(listId?: string) {
   return useQuery({
     queryKey: [...reviewQueueKey, listId ?? null],
-    queryFn: () => apiRequest(getReviewQueueRoute, { query: { limit: 20, list: listId } }),
+    queryFn: () =>
+      apiRequest(getReviewQueueRoute, { query: { limit: 20, list: listId } }),
     refetchOnWindowFocus: false,
     staleTime: Infinity,
   });
@@ -29,25 +30,37 @@ export function useDueTomorrow(listId: string | undefined, enabled: boolean) {
   return useQuery({
     queryKey: ["review-upcoming", listId ?? null],
     queryFn: () =>
-      apiRequest(getReviewUpcomingRoute, { query: { until: endOfTomorrow(new Date()).toISOString(), list: listId } }),
+      apiRequest(getReviewUpcomingRoute, {
+        query: { until: endOfTomorrow(new Date()).toISOString(), list: listId },
+      }),
     enabled,
   });
 }
 
 export function useGradeCard() {
   return useMutation({
-    mutationFn: ({ cardId, rating, durationMs }: { cardId: string; rating: ReviewRating; durationMs: number }) =>
+    mutationFn: ({
+      cardId,
+      rating,
+      durationMs,
+    }: {
+      cardId: string;
+      rating: ReviewRating;
+      durationMs: number;
+    }) =>
       apiRequest(gradeReviewRoute, {
         params: { cardId },
         body: { rating, duration_ms: durationMs },
       }),
-    onError: () => toast.error("Couldn't save that answer. It will come back next session."),
+    onError: () =>
+      toast.error("Couldn't save that answer. It will come back next session."),
   });
 }
 
 export function useUndoGrade() {
   return useMutation({
-    mutationFn: (cardId: string) => apiRequest(undoReviewRoute, { params: { cardId } }),
+    mutationFn: (cardId: string) =>
+      apiRequest(undoReviewRoute, { params: { cardId } }),
     onError: () => toast.error("Couldn't undo the last answer"),
   });
 }
@@ -57,9 +70,16 @@ export function useMarkKnown() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ language, lemma }: { language: string; lemma: string }) =>
-      apiRequest(setWordStatusRoute, { body: { language, lemma, status: "known" } }),
+      apiRequest(setWordStatusRoute, {
+        body: { language, lemma, status: "known" },
+      }),
     onSuccess: () => {
-      for (const key of ["notebook", "vocabulary-word", "word-pack", "word-lookup"])
+      for (const key of [
+        "notebook",
+        "vocabulary-word",
+        "word-pack",
+        "word-lookup",
+      ])
         void queryClient.invalidateQueries({ queryKey: [key] });
     },
   });
@@ -67,6 +87,7 @@ export function useMarkKnown() {
 
 export function useSnoozeKnownHint() {
   return useMutation({
-    mutationFn: (cardId: string) => apiRequest(snoozeKnownHintRoute, { params: { cardId } }),
+    mutationFn: (cardId: string) =>
+      apiRequest(snoozeKnownHintRoute, { params: { cardId } }),
   });
 }

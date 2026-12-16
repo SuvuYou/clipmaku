@@ -10,23 +10,35 @@ import LevelStep from "./LevelStep";
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
-const api: { bands: PlacementBands; bandsStatus: number; saveStatus: number; saved: unknown[] } = {
+const api: {
+  bands: PlacementBands;
+  bandsStatus: number;
+  saveStatus: number;
+  saved: unknown[];
+} = {
   bands: mockPlacementBands,
   bandsStatus: 200,
   saveStatus: 200,
   saved: [],
 };
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status });
 
 beforeEach(() => {
   router.push.mockClear();
   router.refresh.mockClear();
-  Object.assign(api, { bands: mockPlacementBands, bandsStatus: 200, saveStatus: 200, saved: [] });
+  Object.assign(api, {
+    bands: mockPlacementBands,
+    bandsStatus: 200,
+    saveStatus: 200,
+    saved: [],
+  });
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const path = String(input);
-      if (path === "/api/user") return json({ ...mockUser, native_language: "en" });
+      if (path === "/api/user")
+        return json({ ...mockUser, native_language: "en" });
       if (init?.method === "PUT") {
         const body = JSON.parse(String(init.body));
         api.saved.push(body);
@@ -34,7 +46,9 @@ beforeEach(() => {
           ? json({ rank: body.rank, known_from_placement: body.rank })
           : json({ error: "No" }, api.saveStatus);
       }
-      return api.bandsStatus === 200 ? json(api.bands) : json({ error: "No" }, api.bandsStatus);
+      return api.bandsStatus === 200
+        ? json(api.bands)
+        : json({ error: "No" }, api.bandsStatus);
     }),
   );
 });
@@ -53,9 +67,15 @@ describe("LevelStep", () => {
 
     const group = await screen.findByRole("radiogroup", { name: "Your level" });
     expect(within(group).getAllByRole("radio")).toHaveLength(8);
-    expect(within(group).getByRole("radio", { name: /Top 100: und, nicht/ })).toBeInTheDocument();
-    expect(await screen.findByText("Languages: German → English")).toBeInTheDocument();
-    expect(screen.getByText("Pick a row to see how much you would understand.")).toBeInTheDocument();
+    expect(
+      within(group).getByRole("radio", { name: /Top 100: und, nicht/ }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("Languages: German → English"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Pick a row to see how much you would understand."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     expect(newWords()).toEqual([]);
   });
@@ -63,18 +83,29 @@ describe("LevelStep", () => {
   it("colours the preview and shows the coverage for the chosen band", async () => {
     render(<LevelStep next={null} />, { wrapper: createWrapper() });
 
-    await userEvent.click(await screen.findByRole("radio", { name: /601 – 1 000/ }));
+    await userEvent.click(
+      await screen.findByRole("radio", { name: /601 – 1 000/ }),
+    );
 
     expect(screen.getByText(/^1\s000 words$/)).toBeInTheDocument();
     expect(screen.getByRole("meter")).toHaveAttribute("aria-valuenow", "68");
-    expect(newWords()).toEqual(["frühstückt.", "Ehrlich", "Ahnung,", "unbedingt"]);
-    expect(screen.getByText("Hamburg", { exact: false })).not.toHaveTextContent("(new)");
+    expect(newWords()).toEqual([
+      "frühstückt.",
+      "Ehrlich",
+      "Ahnung,",
+      "unbedingt",
+    ]);
+    expect(screen.getByText("Hamburg", { exact: false })).not.toHaveTextContent(
+      "(new)",
+    );
   });
 
   it("treats a beginner as knowing nothing yet", async () => {
     render(<LevelStep next={null} />, { wrapper: createWrapper() });
 
-    await userEvent.click(await screen.findByRole("radio", { name: /Just starting/ }));
+    await userEvent.click(
+      await screen.findByRole("radio", { name: /Just starting/ }),
+    );
 
     expect(screen.getByText(/Every word starts as new/)).toBeInTheDocument();
     expect(newWords()).not.toContain("Hamburg");
@@ -88,8 +119,13 @@ describe("LevelStep", () => {
     await userEvent.click(first);
     await userEvent.keyboard("{ArrowDown>}");
 
-    await waitFor(() => expect(screen.getByRole("radio", { name: /Top 100/ })).toHaveFocus());
-    expect(screen.getByRole("radio", { name: /Top 100/ })).toHaveAttribute("aria-checked", "true");
+    await waitFor(() =>
+      expect(screen.getByRole("radio", { name: /Top 100/ })).toHaveFocus(),
+    );
+    expect(screen.getByRole("radio", { name: /Top 100/ })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
     await userEvent.keyboard("{/ArrowDown}");
   });
 
@@ -97,7 +133,9 @@ describe("LevelStep", () => {
     api.bands = { ...mockPlacementBands, current_rank: 2000 };
     render(<LevelStep next={null} />, { wrapper: createWrapper() });
 
-    expect(await screen.findByRole("radio", { name: /1 001 – 2 000/ })).toHaveAttribute("aria-checked", "true");
+    expect(
+      await screen.findByRole("radio", { name: /1 001 – 2 000/ }),
+    ).toHaveAttribute("aria-checked", "true");
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(api.saved).toEqual([{ rank: 2000 }]);
@@ -108,9 +146,16 @@ describe("LevelStep", () => {
   it("returns to where it was opened from", async () => {
     render(<LevelStep next="/account" />, { wrapper: createWrapper() });
 
-    await userEvent.click(await screen.findByRole("radio", { name: /Top 100/ }));
-    expect(screen.queryByRole("list", { name: "Steps" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute("href", "/onboarding?next=%2Faccount");
+    await userEvent.click(
+      await screen.findByRole("radio", { name: /Top 100/ }),
+    );
+    expect(
+      screen.queryByRole("list", { name: "Steps" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute(
+      "href",
+      "/onboarding?next=%2Faccount",
+    );
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     expect(router.push).toHaveBeenCalledWith("/account");
@@ -120,11 +165,18 @@ describe("LevelStep", () => {
     api.saveStatus = 500;
     render(<LevelStep next={null} />, { wrapper: createWrapper() });
 
-    await userEvent.click(await screen.findByRole("radio", { name: /Top 100/ }));
+    await userEvent.click(
+      await screen.findByRole("radio", { name: /Top 100/ }),
+    );
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't save your level");
-    expect(screen.getByRole("radio", { name: /Top 100/ })).toHaveAttribute("aria-checked", "true");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Couldn't save your level",
+    );
+    expect(screen.getByRole("radio", { name: /Top 100/ })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -132,9 +184,13 @@ describe("LevelStep", () => {
     api.bandsStatus = 500;
     render(<LevelStep next={null} />, { wrapper: createWrapper() });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load the word lists");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Couldn't load the word lists",
+    );
     api.bandsStatus = 200;
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByRole("radiogroup", { name: "Your level" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("radiogroup", { name: "Your level" }),
+    ).toBeInTheDocument();
   });
 });

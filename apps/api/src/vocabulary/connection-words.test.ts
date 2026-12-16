@@ -11,7 +11,14 @@ const row = {
   },
   nextLine: {
     words: [
-      { i: 12, text: "hin.", start_ms: 0, lemma: "hinfallen", pos: "ADP", particle_of: 11 },
+      {
+        i: 12,
+        text: "hin.",
+        start_ms: 0,
+        lemma: "hinfallen",
+        pos: "ADP",
+        particle_of: 11,
+      },
       { i: 13, text: "Das", start_ms: 100, lemma: "der", pos: "PRON" },
     ],
   },
@@ -19,14 +26,24 @@ const row = {
 
 describe("connectionWords", () => {
   it("joins the words of both lines and leaves out particles unless asked", () => {
-    expect(connectionWords(row).map((w) => w.text)).toEqual(["Ich", "fiel", "Das"]);
-    expect(connectionWords(row, { particles: true }).map((w) => w.text)).toEqual(["Ich", "fiel", "hin.", "Das"]);
-    expect(connectionWords({ line: row.line, nextLine: null }).map((w) => w.text)).toEqual(["Ich", "fiel"]);
+    expect(connectionWords(row).map((w) => w.text)).toEqual([
+      "Ich",
+      "fiel",
+      "Das",
+    ]);
+    expect(
+      connectionWords(row, { particles: true }).map((w) => w.text),
+    ).toEqual(["Ich", "fiel", "hin.", "Das"]);
+    expect(
+      connectionWords({ line: row.line, nextLine: null }).map((w) => w.text),
+    ).toEqual(["Ich", "fiel"]);
     expect(connectionWords({ line: null })).toEqual([]);
   });
 
   it("highlights the verb half in a sentence joined from two lines", () => {
     const sentence = "Ich fiel hin. Das war's.";
-    expect(wordMarks(sentence, connectionWords(row), new Set(["hinfallen"]))).toEqual([{ start: 4, end: 8 }]);
+    expect(
+      wordMarks(sentence, connectionWords(row), new Set(["hinfallen"])),
+    ).toEqual([{ start: 4, end: 8 }]);
   });
 });

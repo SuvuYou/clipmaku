@@ -1,7 +1,15 @@
-import type { WordConnection, WordConnectionVideo } from "@linguastream/contracts";
+import type {
+  WordConnection,
+  WordConnectionVideo,
+} from "@linguastream/contracts";
 import { Ellipsis, Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { formatTime } from "@/lib/watch/lines";
 import Sentence from "./Sentence";
@@ -41,17 +49,26 @@ export default function PlaceRow({
         <span className="text-sm leading-normal">
           <Sentence place={place} lang={language} />
         </span>
-        {place.translation && <span className="text-[13px] text-text-2">{place.translation}</span>}
+        {place.translation && (
+          <span className="text-[13px] text-text-2">{place.translation}</span>
+        )}
         <span className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-text-3">
           <span className="font-mono">{formatTime(place.start_ms)}</span>
           {place.meaning?.gloss && (
-            <span className="rounded-sm bg-foreground/8 px-1.5 py-0.5 text-[11px] text-text-2">meaning: {place.meaning.gloss}</span>
+            <span className="rounded-sm bg-foreground/8 px-1.5 py-0.5 text-[11px] text-text-2">
+              meaning: {place.meaning.gloss}
+            </span>
           )}
         </span>
       </span>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label={`More actions: ${formatTime(place.start_ms)}`} className="rounded-md">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`More actions: ${formatTime(place.start_ms)}`}
+            className="rounded-md"
+          >
             <Ellipsis aria-hidden="true" className="size-4" />
           </Button>
         </DropdownMenuTrigger>

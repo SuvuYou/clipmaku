@@ -1,6 +1,9 @@
 import type { LemmaLexicon } from "../processing/analyse/analyse";
 import type { VerbLexicon } from "../processing/normalise/join-rule";
-import { DICTIONARY_LANGUAGE, type DictionaryRepository } from "./dictionary.repository";
+import {
+  DICTIONARY_LANGUAGE,
+  type DictionaryRepository,
+} from "./dictionary.repository";
 
 export function dictionaryVerbLexicon(
   dictionary: Pick<DictionaryRepository, "isImported" | "canBeVerb">,
@@ -15,7 +18,10 @@ export function dictionaryVerbLexicon(
 }
 
 export function dictionaryLemmaLexicon(
-  dictionary: Pick<DictionaryRepository, "isImported" | "nounForms" | "entryWords" | "headwords" | "formLemmas">,
+  dictionary: Pick<
+    DictionaryRepository,
+    "isImported" | "nounForms" | "entryWords" | "headwords" | "formLemmas"
+  >,
   language = DICTIONARY_LANGUAGE,
 ): LemmaLexicon {
   return {

@@ -22,7 +22,10 @@ export default function SaveWordButton({
       size={size}
       disabled={!lookup?.lemma || saving || savedHere}
       onClick={onSave}
-      className={cn(savedHere && "disabled:opacity-100 bg-raised-2 text-foreground", className)}
+      className={cn(
+        savedHere && "disabled:opacity-100 bg-raised-2 text-foreground",
+        className,
+      )}
     >
       {savedHere ? (
         <>

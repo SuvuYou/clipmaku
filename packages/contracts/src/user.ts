@@ -14,7 +14,7 @@ export const CurrentUser = z.object({
   learning_language: z.string(),
   ui_language: z.string(),
   placement_rank: z.number().int().nonnegative().nullable(),
-    onboarded: z.boolean(),
+  onboarded: z.boolean(),
   is_admin: z.boolean(),
 });
 
@@ -32,7 +32,9 @@ export const UpdateUser = z
     native_language: NativeLanguage.optional(),
     ui_language: UiLanguage.optional(),
   })
-  .refine((value) => Object.keys(value).length > 0, { message: "Set at least one language" });
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "Set at least one language",
+  });
 
 export type UpdateUser = z.infer<typeof UpdateUser>;
 

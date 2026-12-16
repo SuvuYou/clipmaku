@@ -19,24 +19,39 @@ export default function UsesInVideo({
   onSeek(ms: number): void;
 }) {
   const uses = useWordUses(videoId, lemma);
-  if (uses.isPending) return <Skeleton className="h-14 w-full rounded-lg" aria-hidden="true" />;
+  if (uses.isPending)
+    return <Skeleton className="h-14 w-full rounded-lg" aria-hidden="true" />;
   const list = uses.data?.uses ?? [];
   if (list.length === 0) return null;
   return (
     <section aria-label="In this video" className="flex flex-col gap-2">
       <h3 className="flex items-baseline gap-2 px-1 pt-1 text-xs font-semibold tracking-wide text-text-3">
-        In this video <span className="font-mono font-normal">{list.length}</span>
+        In this video{" "}
+        <span className="font-mono font-normal">{list.length}</span>
       </h3>
       <ul className="flex flex-col gap-1.5">
         {list.map((use) => (
           <li key={`${use.line_index}-${use.i}`}>
-            <Item asChild variant="muted" size="xs" className="flex-nowrap items-start gap-2.5 text-left hover:bg-raised-2">
+            <Item
+              asChild
+              variant="muted"
+              size="xs"
+              className="flex-nowrap items-start gap-2.5 text-left hover:bg-raised-2"
+            >
               <button type="button" onClick={() => onSeek(use.start_ms)}>
-                <Play className="mt-1 size-3.5 shrink-0 text-text-3" aria-hidden="true" />
-                <span lang={language} className="min-w-0 flex-1 text-sm leading-[1.45]">
+                <Play
+                  className="mt-1 size-3.5 shrink-0 text-text-3"
+                  aria-hidden="true"
+                />
+                <span
+                  lang={language}
+                  className="min-w-0 flex-1 text-sm leading-[1.45]"
+                >
                   <MarkedSentence text={use.text} marks={use.marks} />
                 </span>
-                <span className="mt-0.5 font-mono text-xs text-text-3">{formatTime(use.start_ms)}</span>
+                <span className="mt-0.5 font-mono text-xs text-text-3">
+                  {formatTime(use.start_ms)}
+                </span>
               </button>
             </Item>
           </li>

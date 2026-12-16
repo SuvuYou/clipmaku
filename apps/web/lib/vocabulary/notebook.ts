@@ -1,4 +1,10 @@
-import { GrammarGender, GrammarPos, NotebookSort, VerbFeature, WordStatus } from "@linguastream/contracts";
+import {
+  GrammarGender,
+  GrammarPos,
+  NotebookSort,
+  VerbFeature,
+  WordStatus,
+} from "@linguastream/contracts";
 
 export interface NotebookFilters {
   status: WordStatus | null;
@@ -25,7 +31,11 @@ export const POS_FILTER_LABELS: Record<GrammarPos, string> = {
   other: "Other words",
 };
 
-export const GENDER_FILTER_LABELS: Record<GrammarGender, string> = { m: "der", f: "die", n: "das" };
+export const GENDER_FILTER_LABELS: Record<GrammarGender, string> = {
+  m: "der",
+  f: "die",
+  n: "das",
+};
 
 export const VERB_FILTER_LABELS: Record<VerbFeature, string> = {
   separable: "Separable verbs",
@@ -33,7 +43,10 @@ export const VERB_FILTER_LABELS: Record<VerbFeature, string> = {
   sein: "Perfect with sein (ist gefahren)",
 };
 
-export function grammarPatch(current: GrammarFilters, change: Partial<GrammarFilters>): GrammarFilters {
+export function grammarPatch(
+  current: GrammarFilters,
+  change: Partial<GrammarFilters>,
+): GrammarFilters {
   if (change.gender) return { pos: "noun", gender: change.gender, verb: null };
   if (change.verb) return { pos: "verb", gender: null, verb: change.verb };
   const next = { ...current, ...change };
@@ -61,7 +74,12 @@ export function readFilters(params: URLSearchParams): NotebookFilters {
     status: status.success ? status.data : null,
     list: id("list"),
     video: id("video"),
-    saved: params.get("saved") === "yes" ? "yes" : params.get("saved") === "no" ? "no" : null,
+    saved:
+      params.get("saved") === "yes"
+        ? "yes"
+        : params.get("saved") === "no"
+          ? "no"
+          : null,
     q: params.get("q")?.trim() ?? "",
     from: date("from"),
     to: date("to"),
@@ -97,6 +115,13 @@ export function writeFilters(filters: NotebookFilters): string {
 
 export function hasNarrowingFilters(filters: NotebookFilters): boolean {
   return Boolean(
-    filters.status || filters.list || filters.video || filters.saved || filters.q || filters.from || filters.to || filters.pos,
+    filters.status ||
+    filters.list ||
+    filters.video ||
+    filters.saved ||
+    filters.q ||
+    filters.from ||
+    filters.to ||
+    filters.pos,
   );
 }

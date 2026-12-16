@@ -13,7 +13,9 @@ import { PlacementService } from "./placement.service";
 
 @Controller("placement")
 export class PlacementController {
-  constructor(@Inject(PlacementService) private readonly placement: PlacementService) {}
+  constructor(
+    @Inject(PlacementService) private readonly placement: PlacementService,
+  ) {}
 
   @Get()
   bands(@CurrentUser() user: AuthUser): Promise<PlacementBands> {

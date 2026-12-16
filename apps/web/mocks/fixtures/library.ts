@@ -39,7 +39,8 @@ function fromWatch(index: number): LibraryVideo {
     track: track && {
       id: `0190f3c2-7d1a-7c00-8c00-00000000000${index}`,
       status: track.status,
-      progress: track.status === "processing" ? 3 : track.status === "ready" ? 5 : 1,
+      progress:
+        track.status === "processing" ? 3 : track.status === "ready" ? 5 : 1,
       error_code: track.status === "failed" ? "internal" : null,
     },
     translation: video.translation,
@@ -57,7 +58,11 @@ function mockTranslation(n: number): LibraryVideo["translation"] {
       progress: { done: 80, total: 214 },
     };
   if (n === 11)
-    return { ...base, status: "processing", progress: { done: 120, total: 214 } };
+    return {
+      ...base,
+      status: "processing",
+      progress: { done: 120, total: 214 },
+    };
   return { ...base, status: n % 5 === 0 ? "none" : "ready" };
 }
 
@@ -88,7 +93,8 @@ export const mockLibrary: LibraryVideo[] = [
 
 export function translateMockVideo(videoId: string) {
   const video = mockLibrary.find((v) => v.id === videoId);
-  if (!video?.translation || video.translation.status === "ready") return undefined;
+  if (!video?.translation || video.translation.status === "ready")
+    return undefined;
   video.translation = {
     ...video.translation,
     status: "pending",
@@ -97,7 +103,13 @@ export function translateMockVideo(videoId: string) {
   };
   const detail = mockVideos[videoId]?.video;
   if (detail) detail.translation = video.translation;
-  return { video_id: videoId, translation: { language: video.translation.language, status: "pending" as const } };
+  return {
+    video_id: videoId,
+    translation: {
+      language: video.translation.language,
+      status: "pending" as const,
+    },
+  };
 }
 
 export function deleteMockVideo(videoId: string) {
@@ -126,7 +138,13 @@ export function libraryPage(page: number, search?: string): LibraryPage {
 }
 
 /** POST /api/videos/transcript: invented ids; a paste without times is refused like the API does. */
-export function addMockTranscript(text: string): { video_id: string; track_id: string; status: "pending" } | undefined {
+export function addMockTranscript(
+  text: string,
+): { video_id: string; track_id: string; status: "pending" } | undefined {
   if (!parseYoutubeTranscript(text).ok) return undefined;
-  return { video_id: "0190f3c2-7d1a-7c00-8c00-000000000001", track_id: "0190f3c2-7d1a-7c00-8c00-000000000002", status: "pending" };
+  return {
+    video_id: "0190f3c2-7d1a-7c00-8c00-000000000001",
+    track_id: "0190f3c2-7d1a-7c00-8c00-000000000002",
+    status: "pending",
+  };
 }

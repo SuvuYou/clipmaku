@@ -8,18 +8,29 @@ export interface AbLoop {
   b: LoopLine | null;
 }
 
-const pick = (line: LoopLine): LoopLine => ({ index: line.index, start_ms: line.start_ms, end_ms: line.end_ms });
+const pick = (line: LoopLine): LoopLine => ({
+  index: line.index,
+  start_ms: line.start_ms,
+  end_ms: line.end_ms,
+});
 
 export function nextLoop(loop: AbLoop | null, line: LoopLine): AbLoop {
   if (!loop || loop.b) return { a: pick(line), b: null };
-  return line.index < loop.a.index ? { a: pick(line), b: loop.a } : { a: loop.a, b: pick(line) };
+  return line.index < loop.a.index
+    ? { a: pick(line), b: loop.a }
+    : { a: loop.a, b: pick(line) };
 }
 
-export function loopRange(loop: AbLoop | null): { startMs: number; endMs: number } | null {
+export function loopRange(
+  loop: AbLoop | null,
+): { startMs: number; endMs: number } | null {
   return loop?.b ? { startMs: loop.a.start_ms, endMs: loop.b.end_ms } : null;
 }
 
-export function loopMark(loop: AbLoop | null, index: number): "A" | "B" | "AB" | null {
+export function loopMark(
+  loop: AbLoop | null,
+  index: number,
+): "A" | "B" | "AB" | null {
   if (!loop) return null;
   const a = loop.a.index === index;
   const b = loop.b?.index === index;
@@ -30,8 +41,13 @@ export function inLoop(loop: AbLoop | null, index: number): boolean {
   return !!loop?.b && index >= loop.a.index && index <= loop.b.index;
 }
 
-export function loopAction(loop: AbLoop | null, fromMs: number, toMs: number): number | null {
+export function loopAction(
+  loop: AbLoop | null,
+  fromMs: number,
+  toMs: number,
+): number | null {
   const range = loopRange(loop);
-  if (!range || toMs <= fromMs || toMs - fromMs > MAX_PLAYBACK_STEP_MS) return null;
+  if (!range || toMs <= fromMs || toMs - fromMs > MAX_PLAYBACK_STEP_MS)
+    return null;
   return fromMs < range.endMs && toMs >= range.endMs ? range.startMs : null;
 }

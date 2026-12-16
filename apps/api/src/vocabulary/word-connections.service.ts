@@ -9,7 +9,10 @@ import {
   type WordConnections,
 } from "@linguastream/contracts";
 import { wordMarks } from "../search/marks";
-import { WordConnectionsRepository, type ConnectionRow } from "./word-connections.repository";
+import {
+  WordConnectionsRepository,
+  type ConnectionRow,
+} from "./word-connections.repository";
 
 export const REMOVED_VIDEOS_TITLE = "Removed videos";
 
@@ -35,13 +38,22 @@ function toConnection(row: ConnectionRow, lemma: string): WordConnection {
 
 @Injectable()
 export class WordConnectionsService {
-  constructor(@Inject(WordConnectionsRepository) private readonly repository: WordConnectionsRepository) {}
+  constructor(
+    @Inject(WordConnectionsRepository)
+    private readonly repository: WordConnectionsRepository,
+  ) {}
 
-  async connections(userId: string, wordId: string, page: number): Promise<WordConnections | null> {
+  async connections(
+    userId: string,
+    wordId: string,
+    page: number,
+  ): Promise<WordConnections | null> {
     const word = await this.repository.word(userId, wordId);
     if (!word) return null;
     const rows = await this.repository.connections(userId, word.id);
-    const videos = await this.repository.videos(userId, [...new Set(rows.flatMap((r) => (r.videoId ? [r.videoId] : [])))]);
+    const videos = await this.repository.videos(userId, [
+      ...new Set(rows.flatMap((r) => (r.videoId ? [r.videoId] : []))),
+    ]);
     const known = new Set(videos.map((v) => v.id));
     const groups: WordConnectionVideo[] = videos.map((video) => ({
       video_id: video.id,
@@ -49,7 +61,9 @@ export class WordConnectionsService {
       title: video.title,
       channel_name: video.channelName,
       removed: false,
-      connections: rows.filter((r) => r.videoId === video.id).map((r) => toConnection(r, word.lemma)),
+      connections: rows
+        .filter((r) => r.videoId === video.id)
+        .map((r) => toConnection(r, word.lemma)),
     }));
     const removed = rows.filter((r) => !r.videoId || !known.has(r.videoId));
     if (removed.length > 0)
@@ -68,12 +82,23 @@ export class WordConnectionsService {
       page,
       page_size: WORD_CONNECTIONS_PAGE_SIZE,
       video_total: groups.length,
-      videos: groups.slice(page * WORD_CONNECTIONS_PAGE_SIZE, (page + 1) * WORD_CONNECTIONS_PAGE_SIZE),
+      videos: groups.slice(
+        page * WORD_CONNECTIONS_PAGE_SIZE,
+        (page + 1) * WORD_CONNECTIONS_PAGE_SIZE,
+      ),
     };
   }
 
-  async deleteConnection(userId: string, wordId: string, connectionId: string): Promise<ConnectionDeleted | null> {
-    const left = await this.repository.deleteConnection(userId, wordId, connectionId);
+  async deleteConnection(
+    userId: string,
+    wordId: string,
+    connectionId: string,
+  ): Promise<ConnectionDeleted | null> {
+    const left = await this.repository.deleteConnection(
+      userId,
+      wordId,
+      connectionId,
+    );
     return left === null ? null : { word_id: wordId, connections: left };
   }
 }

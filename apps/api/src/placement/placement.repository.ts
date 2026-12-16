@@ -1,12 +1,19 @@
 import { Injectable } from "@nestjs/common";
-import { PLACEMENT_BANDS, PLACEMENT_SAMPLE_SIZE, type PlacementBand, type PreviewWord } from "@linguastream/contracts";
+import {
+  PLACEMENT_BANDS,
+  PLACEMENT_SAMPLE_SIZE,
+  type PlacementBand,
+  type PreviewWord,
+} from "@linguastream/contracts";
 import { db } from "@linguastream/db";
 import { bandCoverage, bandSamples } from "./placement.sql";
 import { PREVIEW_SENTENCES } from "./preview";
 
 const INSERT_BATCH = 1_000;
 
-const FROM_RANKS = PLACEMENT_BANDS.map((_, i) => (i === 0 ? 1 : PLACEMENT_BANDS[i - 1]! + 1));
+const FROM_RANKS = PLACEMENT_BANDS.map((_, i) =>
+  i === 0 ? 1 : PLACEMENT_BANDS[i - 1]! + 1,
+);
 const TO_RANKS = [...PLACEMENT_BANDS];
 
 @Injectable()
@@ -16,7 +23,9 @@ export class PlacementRepository {
       db.$queryRaw<{ to_rank: number; word: string }[]>(
         bandSamples(language, FROM_RANKS, TO_RANKS, PLACEMENT_SAMPLE_SIZE),
       ),
-      db.$queryRaw<{ to_rank: number; covered: number; total: number }[]>(bandCoverage(language, TO_RANKS)),
+      db.$queryRaw<{ to_rank: number; covered: number; total: number }[]>(
+        bandCoverage(language, TO_RANKS),
+      ),
     ]);
     return TO_RANKS.map((toRank, i) => {
       const sums = coverage.find((row) => row.to_rank === toRank);
@@ -24,20 +33,30 @@ export class PlacementRepository {
         from_rank: FROM_RANKS[i]!,
         to_rank: toRank,
         coverage: sums && sums.total > 0 ? sums.covered / sums.total : 0,
-        sample: samples.filter((row) => row.to_rank === toRank).map((row) => row.word),
+        sample: samples
+          .filter((row) => row.to_rank === toRank)
+          .map((row) => row.word),
       };
     });
   }
 
   async preview(language: string): Promise<PreviewWord[]> {
     const tokens = PREVIEW_SENTENCES[language] ?? [];
-    const lemmas = [...new Set(tokens.flatMap((t) => (t.lemma ? [t.lemma] : [])))];
+    const lemmas = [
+      ...new Set(tokens.flatMap((t) => (t.lemma ? [t.lemma] : []))),
+    ];
     const rows =
       lemmas.length === 0
         ? []
-        : await db.lemmaFrequency.findMany({ where: { language, word: { in: lemmas } }, select: { word: true, rank: true } });
+        : await db.lemmaFrequency.findMany({
+            where: { language, word: { in: lemmas } },
+            select: { word: true, rank: true },
+          });
     const ranks = new Map(rows.map((row) => [row.word, row.rank]));
-    return tokens.map((t) => ({ text: t.text, rank: (t.lemma && ranks.get(t.lemma)) || null }));
+    return tokens.map((t) => ({
+      text: t.text,
+      rank: (t.lemma && ranks.get(t.lemma)) || null,
+    }));
   }
 
   /**
@@ -59,7 +78,13 @@ export class PlacementRepository {
               ).map((row) => row.word);
 
         await tx.vocabularyWord.deleteMany({
-          where: { userId, language, statusSource: "placement", savedAt: null, lemma: { notIn: lemmas } },
+          where: {
+            userId,
+            language,
+            statusSource: "placement",
+            savedAt: null,
+            lemma: { notIn: lemmas },
+          },
         });
         for (let i = 0; i < lemmas.length; i += INSERT_BATCH) {
           await tx.vocabularyWord.createMany({
@@ -73,10 +98,18 @@ export class PlacementRepository {
             skipDuplicates: true,
           });
         }
-        await tx.user.update({ where: { id: userId }, data: { placementRank: rank } });
-        await tx.user.updateMany({ where: { id: userId, onboardedAt: null }, data: { onboardedAt: new Date() } });
+        await tx.user.update({
+          where: { id: userId },
+          data: { placementRank: rank },
+        });
+        await tx.user.updateMany({
+          where: { id: userId, onboardedAt: null },
+          data: { onboardedAt: new Date() },
+        });
 
-        return tx.vocabularyWord.count({ where: { userId, language, statusSource: "placement" } });
+        return tx.vocabularyWord.count({
+          where: { userId, language, statusSource: "placement" },
+        });
       },
       { timeout: 30_000 },
     );

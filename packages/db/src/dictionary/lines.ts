@@ -4,5 +4,8 @@ import { createGunzip } from "node:zlib";
 
 export function lines(path: string) {
   const file = createReadStream(path);
-  return createInterface({ input: path.endsWith(".gz") ? file.pipe(createGunzip()) : file, crlfDelay: Infinity });
+  return createInterface({
+    input: path.endsWith(".gz") ? file.pipe(createGunzip()) : file,
+    crlfDelay: Infinity,
+  });
 }

@@ -12,7 +12,9 @@ describe("parseMockSetting", () => {
   });
 
   it("splits a comma list", () => {
-    expect(parseMockSetting("user, library,,")).toEqual(new Set(["user", "library"]));
+    expect(parseMockSetting("user, library,,")).toEqual(
+      new Set(["user", "library"]),
+    );
   });
 });
 

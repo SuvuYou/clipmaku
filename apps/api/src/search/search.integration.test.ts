@@ -19,28 +19,50 @@ describe("/api/library/search", () => {
         total: 0,
       })),
     };
-    app = await createTestApp({ providers: [{ token: SearchService, value: searches }] });
+    app = await createTestApp({
+      providers: [{ token: SearchService, value: searches }],
+    });
   });
 
   afterEach(async () => {
     await app.close();
   });
 
-  const get = (path: string) => request(app.getHttpServer()).get(path).set("Authorization", "Bearer valid-id-token");
+  const get = (path: string) =>
+    request(app.getHttpServer())
+      .get(path)
+      .set("Authorization", "Bearer valid-id-token");
 
   it("serves the path in the contract", () => {
     expect(searchLibraryRoute.path).toBe("/api/library/search");
   });
 
   it("searches the user's library with the trimmed query and page", async () => {
-    const res = await get(`/api/library/search?q=${encodeURIComponent(" keine Ahnung ")}&page=1`).expect(200);
-    expect(SearchPage.parse(res.body)).toMatchObject({ query: "keine Ahnung", page: 1 });
-    expect(searches.search).toHaveBeenCalledWith("user-1", "keine Ahnung", 1, false, "original");
+    const res = await get(
+      `/api/library/search?q=${encodeURIComponent(" keine Ahnung ")}&page=1`,
+    ).expect(200);
+    expect(SearchPage.parse(res.body)).toMatchObject({
+      query: "keine Ahnung",
+      page: 1,
+    });
+    expect(searches.search).toHaveBeenCalledWith(
+      "user-1",
+      "keine Ahnung",
+      1,
+      false,
+      "original",
+    );
   });
 
   it("passes exact mode on", async () => {
     await get("/api/library/search?q=die&exact=1&in=both").expect(200);
-    expect(searches.search).toHaveBeenCalledWith("user-1", "die", 0, true, "both");
+    expect(searches.search).toHaveBeenCalledWith(
+      "user-1",
+      "die",
+      0,
+      true,
+      "both",
+    );
     await get("/api/library/search?q=die&in=subtitles").expect(400);
     await get("/api/library/search?q=die&exact=yes").expect(400);
   });
@@ -48,7 +70,9 @@ describe("/api/library/search", () => {
   it("answers 400 for an empty or too long query and 401 without a session", async () => {
     await get("/api/library/search?q=%20%20").expect(400);
     await get(`/api/library/search?q=${"a".repeat(101)}`).expect(400);
-    await request(app.getHttpServer()).get("/api/library/search?q=Hafen").expect(401);
+    await request(app.getHttpServer())
+      .get("/api/library/search?q=Hafen")
+      .expect(401);
     expect(searches.search).not.toHaveBeenCalled();
   });
 });

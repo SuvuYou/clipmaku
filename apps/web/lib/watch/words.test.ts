@@ -26,8 +26,16 @@ describe("word helpers", () => {
   });
 
   it("keeps punctuation outside the word", () => {
-    expect(splitToken("Hamburg!")).toEqual({ before: "", core: "Hamburg", after: "!" });
-    expect(splitToken("„Morgen,“")).toEqual({ before: "„", core: "Morgen", after: ",“" });
+    expect(splitToken("Hamburg!")).toEqual({
+      before: "",
+      core: "Hamburg",
+      after: "!",
+    });
+    expect(splitToken("„Morgen,“")).toEqual({
+      before: "„",
+      core: "Morgen",
+      after: ",“",
+    });
     expect(splitToken("Café")).toEqual({ before: "", core: "Café", after: "" });
     expect(splitToken("–")).toEqual({ before: "", core: "–", after: "" });
   });

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { addTranscriptRoute, parseYoutubeTranscript, transcriptToJson3, youtubeVideoIdFromLink } from "./transcript.js";
+import {
+  addTranscriptRoute,
+  parseYoutubeTranscript,
+  transcriptToJson3,
+  youtubeVideoIdFromLink,
+} from "./transcript.js";
 
 const ID = "4Ja5iJtYOPw";
 
@@ -20,14 +25,23 @@ describe("youtubeVideoIdFromLink", () => {
   });
 
   it("refuses other sites, playlists and broken IDs", () => {
-    for (const link of ["", "hello", "https://vimeo.com/123", `https://example.com/watch?v=${ID}`, "https://www.youtube.com/playlist?list=PL1", "https://youtu.be/short", `https://www.youtube.com/watch?v=${ID}x`])
+    for (const link of [
+      "",
+      "hello",
+      "https://vimeo.com/123",
+      `https://example.com/watch?v=${ID}`,
+      "https://www.youtube.com/playlist?list=PL1",
+      "https://youtu.be/short",
+      `https://www.youtube.com/watch?v=${ID}x`,
+    ])
       expect(youtubeVideoIdFromLink(link)).toBeNull();
   });
 });
 
 describe("parseYoutubeTranscript", () => {
   it("reads a time line followed by its text, skipping chapter titles and spoken times", () => {
-    const text = "Einleitung\n0:00\nHallo zusammen!\n0:04\n4 Sekunden\nHeute sind wir in Hamburg.\nKapitel 2: Hafen\n1:02:03\nTschüss.\n";
+    const text =
+      "Einleitung\n0:00\nHallo zusammen!\n0:04\n4 Sekunden\nHeute sind wir in Hamburg.\nKapitel 2: Hafen\n1:02:03\nTschüss.\n";
     expect(parseYoutubeTranscript(text)).toEqual({
       ok: true,
       lines: [
@@ -64,11 +78,16 @@ describe("parseYoutubeTranscript", () => {
   });
 
   it("keeps a number at the start of the text when it isn't the spoken time", () => {
-    expect(parseYoutubeTranscript("0:05 3 Minuten später kam er.")).toEqual({ ok: true, lines: [{ start_ms: 5000, text: "3 Minuten später kam er." }] });
+    expect(parseYoutubeTranscript("0:05 3 Minuten später kam er.")).toEqual({
+      ok: true,
+      lines: [{ start_ms: 5000, text: "3 Minuten später kam er." }],
+    });
   });
 
   it("reads the time and text on one line and sorts by time", () => {
-    expect(parseYoutubeTranscript("0:12 Zweite Zeile\r\n0:03   Erste   Zeile")).toEqual({
+    expect(
+      parseYoutubeTranscript("0:12 Zweite Zeile\r\n0:03   Erste   Zeile"),
+    ).toEqual({
       ok: true,
       lines: [
         { start_ms: 3000, text: "Erste Zeile" },
@@ -78,10 +97,21 @@ describe("parseYoutubeTranscript", () => {
   });
 
   it("refuses text without times and empty input", () => {
-    expect(parseYoutubeTranscript("Hallo zusammen!\nHeute sind wir in Hamburg.")).toEqual({ ok: false, error: "no-times" });
-    expect(parseYoutubeTranscript("  \n ")).toEqual({ ok: false, error: "empty" });
-    expect(parseYoutubeTranscript("0:00\n0:04")).toEqual({ ok: false, error: "empty" });
-    expect(parseYoutubeTranscript("0:75 not a time")).toEqual({ ok: false, error: "no-times" });
+    expect(
+      parseYoutubeTranscript("Hallo zusammen!\nHeute sind wir in Hamburg."),
+    ).toEqual({ ok: false, error: "no-times" });
+    expect(parseYoutubeTranscript("  \n ")).toEqual({
+      ok: false,
+      error: "empty",
+    });
+    expect(parseYoutubeTranscript("0:00\n0:04")).toEqual({
+      ok: false,
+      error: "empty",
+    });
+    expect(parseYoutubeTranscript("0:75 not a time")).toEqual({
+      ok: false,
+      error: "no-times",
+    });
   });
 });
 
@@ -97,18 +127,45 @@ describe("transcriptToJson3", () => {
         { tStartMs: 4000, dDurationMs: 5000, segs: [{ utf8: "b" }] },
       ],
     });
-    expect(JSON.parse(transcriptToJson3(lines, 6000)).events[1].dDurationMs).toBe(2000);
-    expect(JSON.parse(transcriptToJson3(lines, 3000)).events[1].dDurationMs).toBe(5000);
+    expect(
+      JSON.parse(transcriptToJson3(lines, 6000)).events[1].dDurationMs,
+    ).toBe(2000);
+    expect(
+      JSON.parse(transcriptToJson3(lines, 3000)).events[1].dDurationMs,
+    ).toBe(5000);
   });
 });
 
 describe("addTranscriptRoute", () => {
   it("posts the video and the text", () => {
-    expect([addTranscriptRoute.method, addTranscriptRoute.path]).toEqual(["POST", "/api/videos/transcript"]);
+    expect([addTranscriptRoute.method, addTranscriptRoute.path]).toEqual([
+      "POST",
+      "/api/videos/transcript",
+    ]);
     const body = addTranscriptRoute.body!;
-    expect(body.safeParse({ video: { youtube_video_id: ID, title: "Berlin" }, text: "0:00 Hallo" }).success).toBe(true);
-    expect(body.safeParse({ video: { youtube_video_id: "nope", title: "Berlin" }, text: "0:00 Hallo" }).success).toBe(false);
-    expect(body.safeParse({ video: { youtube_video_id: ID, title: " " }, text: "0:00 Hallo" }).success).toBe(false);
-    expect(body.safeParse({ video: { youtube_video_id: ID, title: "Berlin" }, text: "" }).success).toBe(false);
+    expect(
+      body.safeParse({
+        video: { youtube_video_id: ID, title: "Berlin" },
+        text: "0:00 Hallo",
+      }).success,
+    ).toBe(true);
+    expect(
+      body.safeParse({
+        video: { youtube_video_id: "nope", title: "Berlin" },
+        text: "0:00 Hallo",
+      }).success,
+    ).toBe(false);
+    expect(
+      body.safeParse({
+        video: { youtube_video_id: ID, title: " " },
+        text: "0:00 Hallo",
+      }).success,
+    ).toBe(false);
+    expect(
+      body.safeParse({
+        video: { youtube_video_id: ID, title: "Berlin" },
+        text: "",
+      }).success,
+    ).toBe(false);
   });
 });

@@ -117,12 +117,18 @@ const SKIP_FORM_TAGS = new Set([
 ]);
 
 function categories(entry: RawEntry): string[] {
-  const all = [...(entry.categories ?? []), ...(entry.senses ?? []).flatMap((s) => s.categories ?? [])];
+  const all = [
+    ...(entry.categories ?? []),
+    ...(entry.senses ?? []).flatMap((s) => s.categories ?? []),
+  ];
   return all.map((c) => (typeof c === "string" ? c : (c.name ?? "")));
 }
 
 export function genderOf(entry: RawEntry): string | null {
-  const tags = new Set([...(entry.tags ?? []), ...(entry.senses ?? []).flatMap((s) => s.tags ?? [])]);
+  const tags = new Set([
+    ...(entry.tags ?? []),
+    ...(entry.senses ?? []).flatMap((s) => s.tags ?? []),
+  ]);
   let found = (
     [
       ["m", "masculine"],
@@ -134,7 +140,9 @@ export function genderOf(entry: RawEntry): string | null {
     .map(([g]) => g as string);
   if (found.length === 0) {
     for (const head of entry.head_templates ?? []) {
-      const match = /^\S+(?:\s\S+)*?\s(m|f|n)(?:\s|,|$|\()/.exec(head.expansion ?? "");
+      const match = /^\S+(?:\s\S+)*?\s(m|f|n)(?:\s|,|$|\()/.exec(
+        head.expansion ?? "",
+      );
       if (match) {
         found = [match[1]!];
         break;
@@ -145,7 +153,10 @@ export function genderOf(entry: RawEntry): string | null {
 }
 
 const usableForm = (form: RawForm) =>
-  !!form.form && form.form !== "-" && form.form !== "—" && !(form.tags ?? []).some((t) => SKIP_FORM_TAGS.has(t));
+  !!form.form &&
+  form.form !== "-" &&
+  form.form !== "—" &&
+  !(form.tags ?? []).some((t) => SKIP_FORM_TAGS.has(t));
 
 export function pluralOf(entry: RawEntry): string | null {
   for (const form of entry.forms ?? []) {
@@ -164,11 +175,17 @@ export function flagsOf(entry: RawEntry, pos: string): string[] {
   const split = (entry.forms ?? []).some((form) => {
     if (!usableForm(form)) return false;
     const parts = form.form!.split(" ");
-    return parts.length === 2 && parts[1]!.length > 0 && word.startsWith(parts[1]!) && word !== parts[1];
+    return (
+      parts.length === 2 &&
+      parts[1]!.length > 0 &&
+      word.startsWith(parts[1]!) &&
+      word !== parts[1]
+    );
   });
   if (/(?<!in)separable verbs/.test(cats) || split) flags.add("separable");
   if (cats.includes("sein as auxiliary")) flags.add("aux-sein");
-  if ((entry.senses ?? []).some((s) => (s.tags ?? []).includes("reflexive"))) flags.add("reflexive");
+  if ((entry.senses ?? []).some((s) => (s.tags ?? []).includes("reflexive")))
+    flags.add("reflexive");
   return [...flags].sort();
 }
 
@@ -191,26 +208,41 @@ export function sensesOf(entry: RawEntry): Sense[] {
 }
 
 export function ipaOf(entry: RawEntry): string[] {
-  const all = (entry.sounds ?? []).map((sound) => sound.ipa?.trim()).filter((ipa): ipa is string => !!ipa);
+  const all = (entry.sounds ?? [])
+    .map((sound) => sound.ipa?.trim())
+    .filter((ipa): ipa is string => !!ipa);
   return [...new Set(all)];
 }
 
 export function syllablesOf(entry: RawEntry): string[] {
-  const parts = (entry.hyphenations ?? []).find((h) => h.parts?.length)?.parts ?? [];
+  const parts =
+    (entry.hyphenations ?? []).find((h) => h.parts?.length)?.parts ?? [];
   return parts.filter((part) => part.length > 0);
 }
 
-const CONSTRUCTION_TEMPLATES = new Set(["compound", "af", "affix", "prefix", "suffix", "surf", "confix"]);
+const CONSTRUCTION_TEMPLATES = new Set([
+  "compound",
+  "af",
+  "affix",
+  "prefix",
+  "suffix",
+  "surf",
+  "confix",
+]);
 const PLAIN_PART = /^-?[\p{Script=Latin}][\p{Script=Latin}' .]*-?$/u;
 
 function kindOf(word: string): PartKind {
-  if (word.startsWith("-") && word.endsWith("-") && word.length > 2) return "interfix";
+  if (word.startsWith("-") && word.endsWith("-") && word.length > 2)
+    return "interfix";
   if (word.startsWith("-")) return "suffix";
   if (word.endsWith("-")) return "prefix";
   return "word";
 }
 
-function templateParts(args: Record<string, string>, name: string): ConstructionPart[] | null {
+function templateParts(
+  args: Record<string, string>,
+  name: string,
+): ConstructionPart[] | null {
   const keys = Object.keys(args)
     .filter((key) => /^\d+$/.test(key) && key !== "1")
     .sort((a, b) => Number(a) - Number(b));
@@ -220,22 +252,36 @@ function templateParts(args: Record<string, string>, name: string): Construction
     const inline = /<t:([^>]*)>/.exec(raw)?.[1]?.trim();
     let word = raw.replace(/<[^>]*>/g, "").trim();
     if (!word) continue;
-    if (!PLAIN_PART.test(word) || Object.keys(args).some((k) => /^lang\d*$/.test(k))) return null;
+    if (
+      !PLAIN_PART.test(word) ||
+      Object.keys(args).some((k) => /^lang\d*$/.test(k))
+    )
+      return null;
     const last = i === keys.length - 1;
     if (name === "prefix" && !last && !word.endsWith("-")) word = `${word}-`;
     if (name === "suffix" && i > 0 && !word.startsWith("-")) word = `-${word}`;
     if (name === "confix" && i === 0 && !word.endsWith("-")) word = `${word}-`;
-    if (name === "confix" && last && i > 0 && !word.startsWith("-")) word = `-${word}`;
+    if (name === "confix" && last && i > 0 && !word.startsWith("-"))
+      word = `-${word}`;
     const n = i + 1;
-    const gloss = inline || args[`t${n}`]?.trim() || args[`gloss${n}`]?.trim() || null;
+    const gloss =
+      inline || args[`t${n}`]?.trim() || args[`gloss${n}`]?.trim() || null;
     parts.push({ word, kind: kindOf(word), gloss });
   }
   return parts.length >= 2 ? parts : null;
 }
 
-export function constructionOf(entry: RawEntry, language: string, flags: string[]): Construction | null {
+export function constructionOf(
+  entry: RawEntry,
+  language: string,
+  flags: string[],
+): Construction | null {
   for (const template of entry.etymology_templates ?? []) {
-    if (!CONSTRUCTION_TEMPLATES.has(template.name ?? "") || template.args?.["1"] !== language) continue;
+    if (
+      !CONSTRUCTION_TEMPLATES.has(template.name ?? "") ||
+      template.args?.["1"] !== language
+    )
+      continue;
     const parts = templateParts(template.args, template.name!);
     if (parts) return { source: "wiktionary", parts };
   }
@@ -244,7 +290,12 @@ export function constructionOf(entry: RawEntry, language: string, flags: string[
   for (const form of entry.forms ?? []) {
     if (!usableForm(form)) continue;
     const prefix = form.form!.split(" ")[1];
-    if (form.form!.split(" ").length === 2 && prefix && word.startsWith(prefix) && word.length > prefix.length) {
+    if (
+      form.form!.split(" ").length === 2 &&
+      prefix &&
+      word.startsWith(prefix) &&
+      word.length > prefix.length
+    ) {
       return {
         source: "split",
         parts: [
@@ -257,14 +308,22 @@ export function constructionOf(entry: RawEntry, language: string, flags: string[
   return null;
 }
 
-function terms(raw: RawTerm[], headword: string, keep: (word: string) => boolean): Term[] {
+function terms(
+  raw: RawTerm[],
+  headword: string,
+  keep: (word: string) => boolean,
+): Term[] {
   const seen = new Set<string>([headword]);
   const out: Term[] = [];
   for (const term of raw) {
     const word = term.word?.trim();
     if (!word || seen.has(word) || !keep(word)) continue;
     seen.add(word);
-    out.push({ word, tags: term.tags ?? [], note: term.english ?? term.translation ?? null });
+    out.push({
+      word,
+      tags: term.tags ?? [],
+      note: term.english ?? term.translation ?? null,
+    });
     if (out.length >= RELATIONS_LIMIT) break;
   }
   return out;
@@ -273,13 +332,22 @@ function terms(raw: RawTerm[], headword: string, keep: (word: string) => boolean
 export function relationsOf(entry: RawEntry): Relations {
   const word = entry.word ?? "";
   const linked = [...(entry.derived ?? []), ...(entry.related ?? [])];
-  const fromSenses = (key: "synonyms" | "antonyms") => (entry.senses ?? []).flatMap((sense) => sense[key] ?? []);
+  const fromSenses = (key: "synonyms" | "antonyms") =>
+    (entry.senses ?? []).flatMap((sense) => sense[key] ?? []);
   const phrase = (text: string) => /\s/.test(text);
   return {
     phrases: terms(linked, word, phrase),
     related: terms(linked, word, (text) => !phrase(text)),
-    synonyms: terms([...(entry.synonyms ?? []), ...fromSenses("synonyms")], word, () => true),
-    antonyms: terms([...(entry.antonyms ?? []), ...fromSenses("antonyms")], word, () => true),
+    synonyms: terms(
+      [...(entry.synonyms ?? []), ...fromSenses("synonyms")],
+      word,
+      () => true,
+    ),
+    antonyms: terms(
+      [...(entry.antonyms ?? []), ...fromSenses("antonyms")],
+      word,
+      () => true,
+    ),
   };
 }
 
@@ -295,11 +363,13 @@ export function parseLine(line: string, language = "de"): ParsedLine {
   if (entry.lang_code !== language || !word) return { entry: null, forms: [] };
 
   const forms = new Map<string, FormRow>();
-  const add = (row: FormRow) => forms.set(JSON.stringify([row.form, row.lemma, row.pos, row.tags]), row);
+  const add = (row: FormRow) =>
+    forms.set(JSON.stringify([row.form, row.lemma, row.pos, row.tags]), row);
   add({ form: word, lemma: word, pos, tags: [] });
   for (const sense of entry.senses ?? []) {
     for (const base of sense.form_of ?? []) {
-      if (base.word) add({ form: word, lemma: base.word, pos, tags: ["form-of"] });
+      if (base.word)
+        add({ form: word, lemma: base.word, pos, tags: ["form-of"] });
     }
   }
 
@@ -308,7 +378,8 @@ export function parseLine(line: string, language = "de"): ParsedLine {
   const flags = flagsOf(entry, pos);
 
   for (const form of entry.forms ?? []) {
-    if (usableForm(form)) add({ form: form.form!, lemma: word, pos, tags: form.tags ?? [] });
+    if (usableForm(form))
+      add({ form: form.form!, lemma: word, pos, tags: form.tags ?? [] });
   }
   return {
     entry: {
@@ -327,7 +398,9 @@ export function parseLine(line: string, language = "de"): ParsedLine {
   };
 }
 
-export function parseFrequencyLine(line: string): { word: string; count: number } | null {
+export function parseFrequencyLine(
+  line: string,
+): { word: string; count: number } | null {
   const parts = line.trim().split(/\s+/);
   if (parts.length !== 2) return null;
   const count = Number(parts[1]);

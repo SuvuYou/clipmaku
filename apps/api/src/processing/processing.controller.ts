@@ -1,4 +1,11 @@
-import { Controller, HttpCode, Inject, Post, Sse, type MessageEvent } from "@nestjs/common";
+import {
+  Controller,
+  HttpCode,
+  Inject,
+  Post,
+  Sse,
+  type MessageEvent,
+} from "@nestjs/common";
 import {
   PROCESSING_EVENT_NAME,
   retryTrackRoute,
@@ -16,7 +23,10 @@ import { ProcessingService } from "./processing.service";
 
 export const HEARTBEAT_MS = 25_000;
 
-const toMessage = (event: ProcessingEvent): MessageEvent => ({ type: PROCESSING_EVENT_NAME, data: event });
+const toMessage = (event: ProcessingEvent): MessageEvent => ({
+  type: PROCESSING_EVENT_NAME,
+  data: event,
+});
 
 export function withCurrentState(
   live: Observable<ProcessingEvent>,
@@ -25,13 +35,15 @@ export function withCurrentState(
   return new Observable((subscriber) => {
     let buffered: ProcessingEvent[] | null = [];
     const subscription = live.subscribe({
-      next: (event) => (buffered ? buffered.push(event) : subscriber.next(event)),
+      next: (event) =>
+        buffered ? buffered.push(event) : subscriber.next(event),
       error: (err) => subscriber.error(err),
       complete: () => subscriber.complete(),
     });
     loadCurrent().then(
       (current) => {
-        for (const event of [...current, ...(buffered ?? [])]) subscriber.next(event);
+        for (const event of [...current, ...(buffered ?? [])])
+          subscriber.next(event);
         buffered = null;
       },
       (err) => subscriber.error(err),
@@ -49,10 +61,14 @@ export class ProcessingController {
 
   @Sse("processing/events")
   stream(@CurrentUser() user: AuthUser): Observable<MessageEvent> {
-    const events = withCurrentState(this.events.forUser(user.id), () => this.processing.currentEvents(user.id));
+    const events = withCurrentState(this.events.forUser(user.id), () =>
+      this.processing.currentEvents(user.id),
+    );
     return merge(
       events.pipe(map(toMessage)),
-      interval(HEARTBEAT_MS).pipe(map((): MessageEvent => ({ comment: "keep-alive" }))),
+      interval(HEARTBEAT_MS).pipe(
+        map((): MessageEvent => ({ comment: "keep-alive" })),
+      ),
     );
   }
 

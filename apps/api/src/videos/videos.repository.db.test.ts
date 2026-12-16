@@ -7,11 +7,20 @@ let n = 0;
 async function user(nativeLanguage = "uk") {
   n++;
   return db.user.create({
-    data: { firebaseUid: `uid-${n}`, email: `learner-${n}@example.com`, nativeLanguage, learningLanguage: "de" },
+    data: {
+      firebaseUid: `uid-${n}`,
+      email: `learner-${n}@example.com`,
+      nativeLanguage,
+      learningLanguage: "de",
+    },
   });
 }
 
-async function video(userId: string, title = "Ein Tag in Hamburg", createdAt?: Date) {
+async function video(
+  userId: string,
+  title = "Ein Tag in Hamburg",
+  createdAt?: Date,
+) {
   n++;
   return db.video.create({
     data: {
@@ -26,7 +35,11 @@ async function video(userId: string, title = "Ein Tag in Hamburg", createdAt?: D
   });
 }
 
-async function track(videoId: string, status: "pending" | "processing" | "ready" | "failed", createdAt: Date) {
+async function track(
+  videoId: string,
+  status: "pending" | "processing" | "ready" | "failed",
+  createdAt: Date,
+) {
   n++;
   return db.track.create({
     data: {
@@ -54,7 +67,13 @@ async function lines(trackId: string, starts: number[]) {
       rawText: `Zeile ${index}`,
       words: [
         { i: 0, text: "Zeile", start_ms: startMs, lemma: "Zeile", pos: "NOUN" },
-        { i: 1, text: `${index}`, start_ms: startMs + 400, lemma: `${index}`, pos: "NUM" },
+        {
+          i: 1,
+          text: `${index}`,
+          start_ms: startMs + 400,
+          lemma: `${index}`,
+          pos: "NUM",
+        },
       ],
     })),
   });
@@ -85,9 +104,20 @@ describe("VideosRepository (Postgres)", () => {
         channel_name: "Nordlicht Reisen",
         duration_ms: 768_000,
         language: "de",
-        track: { id: ready.id, language: "de", is_auto_captions: true, status: "ready", line_count: 3 },
+        track: {
+          id: ready.id,
+          language: "de",
+          is_auto_captions: true,
+          status: "ready",
+          line_count: 3,
+        },
         translation_language: null,
-        translation: { language: "uk", status: "none", error_code: null, progress: null },
+        translation: {
+          language: "uk",
+          status: "none",
+          error_code: null,
+          progress: null,
+        },
       },
     });
   });
@@ -99,7 +129,10 @@ describe("VideosRepository (Postgres)", () => {
 
     await track(v.id, "failed", new Date("2026-11-01"));
     const processing = await track(v.id, "processing", new Date("2026-11-02"));
-    expect((await repo.findVideo(u.id, v.id))!.detail.track).toMatchObject({ id: processing.id, status: "processing" });
+    expect((await repo.findVideo(u.id, v.id))!.detail.track).toMatchObject({
+      id: processing.id,
+      status: "processing",
+    });
   });
 
   it("doesn't find another user's video", async () => {
@@ -114,18 +147,36 @@ describe("VideosRepository (Postgres)", () => {
     const v = await video(u.id);
     const t = await track(v.id, "ready", new Date());
     const [first, second] = await lines(t.id, [0, 1000]);
-    const en = await db.trackTranslation.create({ data: { trackId: t.id, language: "en", status: "ready" } });
-    await db.lineTranslation.create({ data: { translationId: en.id, lineId: first!.id, text: "Line 0" } });
+    const en = await db.trackTranslation.create({
+      data: { trackId: t.id, language: "en", status: "ready" },
+    });
+    await db.lineTranslation.create({
+      data: { translationId: en.id, lineId: first!.id, text: "Line 0" },
+    });
     expect((await repo.findVideo(u.id, v.id))!.translationId).toBeNull();
 
-    const uk = await db.trackTranslation.create({ data: { trackId: t.id, language: "uk", status: "processing" } });
-    expect((await repo.findVideo(u.id, v.id))!.detail.translation_language).toBeNull();
+    const uk = await db.trackTranslation.create({
+      data: { trackId: t.id, language: "uk", status: "processing" },
+    });
+    expect(
+      (await repo.findVideo(u.id, v.id))!.detail.translation_language,
+    ).toBeNull();
 
-    await db.trackTranslation.update({ where: { id: uk.id }, data: { status: "ready" } });
-    await db.lineTranslation.create({ data: { translationId: uk.id, lineId: second!.id, text: "Рядок 1" } });
+    await db.trackTranslation.update({
+      where: { id: uk.id },
+      data: { status: "ready" },
+    });
+    await db.lineTranslation.create({
+      data: { translationId: uk.id, lineId: second!.id, text: "Рядок 1" },
+    });
     const view = (await repo.findVideo(u.id, v.id))!;
     expect(view.detail.translation_language).toBe("uk");
-    expect(view.detail.translation).toEqual({ language: "uk", status: "ready", error_code: null, progress: null });
+    expect(view.detail.translation).toEqual({
+      language: "uk",
+      status: "ready",
+      error_code: null,
+      progress: null,
+    });
 
     const window = await repo.linesInWindow(t.id, view.translationId, 0, 2000);
     expect(window.map((l) => l.translation)).toEqual([null, "Рядок 1"]);
@@ -139,8 +190,22 @@ describe("VideosRepository (Postgres)", () => {
 
     const window = await repo.linesInWindow(t.id, null, 60_000, 120_000);
     expect(window).toEqual([
-      { index: 2, start_ms: 60_000, end_ms: 60_900, text: "Zeile 2", translation: null, words: words(2, 60_000) },
-      { index: 3, start_ms: 90_000, end_ms: 90_900, text: "Zeile 3", translation: null, words: words(3, 90_000) },
+      {
+        index: 2,
+        start_ms: 60_000,
+        end_ms: 60_900,
+        text: "Zeile 2",
+        translation: null,
+        words: words(2, 60_000),
+      },
+      {
+        index: 3,
+        start_ms: 90_000,
+        end_ms: 90_900,
+        text: "Zeile 3",
+        translation: null,
+        words: words(3, 90_000),
+      },
     ]);
   });
 
@@ -153,7 +218,10 @@ describe("VideosRepository (Postgres)", () => {
       const recent = await video(u.id, "Neu", new Date("2026-11-20"));
       await track(old.id, "ready", new Date("2026-11-01"));
       const failed = await track(recent.id, "failed", new Date("2026-11-20"));
-      await db.track.update({ where: { id: failed.id }, data: { errorCode: "empty_track", progress: 1 } });
+      await db.track.update({
+        where: { id: failed.id },
+        data: { errorCode: "empty_track", progress: 1 },
+      });
 
       const page = await repo.listVideos(u.id, 0);
       expect(page).toMatchObject({ page: 0, page_size: 24, total: 2 });
@@ -165,11 +233,19 @@ describe("VideosRepository (Postgres)", () => {
         channel_name: "Nordlicht Reisen",
         duration_ms: 768_000,
         added_at: "2026-11-20T00:00:00.000Z",
-        track: { id: failed.id, status: "failed", progress: 1, error_code: "empty_track" },
+        track: {
+          id: failed.id,
+          status: "failed",
+          progress: 1,
+          error_code: "empty_track",
+        },
         translation: null,
         coverage: null,
       });
-      expect(page.items[1]!.track).toMatchObject({ status: "ready", error_code: null });
+      expect(page.items[1]!.track).toMatchObject({
+        status: "ready",
+        error_code: null,
+      });
     });
 
     it("prefers a ready track, and reports an unknown error code as internal", async () => {
@@ -178,12 +254,20 @@ describe("VideosRepository (Postgres)", () => {
       expect((await repo.listVideos(u.id, 0)).items[0]!.track).toBeNull();
 
       const broken = await track(v.id, "failed", new Date("2026-11-01"));
-      await db.track.update({ where: { id: broken.id }, data: { errorCode: "something_new" } });
-      expect((await repo.listVideos(u.id, 0)).items[0]!.track).toMatchObject({ error_code: "internal" });
+      await db.track.update({
+        where: { id: broken.id },
+        data: { errorCode: "something_new" },
+      });
+      expect((await repo.listVideos(u.id, 0)).items[0]!.track).toMatchObject({
+        error_code: "internal",
+      });
 
       const ready = await track(v.id, "ready", new Date("2026-11-02"));
       await track(v.id, "processing", new Date("2026-11-03"));
-      expect((await repo.listVideos(u.id, 0)).items[0]!.track).toMatchObject({ id: ready.id, status: "ready" });
+      expect((await repo.listVideos(u.id, 0)).items[0]!.track).toMatchObject({
+        id: ready.id,
+        status: "ready",
+      });
     });
 
     it("gives each video its coverage in word uses for the user's own statuses", async () => {
@@ -200,8 +284,15 @@ describe("VideosRepository (Postgres)", () => {
           { videoId: v.id, lemma: "Fischbrötchen", count: 1 },
         ],
       });
-      const status = (userId: string, lemma: string, status: "known" | "learning" | "ignored", language = "de") =>
-        db.vocabularyWord.create({ data: { userId, language, lemma, status, statusSource: "manual" } });
+      const status = (
+        userId: string,
+        lemma: string,
+        status: "known" | "learning" | "ignored",
+        language = "de",
+      ) =>
+        db.vocabularyWord.create({
+          data: { userId, language, lemma, status, statusSource: "manual" },
+        });
       await status(u.id, "der", "known");
       await status(u.id, "Hamburg", "ignored");
       await status(u.id, "Hafen", "learning");
@@ -209,20 +300,30 @@ describe("VideosRepository (Postgres)", () => {
       await status(other.id, "Fischbrötchen", "known");
 
       const items = (await repo.listVideos(u.id, 0)).items;
-      expect(items.find((i) => i.id === v.id)!.coverage).toEqual({ known: 43, learning: 5, unknown: 3 });
+      expect(items.find((i) => i.id === v.id)!.coverage).toEqual({
+        known: 43,
+        learning: 5,
+        unknown: 3,
+      });
       expect(items.find((i) => i.id === empty.id)!.coverage).toBeNull();
     });
 
     it("pages by 24 and searches title and channel without case", async () => {
       const u = await user();
-      for (let i = 0; i < 25; i++) await video(u.id, `Folge ${i}`, new Date(Date.UTC(2026, 10, 1, 0, i)));
+      for (let i = 0; i < 25; i++)
+        await video(u.id, `Folge ${i}`, new Date(Date.UTC(2026, 10, 1, 0, i)));
       await video(u.id, "Hamburger Hafen", new Date("2026-10-01"));
 
       const second = await repo.listVideos(u.id, 1);
       expect(second.total).toBe(26);
-      expect(second.items.map((v) => v.title)).toEqual(["Folge 0", "Hamburger Hafen"]);
+      expect(second.items.map((v) => v.title)).toEqual([
+        "Folge 0",
+        "Hamburger Hafen",
+      ]);
 
-      expect((await repo.listVideos(u.id, 0, "hamburger")).items.map((v) => v.title)).toEqual(["Hamburger Hafen"]);
+      expect(
+        (await repo.listVideos(u.id, 0, "hamburger")).items.map((v) => v.title),
+      ).toEqual(["Hamburger Hafen"]);
       expect((await repo.listVideos(u.id, 0, "NORDLICHT")).total).toBe(26);
       expect((await repo.listVideos(u.id, 5)).items).toEqual([]);
     });
@@ -236,9 +337,18 @@ describe("VideosRepository (Postgres)", () => {
       expect((await repo.findVideo(u.id, v.id))!.detail.translation).toBeNull();
 
       await db.track.update({ where: { id: t.id }, data: { status: "ready" } });
-      const none = { language: "uk", status: "none", error_code: null, progress: null };
-      expect((await repo.findVideo(u.id, v.id))!.detail.translation).toEqual(none);
-      expect((await repo.listVideos(u.id, 0)).items[0]!.translation).toEqual(none);
+      const none = {
+        language: "uk",
+        status: "none",
+        error_code: null,
+        progress: null,
+      };
+      expect((await repo.findVideo(u.id, v.id))!.detail.translation).toEqual(
+        none,
+      );
+      expect((await repo.listVideos(u.id, 0)).items[0]!.translation).toEqual(
+        none,
+      );
 
       await lines(t.id, [0, 1000, 2000]);
       await repo.markTranslationPending(t.id, "uk");
@@ -250,7 +360,11 @@ describe("VideosRepository (Postgres)", () => {
       });
       await db.trackTranslation.updateMany({
         where: { trackId: t.id },
-        data: { status: "failed", errorCode: "provider_unavailable", progress: 2 },
+        data: {
+          status: "failed",
+          errorCode: "provider_unavailable",
+          progress: 2,
+        },
       });
       expect((await repo.listVideos(u.id, 0)).items[0]!.translation).toEqual({
         language: "uk",
@@ -258,14 +372,23 @@ describe("VideosRepository (Postgres)", () => {
         error_code: "provider_unavailable",
         progress: { done: 2, total: 3 },
       });
-      await db.trackTranslation.updateMany({ where: { trackId: t.id }, data: { errorCode: "something_old" } });
-      expect((await repo.findVideo(u.id, v.id))!.detail.translation!.error_code).toBe("internal");
+      await db.trackTranslation.updateMany({
+        where: { trackId: t.id },
+        data: { errorCode: "something_old" },
+      });
+      expect(
+        (await repo.findVideo(u.id, v.id))!.detail.translation!.error_code,
+      ).toBe("internal");
       await repo.markTranslationPending(t.id, "uk");
-      expect(await db.trackTranslation.findFirst({ where: { trackId: t.id } })).toMatchObject({
+      expect(
+        await db.trackTranslation.findFirst({ where: { trackId: t.id } }),
+      ).toMatchObject({
         status: "pending",
         errorCode: null,
       });
-      expect((await repo.listVideos(u.id, 0)).items[0]!.translation).toMatchObject({ status: "pending", error_code: null });
+      expect(
+        (await repo.listVideos(u.id, 0)).items[0]!.translation,
+      ).toMatchObject({ status: "pending", error_code: null });
     });
 
     it("needs no translation when the owner's language is the video's", async () => {
@@ -284,8 +407,12 @@ describe("VideosRepository (Postgres)", () => {
       const v = await video(owner.id);
       const t = await track(v.id, "ready", new Date());
       const [line] = await lines(t.id, [0]);
-      const tr = await db.trackTranslation.create({ data: { trackId: t.id, language: "uk", status: "ready" } });
-      await db.lineTranslation.create({ data: { translationId: tr.id, lineId: line!.id, text: "Рядок" } });
+      const tr = await db.trackTranslation.create({
+        data: { trackId: t.id, language: "uk", status: "ready" },
+      });
+      await db.lineTranslation.create({
+        data: { translationId: tr.id, lineId: line!.id, text: "Рядок" },
+      });
 
       expect(await repo.deleteVideo(other.id, v.id)).toBe(false);
       expect(await db.video.count({ where: { id: v.id } })).toBe(1);
@@ -294,7 +421,9 @@ describe("VideosRepository (Postgres)", () => {
       expect(await db.video.count({ where: { id: v.id } })).toBe(0);
       expect(await db.track.count({ where: { id: t.id } })).toBe(0);
       expect(await db.line.count({ where: { trackId: t.id } })).toBe(0);
-      expect(await db.lineTranslation.count({ where: { translationId: tr.id } })).toBe(0);
+      expect(
+        await db.lineTranslation.count({ where: { translationId: tr.id } }),
+      ).toBe(0);
       expect(await repo.deleteVideo(owner.id, v.id)).toBe(false);
     });
   });

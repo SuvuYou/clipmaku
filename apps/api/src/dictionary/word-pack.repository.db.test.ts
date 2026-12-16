@@ -5,10 +5,21 @@ const repo = new WordPackRepository();
 
 async function setup() {
   const user = await db.user.create({
-    data: { firebaseUid: "uid-1", email: "learner@example.com", nativeLanguage: "uk", learningLanguage: "de" },
+    data: {
+      firebaseUid: "uid-1",
+      email: "learner@example.com",
+      nativeLanguage: "uk",
+      learningLanguage: "de",
+    },
   });
   const video = await db.video.create({
-    data: { userId: user.id, youtubeVideoId: "yt-1", title: "Ein Tag", durationMs: 1000, language: "de" },
+    data: {
+      userId: user.id,
+      youtubeVideoId: "yt-1",
+      title: "Ein Tag",
+      durationMs: 1000,
+      language: "de",
+    },
   });
   const track = await db.track.create({
     data: {
@@ -30,9 +41,13 @@ describe("WordPackRepository (Postgres)", () => {
     const { user, video, track } = await setup();
     const target = { videoId: video.id, language: "de", nativeLanguage: "uk" };
     expect(await repo.videoForUser(user.id, video.id)).toEqual(target);
-    expect(await repo.videoForUser("0190f3c2-7d1a-7c00-8a00-00000000dead", video.id)).toBeNull();
+    expect(
+      await repo.videoForUser("0190f3c2-7d1a-7c00-8a00-00000000dead", video.id),
+    ).toBeNull();
     expect(await repo.trackTarget(track.id)).toEqual(target);
-    expect(await repo.trackTarget("0190f3c2-7d1a-7c00-8a00-00000000dead")).toBeNull();
+    expect(
+      await repo.trackTarget("0190f3c2-7d1a-7c00-8a00-00000000dead"),
+    ).toBeNull();
   });
 
   it("lists lemma counts, most frequent first", async () => {
@@ -62,7 +77,11 @@ describe("WordPackRepository (Postgres)", () => {
       lemmas,
     });
     await db.line.createMany({
-      data: [line(1, "Der Hund geht.", ["Hund", "gehen"]), line(0, "Wir gehen.", ["wir", "gehen"]), line(2, "Hallo.", ["hallo"])],
+      data: [
+        line(1, "Der Hund geht.", ["Hund", "gehen"]),
+        line(0, "Wir gehen.", ["wir", "gehen"]),
+        line(2, "Hallo.", ["hallo"]),
+      ],
     });
     expect(await repo.examples(track.id, ["gehen", "Hund", "Katze"])).toEqual(
       new Map([

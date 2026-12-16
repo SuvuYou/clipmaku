@@ -1,4 +1,7 @@
-import { OpenAPIRegistry, OpenApiGeneratorV31 } from "@asteasolutions/zod-to-openapi";
+import {
+  OpenAPIRegistry,
+  OpenApiGeneratorV31,
+} from "@asteasolutions/zod-to-openapi";
 import type { RouteConfig } from "@asteasolutions/zod-to-openapi";
 import type { z } from "zod";
 import * as contracts from "./index.js";
@@ -8,10 +11,18 @@ export const OPENAPI_SERVER_URL = "http://localhost:3000";
 
 type ObjectSchema = NonNullable<NonNullable<RouteConfig["request"]>["query"]>;
 
-export type OpenApiDocument = ReturnType<OpenApiGeneratorV31["generateDocument"]>;
+export type OpenApiDocument = ReturnType<
+  OpenApiGeneratorV31["generateDocument"]
+>;
 
 function isRoute(value: unknown): value is RouteContract {
-  return typeof value === "object" && value !== null && "method" in value && "path" in value && "response" in value;
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "method" in value &&
+    "path" in value &&
+    "response" in value
+  );
 }
 
 export function apiRoutes(): { name: string; route: RouteContract }[] {
@@ -29,7 +40,8 @@ function tagOf(path: string): string {
 }
 
 function acceptsMissing(schema: z.ZodType | undefined, name: string): boolean {
-  const field = (schema as { shape?: Record<string, z.ZodType> } | undefined)?.shape?.[name];
+  const field = (schema as { shape?: Record<string, z.ZodType> } | undefined)
+    ?.shape?.[name];
   return field ? field.safeParse(undefined).success : true;
 }
 
@@ -39,16 +51,24 @@ function withoutNull(type: unknown): unknown {
   return kept.length === 1 ? kept[0] : kept;
 }
 
-function fixParameters(document: OpenApiDocument, routes: RouteContract[]): void {
+function fixParameters(
+  document: OpenApiDocument,
+  routes: RouteContract[],
+): void {
   for (const route of routes) {
-    const method = route.method.toLowerCase() as Lowercase<RouteContract["method"]>;
+    const method = route.method.toLowerCase() as Lowercase<
+      RouteContract["method"]
+    >;
     const operation = document.paths?.[toOpenApiPath(route.path)]?.[method];
     for (const parameter of operation?.parameters ?? []) {
       if (!("in" in parameter)) continue;
       const source = parameter.in === "path" ? route.params : route.query;
-      parameter.required = parameter.in === "path" || !acceptsMissing(source, parameter.name);
+      parameter.required =
+        parameter.in === "path" || !acceptsMissing(source, parameter.name);
       if (parameter.schema && "type" in parameter.schema) {
-        parameter.schema.type = withoutNull(parameter.schema.type) as typeof parameter.schema.type;
+        parameter.schema.type = withoutNull(
+          parameter.schema.type,
+        ) as typeof parameter.schema.type;
       }
     }
   }
@@ -65,7 +85,10 @@ export function buildOpenApiDocument(): OpenApiDocument {
     in: "cookie",
     name: "session",
   });
-  const bearer = registry.registerComponent("securitySchemes", "bearer", { type: "http", scheme: "bearer" });
+  const bearer = registry.registerComponent("securitySchemes", "bearer", {
+    type: "http",
+    scheme: "bearer",
+  });
 
   for (const { name, route } of apiRoutes()) {
     registry.registerPath({
@@ -86,11 +109,16 @@ export function buildOpenApiDocument(): OpenApiDocument {
     });
   }
 
-  const document = new OpenApiGeneratorV31(registry.definitions).generateDocument({
+  const document = new OpenApiGeneratorV31(
+    registry.definitions,
+  ).generateDocument({
     openapi: "3.1.0",
     info: { title: "LinguaStream API", version: "0.0.0" },
     servers: [{ url: OPENAPI_SERVER_URL }],
   });
-  fixParameters(document, apiRoutes().map(({ route }) => route));
+  fixParameters(
+    document,
+    apiRoutes().map(({ route }) => route),
+  );
   return document;
 }

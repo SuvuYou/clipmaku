@@ -39,12 +39,16 @@ describe("proxy", () => {
   });
 
   it("sends signed-in users on to a same-site next", async () => {
-    const res = await proxy(request("/auth/signin?next=/extension/connect", "cookie"));
+    const res = await proxy(
+      request("/auth/signin?next=/extension/connect", "cookie"),
+    );
     expect(redirectTarget(res)).toBe("/extension/connect");
   });
 
   it("ignores an off-site next", async () => {
-    const res = await proxy(request("/auth/signin?next=//evil.example", "cookie"));
+    const res = await proxy(
+      request("/auth/signin?next=//evil.example", "cookie"),
+    );
     expect(redirectUrl(res)!.origin).toBe("http://localhost:3000");
     expect(redirectTarget(res)).toBe("/");
   });

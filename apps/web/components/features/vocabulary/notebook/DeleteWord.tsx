@@ -13,12 +13,24 @@ import {
 import { Button } from "@/components/ui/button";
 import { useDeleteWord } from "@/hooks/useNotebook";
 
-export default function DeleteWord({ wordId, lemma, onDeleted }: { wordId: string; lemma: string; onDeleted(): void }) {
+export default function DeleteWord({
+  wordId,
+  lemma,
+  onDeleted,
+}: {
+  wordId: string;
+  lemma: string;
+  onDeleted(): void;
+}) {
   const [confirming, setConfirming] = useState(false);
   const remove = useDeleteWord();
   return (
     <>
-      <Button variant="destructive" className="self-start" onClick={() => setConfirming(true)}>
+      <Button
+        variant="destructive"
+        className="self-start"
+        onClick={() => setConfirming(true)}
+      >
         <Trash2 aria-hidden="true" className="size-4" />
         Delete from vocabulary
       </Button>
@@ -27,7 +39,8 @@ export default function DeleteWord({ wordId, lemma, onDeleted }: { wordId: strin
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{lemma}”?</AlertDialogTitle>
             <AlertDialogDescription>
-              Its status goes back to unknown, and its saved places, card and review history are deleted. This can&apos;t be undone.
+              Its status goes back to unknown, and its saved places, card and
+              review history are deleted. This can&apos;t be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

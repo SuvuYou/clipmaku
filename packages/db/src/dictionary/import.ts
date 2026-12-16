@@ -1,6 +1,11 @@
 import type { Client } from "pg";
 import { lines } from "./lines.js";
-import { parseFrequencyLine, parseLine, type EntryRow, type FormRow } from "./wiktextract.js";
+import {
+  parseFrequencyLine,
+  parseLine,
+  type EntryRow,
+  type FormRow,
+} from "./wiktextract.js";
 
 export const BATCH_ROWS = 2_000;
 
@@ -20,8 +25,11 @@ export interface ImportOptions {
   log?: (message: string) => void;
 }
 
-
-async function insertEntries(client: Client, language: string, rows: EntryRow[]) {
+async function insertEntries(
+  client: Client,
+  language: string,
+  rows: EntryRow[],
+) {
   if (rows.length === 0) return;
   await client.query(
     `INSERT INTO dictionary_entries
@@ -64,7 +72,10 @@ async function insertForms(client: Client, language: string, rows: FormRow[]) {
   );
 }
 
-async function insertFrequencies(client: Client, rows: { word: string; count: number }[]) {
+async function insertFrequencies(
+  client: Client,
+  rows: { word: string; count: number }[],
+) {
   if (rows.length === 0) return;
   await client.query(
     `INSERT INTO frequency_import (word, count)
@@ -89,17 +100,33 @@ export const RANK_LEMMAS_SQL = `
   SELECT $1, lemma, round(total)::bigint, row_number() OVER (ORDER BY total DESC, lemma)
   FROM totals`;
 
-export async function importDictionary(client: Client, options: ImportOptions): Promise<ImportStats> {
+export async function importDictionary(
+  client: Client,
+  options: ImportOptions,
+): Promise<ImportStats> {
   const language = options.language ?? "de";
   const log = options.log ?? (() => undefined);
   const started = Date.now();
-  const stats: ImportStats = { lines: 0, entries: 0, forms: 0, frequencies: 0, rankedLemmas: 0, seconds: 0 };
+  const stats: ImportStats = {
+    lines: 0,
+    entries: 0,
+    forms: 0,
+    frequencies: 0,
+    rankedLemmas: 0,
+    seconds: 0,
+  };
 
   await client.query("BEGIN");
   try {
-    await client.query("DELETE FROM dictionary_entries WHERE language = $1", [language]);
-    await client.query("DELETE FROM dictionary_forms WHERE language = $1", [language]);
-    await client.query("DELETE FROM lemma_frequencies WHERE language = $1", [language]);
+    await client.query("DELETE FROM dictionary_entries WHERE language = $1", [
+      language,
+    ]);
+    await client.query("DELETE FROM dictionary_forms WHERE language = $1", [
+      language,
+    ]);
+    await client.query("DELETE FROM lemma_frequencies WHERE language = $1", [
+      language,
+    ]);
 
     let entries: EntryRow[] = [];
     let forms: FormRow[] = [];
@@ -118,7 +145,8 @@ export async function importDictionary(client: Client, options: ImportOptions): 
         stats.forms += forms.length;
         forms = [];
       }
-      if (stats.lines % 50_000 === 0) log(`${stats.lines.toLocaleString("en")} lines read`);
+      if (stats.lines % 50_000 === 0)
+        log(`${stats.lines.toLocaleString("en")} lines read`);
     }
     await insertEntries(client, language, entries);
     await insertForms(client, language, forms);
@@ -126,7 +154,9 @@ export async function importDictionary(client: Client, options: ImportOptions): 
     stats.forms += forms.length;
 
     if (options.frequencies) {
-      await client.query("CREATE TEMP TABLE frequency_import (word text PRIMARY KEY, count bigint NOT NULL) ON COMMIT DROP");
+      await client.query(
+        "CREATE TEMP TABLE frequency_import (word text PRIMARY KEY, count bigint NOT NULL) ON COMMIT DROP",
+      );
       let batch: { word: string; count: number }[] = [];
       for await (const line of lines(options.frequencies)) {
         const row = parseFrequencyLine(line);
@@ -148,7 +178,9 @@ export async function importDictionary(client: Client, options: ImportOptions): 
     await client.query("ROLLBACK");
     throw err;
   }
-  await client.query("ANALYZE dictionary_entries, dictionary_forms, lemma_frequencies");
+  await client.query(
+    "ANALYZE dictionary_entries, dictionary_forms, lemma_frequencies",
+  );
   stats.seconds = Math.round((Date.now() - started) / 1000);
   return stats;
 }

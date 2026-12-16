@@ -36,9 +36,15 @@ export function senseMessage(question: SenseQuestion): string {
   return JSON.stringify(question);
 }
 
-const Answer = z.object({ n: z.number().int(), gloss: z.string().optional().nullable() });
+const Answer = z.object({
+  n: z.number().int(),
+  gloss: z.string().optional().nullable(),
+});
 
-export function parseSense(answer: string, question: SenseQuestion): SenseAnswer | null {
+export function parseSense(
+  answer: string,
+  question: SenseQuestion,
+): SenseAnswer | null {
   let data: unknown;
   try {
     data = JSON.parse(answer.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
@@ -46,12 +52,17 @@ export function parseSense(answer: string, question: SenseQuestion): SenseAnswer
     return null;
   }
   const parsed = Answer.safeParse(data);
-  if (!parsed.success || !question.senses.some((s) => s.n === parsed.data.n)) return null;
+  if (!parsed.success || !question.senses.some((s) => s.n === parsed.data.n))
+    return null;
   const gloss = parsed.data.gloss?.trim() || null;
-  return { n: parsed.data.n, gloss: gloss && gloss.length <= 60 ? gloss : null };
+  return {
+    n: parsed.data.n,
+    gloss: gloss && gloss.length <= 60 ? gloss : null,
+  };
 }
 
-const RELATION = /^(?:\([^)]*\)\s*)*(?:\S+\s+){0,2}(?:nominalization|superlative|comparative|diminutive|augmentative|plural|feminine|masculine|inflection|participle|form|degree|equivalent|gerund|abbreviation|short form|clipping|misspelling|alternative|obsolete)\b[^;]*\bof\s+\S+/i;
+const RELATION =
+  /^(?:\([^)]*\)\s*)*(?:\S+\s+){0,2}(?:nominalization|superlative|comparative|diminutive|augmentative|plural|feminine|masculine|inflection|participle|form|degree|equivalent|gerund|abbreviation|short form|clipping|misspelling|alternative|obsolete)\b[^;]*\bof\s+\S+/i;
 
 export function isRelationGloss(gloss: string): boolean {
   return RELATION.test(gloss.trim());

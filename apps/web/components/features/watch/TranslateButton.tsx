@@ -34,7 +34,9 @@ export default function TranslateButton({
     translation.status === "failed" && !busy ? translation.error_code : null;
 
   if (busy) {
-    const remaining = live ? remainingMs(live.start, live.last, live.progress.total) : null;
+    const remaining = live
+      ? remainingMs(live.start, live.last, live.progress.total)
+      : null;
     return (
       <span
         role="status"

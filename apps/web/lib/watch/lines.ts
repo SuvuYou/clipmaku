@@ -108,7 +108,12 @@ export function matchRanges(text: string, query: string): TextRange[] {
   const lower = text.toLocaleLowerCase();
   if (!q || lower.length !== text.length) return [];
   const ranges: TextRange[] = [];
-  for (let at = lower.indexOf(q); at !== -1; at = lower.indexOf(q, at + q.length)) ranges.push([at, at + q.length]);
+  for (
+    let at = lower.indexOf(q);
+    at !== -1;
+    at = lower.indexOf(q, at + q.length)
+  )
+    ranges.push([at, at + q.length]);
   return ranges;
 }
 

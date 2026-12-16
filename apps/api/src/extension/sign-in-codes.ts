@@ -8,7 +8,8 @@ interface Entry {
   expiresAt: number;
 }
 
-const hash = (code: string) => createHash("sha256").update(code).digest("base64url");
+const hash = (code: string) =>
+  createHash("sha256").update(code).digest("base64url");
 
 @Injectable()
 export class SignInCodes {
@@ -24,7 +25,11 @@ export class SignInCodes {
 
     const code = randomBytes(32).toString("base64url");
     const expiresAt = Date.now() + SignInCodes.TTL_MS;
-    this.byHash.set(hash(code), { userId: user.id, firebaseUid: user.firebaseUid, expiresAt });
+    this.byHash.set(hash(code), {
+      userId: user.id,
+      firebaseUid: user.firebaseUid,
+      expiresAt,
+    });
     this.hashByUser.set(user.id, hash(code));
     return { code, expiresAt: new Date(expiresAt) };
   }
@@ -45,7 +50,8 @@ export class SignInCodes {
     for (const [key, entry] of this.byHash) {
       if (entry.expiresAt > now) continue;
       this.byHash.delete(key);
-      if (this.hashByUser.get(entry.userId) === key) this.hashByUser.delete(entry.userId);
+      if (this.hashByUser.get(entry.userId) === key)
+        this.hashByUser.delete(entry.userId);
     }
   }
 }

@@ -5,8 +5,14 @@ import { useFullscreen } from "./useFullscreen";
 let element: Element | null = null;
 
 function stubFullscreen(enabled: boolean) {
-  Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => enabled });
-  Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => element });
+  Object.defineProperty(document, "fullscreenEnabled", {
+    configurable: true,
+    get: () => enabled,
+  });
+  Object.defineProperty(document, "fullscreenElement", {
+    configurable: true,
+    get: () => element,
+  });
   document.documentElement.requestFullscreen = vi.fn(async () => {
     element = document.documentElement;
     document.dispatchEvent(new Event("fullscreenchange"));
@@ -53,7 +59,9 @@ describe("useFullscreen", () => {
 
   it("is unsupported where the page can't go fullscreen, and ignores a refused request", async () => {
     stubFullscreen(false);
-    document.documentElement.requestFullscreen = vi.fn(() => Promise.reject(new TypeError("denied")));
+    document.documentElement.requestFullscreen = vi.fn(() =>
+      Promise.reject(new TypeError("denied")),
+    );
     const { result } = renderHook(() => useFullscreen());
     expect(result.current.supported).toBe(false);
     await act(async () => result.current.toggle());

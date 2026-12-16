@@ -8,7 +8,12 @@ let n = 0;
 async function user() {
   n++;
   return db.user.create({
-    data: { firebaseUid: `uid-${n}`, email: `learner-${n}@example.com`, nativeLanguage: "uk", learningLanguage: "de" },
+    data: {
+      firebaseUid: `uid-${n}`,
+      email: `learner-${n}@example.com`,
+      nativeLanguage: "uk",
+      learningLanguage: "de",
+    },
   });
 }
 
@@ -34,15 +39,29 @@ describe("CapturesRepository (Postgres)", () => {
 
     expect(created).toBe(true);
     expect(track.status).toBe("pending");
-    const stored = await db.track.findUniqueOrThrow({ where: { id: track.trackId }, include: { video: true } });
-    expect(stored.video).toMatchObject({ userId: u.id, youtubeVideoId: "4Ja5iJtYOPw", title: "Ein Tag in Hamburg", language: "de" });
+    const stored = await db.track.findUniqueOrThrow({
+      where: { id: track.trackId },
+      include: { video: true },
+    });
+    expect(stored.video).toMatchObject({
+      userId: u.id,
+      youtubeVideoId: "4Ja5iJtYOPw",
+      title: "Ein Tag in Hamburg",
+      language: "de",
+    });
     expect(gunzipSync(stored.rawJson3).toString()).toBe('{"events":[]}');
   });
 
   it("reuses the user's video for a second track and updates its title", async () => {
     const u = await user();
     const first = await repo.create(capture(u.id));
-    const second = await repo.create(capture(u.id, { youtubeTrackId: ".de", contentHash: "b".repeat(64), title: "Neuer Titel" }));
+    const second = await repo.create(
+      capture(u.id, {
+        youtubeTrackId: ".de",
+        contentHash: "b".repeat(64),
+        title: "Neuer Titel",
+      }),
+    );
 
     expect(second.track.videoId).toBe(first.track.videoId);
     expect(await db.video.count()).toBe(1);
@@ -62,21 +81,32 @@ describe("CapturesRepository (Postgres)", () => {
     const a = await user();
     const b = await user();
     await repo.create(capture(a.id));
-    const key = { youtubeVideoId: "4Ja5iJtYOPw", youtubeTrackId: "a.de", contentHash: "a".repeat(64), processingVersion: 1 };
+    const key = {
+      youtubeVideoId: "4Ja5iJtYOPw",
+      youtubeTrackId: "a.de",
+      contentHash: "a".repeat(64),
+      processingVersion: 1,
+    };
 
     expect(await repo.findTrack({ ...key, userId: a.id })).not.toBeNull();
     expect(await repo.findTrack({ ...key, userId: b.id })).toBeNull();
-    expect(await repo.findTrack({ ...key, userId: a.id, processingVersion: 2 })).toBeNull();
+    expect(
+      await repo.findTrack({ ...key, userId: a.id, processingVersion: 2 }),
+    ).toBeNull();
   });
 
   it("reads the user's learning language", async () => {
     const u = await user();
     expect(await repo.learningLanguage(u.id)).toBe("de");
-    expect(await repo.learningLanguage("0190f3c2-7d1a-7c00-8a00-00000000ffff")).toBeNull();
+    expect(
+      await repo.learningLanguage("0190f3c2-7d1a-7c00-8a00-00000000ffff"),
+    ).toBeNull();
   });
 
   it("checks the blocklist by video ID", async () => {
-    await db.blockedVideo.create({ data: { youtubeVideoId: "blocked-1", reason: "notice" } });
+    await db.blockedVideo.create({
+      data: { youtubeVideoId: "blocked-1", reason: "notice" },
+    });
     expect(await repo.isBlocked("blocked-1")).toBe(true);
     expect(await repo.isBlocked("4Ja5iJtYOPw")).toBe(false);
   });

@@ -1,6 +1,13 @@
 import type { ReviewCard } from "@linguastream/contracts";
 import { describe, expect, it } from "vitest";
-import { endOfTomorrow, formatDuration, missedCards, ratingCounts, timeSpent, type SessionAnswer } from "./summary";
+import {
+  endOfTomorrow,
+  formatDuration,
+  missedCards,
+  ratingCounts,
+  timeSpent,
+  type SessionAnswer,
+} from "./summary";
 
 const card = (id: string) => ({ card_id: id }) as ReviewCard;
 
@@ -16,7 +23,9 @@ describe("session summary", () => {
   it("ends tomorrow at the last millisecond before midnight, local time", () => {
     const end = endOfTomorrow(new Date(2026, 11, 4, 17, 30));
     expect(end).toEqual(new Date(2026, 11, 5, 23, 59, 59, 999));
-    expect(endOfTomorrow(new Date(2026, 11, 31, 0, 0))).toEqual(new Date(2027, 0, 1, 23, 59, 59, 999));
+    expect(endOfTomorrow(new Date(2026, 11, 31, 0, 0))).toEqual(
+      new Date(2027, 0, 1, 23, 59, 59, 999),
+    );
   });
 
   it("lists each card answered Again once, in answer order, and sums the answer times", () => {

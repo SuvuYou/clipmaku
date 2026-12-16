@@ -17,7 +17,12 @@ export function createUser() {
 
 export function createVideo(userId: string, youtubeVideoId = `yt-${next()}`) {
   return db.video.create({
-    data: { userId, youtubeVideoId, title: "Ein Tag in Hamburg", language: "de" },
+    data: {
+      userId,
+      youtubeVideoId,
+      title: "Ein Tag in Hamburg",
+      language: "de",
+    },
   });
 }
 
@@ -50,12 +55,20 @@ export function createLine(trackId: string, index = 0) {
   });
 }
 
-export async function createTranslation(trackId: string, lineId: string, language = "en") {
+export async function createTranslation(
+  trackId: string,
+  lineId: string,
+  language = "en",
+) {
   const translation = await db.trackTranslation.create({
     data: { trackId, language },
   });
   await db.lineTranslation.create({
-    data: { translationId: translation.id, lineId, text: "We start at the harbour." },
+    data: {
+      translationId: translation.id,
+      lineId,
+      text: "We start at the harbour.",
+    },
   });
   return translation;
 }
@@ -111,12 +124,27 @@ export async function createFullSetup() {
   const track = await createTrack(video.id);
   const line = await createLine(track.id);
   const translation = await createTranslation(track.id, line.id);
-  await db.videoLemmaCount.create({ data: { videoId: video.id, lemma: "anfangen", count: 2 } });
+  await db.videoLemmaCount.create({
+    data: { videoId: video.id, lemma: "anfangen", count: 2 },
+  });
   const word = await createWord(user.id);
-  const connection = await createConnection(word.id, { videoId: video.id, lineId: line.id });
+  const connection = await createConnection(word.id, {
+    videoId: video.id,
+    lineId: line.id,
+  });
   const card = await createCardWithReview(word.id);
   const deck = await createDeck(user.id);
   await db.deckWord.create({ data: { deckId: deck.id, wordId: word.id } });
 
-  return { user, video, track, line, translation, word, connection, card, deck };
+  return {
+    user,
+    video,
+    track,
+    line,
+    translation,
+    word,
+    connection,
+    card,
+    deck,
+  };
 }

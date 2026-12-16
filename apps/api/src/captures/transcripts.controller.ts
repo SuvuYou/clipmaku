@@ -1,5 +1,9 @@
 import { Controller, Post, Res } from "@nestjs/common";
-import { addTranscriptRoute, type CaptureCreated, type RequestBody } from "@linguastream/contracts";
+import {
+  addTranscriptRoute,
+  type CaptureCreated,
+  type RequestBody,
+} from "@linguastream/contracts";
 import type { Response } from "express";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
@@ -18,8 +22,15 @@ export class TranscriptsController {
     @ValidBody(addTranscriptRoute) body: RequestBody<typeof addTranscriptRoute>,
     @Res({ passthrough: true }) res: Response,
   ): Promise<CaptureCreated> {
-    const { track, created } = await this.captures.createFromTranscript(user.id, body);
+    const { track, created } = await this.captures.createFromTranscript(
+      user.id,
+      body,
+    );
     if (!created) res.status(200);
-    return { video_id: track.videoId, track_id: track.trackId, status: track.status };
+    return {
+      video_id: track.videoId,
+      track_id: track.trackId,
+      status: track.status,
+    };
   }
 }

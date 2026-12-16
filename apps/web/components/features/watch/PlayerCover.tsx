@@ -25,8 +25,15 @@ export default function PlayerCover({
         />
       )}
       {buffering && (
-        <span role="status" aria-label="Loading video" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <LoaderCircle className="size-9 animate-spin text-white/85 drop-shadow motion-reduce:animate-none" aria-hidden="true" />
+        <span
+          role="status"
+          aria-label="Loading video"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+        >
+          <LoaderCircle
+            className="size-9 animate-spin text-white/85 drop-shadow motion-reduce:animate-none"
+            aria-hidden="true"
+          />
         </span>
       )}
     </>

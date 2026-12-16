@@ -53,7 +53,12 @@ const dueWhere = (userId: string, now: Date, listId?: string) => ({
 
 @Injectable()
 export class ReviewRepository {
-  async dueCards(userId: string, now: Date, limit: number, listId?: string): Promise<DueCard[]> {
+  async dueCards(
+    userId: string,
+    now: Date,
+    limit: number,
+    listId?: string,
+  ): Promise<DueCard[]> {
     const rows = await db.card.findMany({
       where: dueWhere(userId, now, listId),
       orderBy: [{ due: "asc" }, { id: "asc" }],
@@ -74,7 +79,11 @@ export class ReviewRepository {
             note: true,
             user: { select: { nativeLanguage: true } },
             _count: { select: { connections: true } },
-            connections: { orderBy: { createdAt: "desc" }, take: CONNECTIONS_PER_CARD, select: PLACE_SELECT },
+            connections: {
+              orderBy: { createdAt: "desc" },
+              take: CONNECTIONS_PER_CARD,
+              select: PLACE_SELECT,
+            },
           },
         },
       },
@@ -105,12 +114,25 @@ export class ReviewRepository {
   }
 
   cardForUser(userId: string, cardId: string): Promise<Schedule | null> {
-    return db.card.findFirst({ where: { id: cardId, word: { userId } }, select: SCHEDULE });
+    return db.card.findFirst({
+      where: { id: cardId, word: { userId } },
+      select: SCHEDULE,
+    });
   }
 
-  async grade({ cardId, before, after, rating, durationMs, reviewedAt }: GradeRecord): Promise<void> {
+  async grade({
+    cardId,
+    before,
+    after,
+    rating,
+    durationMs,
+    reviewedAt,
+  }: GradeRecord): Promise<void> {
     await db.$transaction([
-      db.card.update({ where: { id: cardId }, data: rating === 1 ? { ...after, knownHintAfter: null } : after }),
+      db.card.update({
+        where: { id: cardId },
+        data: rating === 1 ? { ...after, knownHintAfter: null } : after,
+      }),
       db.reviewLog.create({
         data: {
           cardId,
@@ -127,14 +149,20 @@ export class ReviewRepository {
     ]);
   }
 
-  async lastLog(userId: string, cardId: string): Promise<{ id: string; before: Schedule } | null> {
+  async lastLog(
+    userId: string,
+    cardId: string,
+  ): Promise<{ id: string; before: Schedule } | null> {
     const log = await db.reviewLog.findFirst({
       where: { cardId, card: { word: { userId } } },
       orderBy: [{ reviewedAt: "desc" }, { id: "desc" }],
       select: { id: true, stateBefore: true },
     });
     if (!log) return null;
-    const before = log.stateBefore as unknown as Omit<Schedule, "due" | "lastReview"> & {
+    const before = log.stateBefore as unknown as Omit<
+      Schedule,
+      "due" | "lastReview"
+    > & {
       due: string;
       lastReview: string | null;
     };
@@ -156,9 +184,14 @@ export class ReviewRepository {
   }
 
   /** Right answers (Hard, Good, Easy) in a row since the newest Again, per card. */
-  async streaks(userId: string, cardIds: readonly string[]): Promise<Map<string, number>> {
+  async streaks(
+    userId: string,
+    cardIds: readonly string[],
+  ): Promise<Map<string, number>> {
     if (cardIds.length === 0) return new Map();
-    const rows = await db.$queryRaw<{ card_id: string; streak: number }[]>(Prisma.sql`
+    const rows = await db.$queryRaw<
+      { card_id: string; streak: number }[]
+    >(Prisma.sql`
       SELECT l.card_id, count(*)::int AS streak
       FROM review_logs l
       JOIN cards c ON c.id = l.card_id
@@ -174,15 +207,35 @@ export class ReviewRepository {
     return new Map(rows.map((row) => [row.card_id, row.streak]));
   }
 
-  async hintState(userId: string, cardId: string): Promise<KnownHintState | null> {
+  async hintState(
+    userId: string,
+    cardId: string,
+  ): Promise<KnownHintState | null> {
     const card = await db.card.findFirst({
       where: { id: cardId, word: { userId } },
-      select: { scheduledDays: true, knownHintAfter: true, word: { select: { status: true } } },
+      select: {
+        scheduledDays: true,
+        knownHintAfter: true,
+        word: { select: { status: true } },
+      },
     });
-    return card && { status: card.word.status, scheduledDays: card.scheduledDays, knownHintAfter: card.knownHintAfter };
+    return (
+      card && {
+        status: card.word.status,
+        scheduledDays: card.scheduledDays,
+        knownHintAfter: card.knownHintAfter,
+      }
+    );
   }
 
-  async snoozeKnownHint(userId: string, cardId: string, after: number): Promise<void> {
-    await db.card.updateMany({ where: { id: cardId, word: { userId } }, data: { knownHintAfter: after } });
+  async snoozeKnownHint(
+    userId: string,
+    cardId: string,
+    after: number,
+  ): Promise<void> {
+    await db.card.updateMany({
+      where: { id: cardId, word: { userId } },
+      data: { knownHintAfter: after },
+    });
   }
 }

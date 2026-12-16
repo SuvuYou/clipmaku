@@ -1,7 +1,11 @@
 import { readCues } from "../steps/parse-json3";
 import { applyEdit, mergeEdits, splitLongRuns, type Edit } from "./align";
 import { joinEdits, type VerbLexicon } from "./join-rule";
-import { punctuateWords, type PunctuationReport, type Punctuator } from "./punctuate";
+import {
+  punctuateWords,
+  type PunctuationReport,
+  type Punctuator,
+} from "./punctuate";
 import { endsSentence, looksPunctuated, tokensOf } from "./tokens";
 
 export const NORMALISATION_VERSION = 1;
@@ -35,7 +39,10 @@ export interface NormaliseDeps {
   lexicon: VerbLexicon | null;
 }
 
-export async function normalise(raw: string, deps: NormaliseDeps): Promise<{ lines: NormalisedLine[]; normalisation: Normalisation }> {
+export async function normalise(
+  raw: string,
+  deps: NormaliseDeps,
+): Promise<{ lines: NormalisedLine[]; normalisation: Normalisation }> {
   const cues = readCues(raw);
   const tokens = tokensOf(cues);
   const wordTokens = tokens.filter((t) => !t.tag);
@@ -50,7 +57,12 @@ export async function normalise(raw: string, deps: NormaliseDeps): Promise<{ lin
     punctuation = result.report;
   }
 
-  const shownBeforeJoins = words.map((w, k) => applyEdit(w, edits.find((e) => e.i === k)));
+  const shownBeforeJoins = words.map((w, k) =>
+    applyEdit(
+      w,
+      edits.find((e) => e.i === k),
+    ),
+  );
   edits = mergeEdits(edits, await joinEdits(shownBeforeJoins, deps.lexicon));
 
   const byI = new Map(edits.map((e) => [e.i, e]));
@@ -69,7 +81,11 @@ export async function normalise(raw: string, deps: NormaliseDeps): Promise<{ lin
   });
   for (const split of splits) ends.add(split.i);
 
-  const lines: NormalisedLine[] = cues.map((_, index) => ({ index, text: "", words: [] }));
+  const lines: NormalisedLine[] = cues.map((_, index) => ({
+    index,
+    text: "",
+    words: [],
+  }));
   const texts: string[][] = cues.map(() => []);
   let w = 0;
   for (const token of tokens) {

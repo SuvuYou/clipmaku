@@ -10,7 +10,10 @@ import { UsageCounter } from "../usage/usage-counter";
 import { UsageStore, redisClientProvider } from "../usage/usage-store";
 import { ProcessingRepository } from "./processing.repository";
 import { ProcessingWorker } from "./processing-worker";
-import { ReanalyseService, lineAnalyserProvider } from "./reanalyse/reanalyse.service";
+import {
+  ReanalyseService,
+  lineAnalyserProvider,
+} from "./reanalyse/reanalyse.service";
 import { TrackProcessor, stepHandlersProvider } from "./track-processor";
 
 @Module({

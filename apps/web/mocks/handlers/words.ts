@@ -39,29 +39,45 @@ export const wordsHandlers = [
     return entry && mockWordUses(entry.lines, params.lemma!);
   }),
   mockRoute(lookupWordRoute, ({ params }) => {
-    const line = mockVideos[params.videoId!]?.lines.find((l) => l.index === Number(params.index));
+    const line = mockVideos[params.videoId!]?.lines.find(
+      (l) => l.index === Number(params.index),
+    );
     return line && mockWordLookup(params.videoId!, line, Number(params.i));
   }),
   mockRoute(saveWordRoute, ({ params }) => {
-    const line = mockVideos[params.videoId!]?.lines.find((l) => l.index === Number(params.index));
+    const line = mockVideos[params.videoId!]?.lines.find(
+      (l) => l.index === Number(params.index),
+    );
     return line && mockSaveWord(params.videoId!, line, Number(params.i));
   }),
   mockRoute(getWordSenseRoute, ({ params }) => {
-    const line = mockVideos[params.videoId!]?.lines.find((l) => l.index === Number(params.index));
+    const line = mockVideos[params.videoId!]?.lines.find(
+      (l) => l.index === Number(params.index),
+    );
     return line && mockWordSense(line, Number(params.i));
   }),
   mockRoute(setWordSenseRoute, ({ params, body }) => {
-    const line = mockVideos[params.videoId!]?.lines.find((l) => l.index === Number(params.index));
-    return line && mockSetWordSense(line, Number(params.i), body as SetWordSense);
+    const line = mockVideos[params.videoId!]?.lines.find(
+      (l) => l.index === Number(params.index),
+    );
+    return (
+      line && mockSetWordSense(line, Number(params.i), body as SetWordSense)
+    );
   }),
   mockRoute(getSavedWordsRoute, ({ params }) => {
     const entry = mockVideos[params.videoId!];
     return entry && mockSavedWords(entry.video.id, entry.lines);
   }),
-  mockRoute(getWordRelationsRoute, ({ params }) => mockWordRelations(decodeURIComponent(params.lemma!))),
-  mockRoute(getWordEtymologyRoute, ({ params }) => mockWordEtymology(decodeURIComponent(params.lemma!))),
+  mockRoute(getWordRelationsRoute, ({ params }) =>
+    mockWordRelations(decodeURIComponent(params.lemma!)),
+  ),
+  mockRoute(getWordEtymologyRoute, ({ params }) =>
+    mockWordEtymology(decodeURIComponent(params.lemma!)),
+  ),
   mockRoute(getWordUsageRoute, ({ url }) => {
-    const query = getWordUsageRoute.query!.safeParse(Object.fromEntries(url.searchParams));
+    const query = getWordUsageRoute.query!.safeParse(
+      Object.fromEntries(url.searchParams),
+    );
     return query.success ? mockWordUsage(query.data) : undefined;
   }),
   mockRoute(setWordStatusRoute, ({ body }) => {

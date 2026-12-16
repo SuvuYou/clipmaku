@@ -1,12 +1,22 @@
 import { z } from "zod";
 import { defineRoute } from "./route.js";
-import { AiWordEntry, DictionaryEntry, SenseTranslation, WordStatus } from "./words.js";
+import {
+  AiWordEntry,
+  DictionaryEntry,
+  SenseTranslation,
+  WordStatus,
+} from "./words.js";
 
 export const CardState = z.enum(["new", "learning", "review", "relearning"]);
 
 export type CardState = z.infer<typeof CardState>;
 
-export const ReviewRating = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
+export const ReviewRating = z.union([
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4),
+]);
 
 export type ReviewRating = z.infer<typeof ReviewRating>;
 
@@ -22,7 +32,11 @@ export const ReviewConnection = z.object({
   pos: z.string().nullable(),
   highlight: z.array(z.string()),
   meaning: z
-    .object({ entry_word: z.string(), entry_pos: z.string(), sense_index: z.number().int().nonnegative() })
+    .object({
+      entry_word: z.string(),
+      entry_pos: z.string(),
+      sense_index: z.number().int().nonnegative(),
+    })
     .nullable(),
 });
 
@@ -86,7 +100,9 @@ export const getReviewQueueRoute = defineRoute({
 
 export const UPCOMING_MAX_DAYS = 8;
 
-export const ReviewUpcoming = z.object({ due_count: z.number().int().nonnegative() });
+export const ReviewUpcoming = z.object({
+  due_count: z.number().int().nonnegative(),
+});
 
 export type ReviewUpcoming = z.infer<typeof ReviewUpcoming>;
 

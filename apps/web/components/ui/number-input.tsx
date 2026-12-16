@@ -21,7 +21,10 @@ function NumberInput({
   disabled,
   "aria-label": ariaLabel,
   ...props
-}: Omit<React.ComponentProps<"input">, "value" | "onChange" | "min" | "max" | "step" | "type"> & {
+}: Omit<
+  React.ComponentProps<"input">,
+  "value" | "onChange" | "min" | "max" | "step" | "type"
+> & {
   value: number;
   min: number;
   max: number;
@@ -46,7 +49,10 @@ function NumberInput({
   return (
     <span
       data-slot="number-input"
-      className={cn("inline-flex items-center gap-0.5 rounded-[10px] bg-inset p-1", className)}
+      className={cn(
+        "inline-flex items-center gap-0.5 rounded-[10px] bg-inset p-1",
+        className,
+      )}
     >
       <Button
         type="button"

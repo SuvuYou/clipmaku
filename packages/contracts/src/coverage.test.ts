@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { coverageOf, knownPercent, rankBandOf, rankBands } from "./coverage.js";
 import type { WordStatus } from "./words.js";
 
-const word = (lemma: string, count: number, rank: number | null, status: WordStatus = "unknown") => ({
+const word = (
+  lemma: string,
+  count: number,
+  rank: number | null,
+  status: WordStatus = "unknown",
+) => ({
   lemma,
   count,
   rank,
@@ -61,7 +66,9 @@ describe("rankBands", () => {
       word("Alster", 4, null),
       word("Boot", 5, 980),
     ]);
-    expect(bands.map(({ from, to, words }) => [from, to, words.map((w) => w.lemma)])).toEqual([
+    expect(
+      bands.map(({ from, to, words }) => [from, to, words.map((w) => w.lemma)]),
+    ).toEqual([
       [1, 500, ["der", "sein", "Schiff"]],
       [501, 1000, ["Boot", "Hafen"]],
       [8001, 10000, ["Möwe"]],

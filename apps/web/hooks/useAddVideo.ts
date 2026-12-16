@@ -3,7 +3,10 @@
 import { addTranscriptRoute, type RequestBody } from "@linguastream/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
-import { pingExtension, sendEmbedToExtension } from "@/lib/extension/send-to-extension";
+import {
+  pingExtension,
+  sendEmbedToExtension,
+} from "@/lib/extension/send-to-extension";
 import { LIBRARY_QUERY_KEY } from "./useLibrary";
 
 export function useExtensionStatus(enabled: boolean) {
@@ -18,7 +21,8 @@ export function useExtensionStatus(enabled: boolean) {
 
 function useRefreshLibrary() {
   const queryClient = useQueryClient();
-  return () => void queryClient.invalidateQueries({ queryKey: [LIBRARY_QUERY_KEY] });
+  return () =>
+    void queryClient.invalidateQueries({ queryKey: [LIBRARY_QUERY_KEY] });
 }
 
 export function useSendFromEmbed() {
@@ -34,7 +38,8 @@ export function useSendFromEmbed() {
 export function useAddTranscript() {
   const refresh = useRefreshLibrary();
   return useMutation({
-    mutationFn: (body: RequestBody<typeof addTranscriptRoute>) => apiRequest(addTranscriptRoute, { body }),
+    mutationFn: (body: RequestBody<typeof addTranscriptRoute>) =>
+      apiRequest(addTranscriptRoute, { body }),
     onSuccess: refresh,
   });
 }

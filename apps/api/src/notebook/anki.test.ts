@@ -8,7 +8,10 @@ describe("ankiFile", () => {
         meaning: "to start <begin>",
         sentence: {
           text: "Wir fangen\tam Hafen an.",
-          marks: [{ start: 4, end: 10 }, { start: 20, end: 22 }],
+          marks: [
+            { start: 4, end: 10 },
+            { start: 20, end: 22 },
+          ],
           translation: "We start at the harbour.",
           videoTitle: "Ein Tag & Hamburg",
           youtubeVideoId: "abc123",

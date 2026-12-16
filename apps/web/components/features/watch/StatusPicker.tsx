@@ -27,7 +27,11 @@ export default function StatusPicker({
   onChange(status: WordStatus): void;
 }) {
   return (
-    <div role="group" aria-label="Status" className="grid grid-cols-4 gap-1 rounded-lg bg-inset p-1 text-xs">
+    <div
+      role="group"
+      aria-label="Status"
+      className="grid grid-cols-4 gap-1 rounded-lg bg-inset p-1 text-xs"
+    >
       {STATUS_CYCLE.map((status) => {
         const dot = DOT[status];
         return (
@@ -43,7 +47,13 @@ export default function StatusPicker({
             )}
           >
             {dot && (
-              <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full group-aria-pressed/status:hidden", dot)} />
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "size-2 shrink-0 rounded-full group-aria-pressed/status:hidden",
+                  dot,
+                )}
+              />
             )}
             {STATUS_LABELS[status]}
           </Button>

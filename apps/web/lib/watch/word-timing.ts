@@ -11,10 +11,14 @@ export function wordStarts(line: Line): number[] {
   let from = 0;
   while (from < words.length) {
     let to = from + 1;
-    while (to < words.length && words[to]!.start_ms === words[from]!.start_ms) to++;
+    while (to < words.length && words[to]!.start_ms === words[from]!.start_ms)
+      to++;
     if (to - from > 1) {
       const begin = words[from]!.start_ms;
-      const end = Math.max(begin, to < words.length ? words[to]!.start_ms : line.end_ms);
+      const end = Math.max(
+        begin,
+        to < words.length ? words[to]!.start_ms : line.end_ms,
+      );
       const lengths = words.slice(from, to).map((word) => word.text.length + 1);
       const total = lengths.reduce((sum, n) => sum + n, 0);
       let before = 0;

@@ -26,7 +26,12 @@ const TRANSLATIONS = new Map([
 function Host() {
   const hover = useHoverTip([LINE], TRANSLATIONS, "de");
   return (
-    <div data-testid="list" onPointerMove={hover.onPointerMove} onPointerLeave={hover.onPointerLeave} onScroll={hover.onScroll}>
+    <div
+      data-testid="list"
+      onPointerMove={hover.onPointerMove}
+      onPointerLeave={hover.onPointerLeave}
+      onScroll={hover.onScroll}
+    >
       <span lang="de" data-line={LINE.index}>
         Wir fangen am <span className="text-unknown">Hafen</span> an.
       </span>
@@ -35,24 +40,39 @@ function Host() {
   );
 }
 
-const RECT = { left: 10, right: 60, top: 10, bottom: 30, width: 50, height: 20, x: 10, y: 10 } as DOMRect;
+const RECT = {
+  left: 10,
+  right: 60,
+  top: 10,
+  bottom: 30,
+  width: 50,
+  height: 20,
+  x: 10,
+  y: 10,
+} as DOMRect;
 
 let caret: { node: Node; offset: number } | null = null;
 
 beforeEach(() => {
   vi.useFakeTimers();
-  (document as { caretPositionFromPoint?: unknown }).caretPositionFromPoint = () =>
-    caret && { offsetNode: caret.node, offset: caret.offset };
+  (document as { caretPositionFromPoint?: unknown }).caretPositionFromPoint =
+    () => caret && { offsetNode: caret.node, offset: caret.offset };
   Range.prototype.getBoundingClientRect = () => RECT;
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  delete (document as { caretPositionFromPoint?: unknown }).caretPositionFromPoint;
+  delete (document as { caretPositionFromPoint?: unknown })
+    .caretPositionFromPoint;
   caret = null;
 });
 
-const move = (x = 20, y = 20) => fireEvent.pointerMove(screen.getByTestId("list"), { clientX: x, clientY: y, pointerType: "mouse" });
+const move = (x = 20, y = 20) =>
+  fireEvent.pointerMove(screen.getByTestId("list"), {
+    clientX: x,
+    clientY: y,
+    pointerType: "mouse",
+  });
 
 describe("useHoverTip", () => {
   it("shows your translation for the word under the pointer after a short pause", () => {
@@ -63,7 +83,9 @@ describe("useHoverTip", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
     act(() => vi.advanceTimersByTime(HOVER_DELAY_MS));
 
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Hafen · harbour (where we meet)");
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "Hafen · harbour (where we meet)",
+    );
   });
 
   it("finds a word in plain text and the gloss for its lemma", () => {
@@ -103,7 +125,11 @@ describe("useHoverTip", () => {
     fireEvent.scroll(screen.getByTestId("list"));
     expect(screen.queryByRole("tooltip")).toBeNull();
 
-    fireEvent.pointerMove(screen.getByTestId("list"), { clientX: 20, clientY: 20, pointerType: "touch" });
+    fireEvent.pointerMove(screen.getByTestId("list"), {
+      clientX: 20,
+      clientY: 20,
+      pointerType: "touch",
+    });
     act(() => vi.advanceTimersByTime(HOVER_DELAY_MS));
     expect(screen.queryByRole("tooltip")).toBeNull();
   });

@@ -1,6 +1,10 @@
 "use client";
 
-import { parseYoutubeTranscript, type addTranscriptRoute, type RequestBody } from "@linguastream/contracts";
+import {
+  parseYoutubeTranscript,
+  type addTranscriptRoute,
+  type RequestBody,
+} from "@linguastream/contracts";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -11,8 +15,10 @@ import { formatTime } from "@/lib/watch/lines";
 import type { PreviewInfo } from "./VideoPreview";
 
 function failure(error: unknown): string {
-  if (error instanceof ApiRequestError && error.status === 451) return "This video can't be added.";
-  if (error instanceof ApiRequestError && error.status === 429) return "Too many videos at once. Try again in a minute.";
+  if (error instanceof ApiRequestError && error.status === 451)
+    return "This video can't be added.";
+  if (error instanceof ApiRequestError && error.status === 429)
+    return "Too many videos at once. Try again in a minute.";
   return "Couldn't add it. Try again.";
 }
 
@@ -29,7 +35,8 @@ export default function PasteTab({
   const add = useAddTranscript();
   const parsed = text.trim() ? parseYoutubeTranscript(text) : null;
   const lines = parsed?.ok ? parsed.lines : null;
-  const ready = youtubeVideoId !== null && info?.status === "ready" && lines !== null;
+  const ready =
+    youtubeVideoId !== null && info?.status === "ready" && lines !== null;
 
   const submit = () => {
     if (!ready || !info) return;
@@ -50,8 +57,9 @@ export default function PasteTab({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="add-video-transcript">Transcript from YouTube</Label>
         <p id="add-video-transcript-help" className="text-[13px] text-text-3">
-          On YouTube, open the description and press <b>Show transcript</b>. Select the transcript with the mouse, from the
-          first line to the last, copy it and paste it here. Times are needed.
+          On YouTube, open the description and press <b>Show transcript</b>.
+          Select the transcript with the mouse, from the first line to the last,
+          copy it and paste it here. Times are needed.
         </p>
         <Textarea
           id="add-video-transcript"
@@ -70,7 +78,9 @@ export default function PasteTab({
         )}
         {lines && (
           <p role="status" className="text-[13px] text-text-3">
-            {lines.length} {lines.length === 1 ? "line" : "lines"}, {formatTime(lines[0]!.start_ms)}–{formatTime(lines.at(-1)!.start_ms)}
+            {lines.length} {lines.length === 1 ? "line" : "lines"},{" "}
+            {formatTime(lines[0]!.start_ms)}–
+            {formatTime(lines.at(-1)!.start_ms)}
           </p>
         )}
       </div>
@@ -79,7 +89,11 @@ export default function PasteTab({
           {failure(add.error)}
         </p>
       )}
-      <Button className="self-end" disabled={!ready || add.isPending} onClick={submit}>
+      <Button
+        className="self-end"
+        disabled={!ready || add.isPending}
+        onClick={submit}
+      >
         {add.isPending ? "Adding…" : "Add and prepare"}
       </Button>
     </div>

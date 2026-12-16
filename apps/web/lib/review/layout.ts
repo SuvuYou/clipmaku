@@ -1,4 +1,8 @@
-import { CARD_SECTION_SIDE, type CardLayout, type CardSection } from "@linguastream/contracts";
+import {
+  CARD_SECTION_SIDE,
+  type CardLayout,
+  type CardSection,
+} from "@linguastream/contracts";
 
 export const CARD_SECTION_LABELS: Record<CardSection, string> = {
   clip: "Clip from your video",
@@ -10,11 +14,20 @@ export const CARD_SECTION_LABELS: Record<CardSection, string> = {
   example: "Dictionary example",
 };
 
-export function shownOn(layout: CardLayout, side: "front" | "back"): CardSection[] {
-  return layout.filter((row) => row.shown && CARD_SECTION_SIDE[row.section] === side).map((row) => row.section);
+export function shownOn(
+  layout: CardLayout,
+  side: "front" | "back",
+): CardSection[] {
+  return layout
+    .filter((row) => row.shown && CARD_SECTION_SIDE[row.section] === side)
+    .map((row) => row.section);
 }
 
-export function moveSection(layout: CardLayout, section: CardSection, to: number): CardLayout {
+export function moveSection(
+  layout: CardLayout,
+  section: CardSection,
+  to: number,
+): CardLayout {
   const from = layout.findIndex((row) => row.section === section);
   if (from < 0 || to < 0 || to >= layout.length || to === from) return layout;
   const next = [...layout];
@@ -23,6 +36,12 @@ export function moveSection(layout: CardLayout, section: CardSection, to: number
   return next;
 }
 
-export function toggleSection(layout: CardLayout, section: CardSection, shown: boolean): CardLayout {
-  return layout.map((row) => (row.section === section ? { ...row, shown } : row));
+export function toggleSection(
+  layout: CardLayout,
+  section: CardSection,
+  shown: boolean,
+): CardLayout {
+  return layout.map((row) =>
+    row.section === section ? { ...row, shown } : row,
+  );
 }

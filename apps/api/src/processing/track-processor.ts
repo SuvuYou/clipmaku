@@ -15,13 +15,24 @@ import {
 import type { ProcessTrackJob } from "./queue-config";
 import { GeminiClient } from "../ai/gemini.client";
 import { DictionaryRepository } from "../dictionary/dictionary.repository";
-import { dictionaryLemmaLexicon, dictionaryVerbLexicon } from "../dictionary/verb-lexicon";
+import {
+  dictionaryLemmaLexicon,
+  dictionaryVerbLexicon,
+} from "../dictionary/verb-lexicon";
 import { WordPackService } from "../dictionary/word-pack.service";
 import { nlpAnalyser } from "./analyse/nlp-client";
 import { PUNCTUATION_INSTRUCTION } from "../ai/prompts/punctuation";
-import { fallbackTranslator, translationEngines } from "./translate/fallback-translator";
+import {
+  fallbackTranslator,
+  translationEngines,
+} from "./translate/fallback-translator";
 import { geminiTranslator } from "./translate/gemini-translator";
-import { createStepHandlers, type StepContext, type StepHandler, type StepReporter } from "./steps";
+import {
+  createStepHandlers,
+  type StepContext,
+  type StepHandler,
+  type StepReporter,
+} from "./steps";
 
 export const STEP_HANDLERS_TOKEN = Symbol("STEP_HANDLERS");
 
@@ -44,7 +55,10 @@ export type ProcessJob = Pick<
 function engineChain(gemini: GeminiClient) {
   const logger = new Logger("TranslationEngines");
   const log = (message: string) => logger.warn(message);
-  const engines = translationEngines(process.env.TRANSLATION_ENGINES, (message) => logger.error(message)).map((name) => ({
+  const engines = translationEngines(
+    process.env.TRANSLATION_ENGINES,
+    (message) => logger.error(message),
+  ).map((name) => ({
     name,
     translate: geminiTranslator(gemini, name),
   }));
@@ -54,7 +68,11 @@ function engineChain(gemini: GeminiClient) {
 export const stepHandlersProvider = {
   provide: STEP_HANDLERS_TOKEN,
   inject: [GeminiClient, DictionaryRepository, WordPackService],
-  useFactory: (gemini: GeminiClient, dictionary: DictionaryRepository, words: WordPackService) =>
+  useFactory: (
+    gemini: GeminiClient,
+    dictionary: DictionaryRepository,
+    words: WordPackService,
+  ) =>
     createStepHandlers({
       punctuate: (text) =>
         gemini.generateText(text, {
@@ -87,7 +105,11 @@ export class TrackProcessor {
 
   private usageOf(userId: string): StepContext["usage"] {
     const counter = this.counter;
-    return counter && { count: (feature, amount) => counter.count(userId, feature, amount) };
+    return (
+      counter && {
+        count: (feature, amount) => counter.count(userId, feature, amount),
+      }
+    );
   }
 
   async process(job: ProcessJob): Promise<void> {
@@ -128,7 +150,10 @@ export class TrackProcessor {
 
     const base = { track_id: track.trackId, video_id: track.videoId };
     const publish = (event: UntitledEvent) =>
-      job.updateProgress({ user_id: track.userId, event } satisfies PublishedEvent);
+      job.updateProgress({
+        user_id: track.userId,
+        event,
+      } satisfies PublishedEvent);
 
     await publish({
       type: "step",
@@ -151,13 +176,21 @@ export class TrackProcessor {
       );
       if (job.attemptsMade + 1 < (job.opts.attempts ?? 1)) throw err;
       await this.repository.failOpenTranslations(track.trackId);
-      await publish({ type: "translation_failed", ...base, error_code: "internal" });
+      await publish({
+        type: "translation_failed",
+        ...base,
+        error_code: "internal",
+      });
     }
     await publish({ type: "ready", ...base });
   }
 
   async indexTrack(trackId: string): Promise<void> {
-    await this.handlers.index?.({ trackId, repository: this.repository, spend: this.spend });
+    await this.handlers.index?.({
+      trackId,
+      repository: this.repository,
+      spend: this.spend,
+    });
   }
 
   private reporter(
@@ -175,7 +208,8 @@ export class TrackProcessor {
           step_count: PROCESSING_STEPS.length,
           progress: { done, total },
         }),
-      translationFailed: (error_code) => publish({ type: "translation_failed", ...base, error_code }),
+      translationFailed: (error_code) =>
+        publish({ type: "translation_failed", ...base, error_code }),
     };
   }
 

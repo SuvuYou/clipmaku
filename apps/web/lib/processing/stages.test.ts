@@ -76,7 +76,11 @@ describe("stageStates", () => {
 
   it("marks the translating stage failed when only the translation failed", () => {
     expect(
-      stageStates({ type: "translation_failed", ...base, error_code: "provider_unavailable" }),
+      stageStates({
+        type: "translation_failed",
+        ...base,
+        error_code: "provider_unavailable",
+      }),
     ).toEqual(["done", "done", "failed", "todo"]);
   });
 
@@ -85,8 +89,10 @@ describe("stageStates", () => {
       expect(TRANSLATION_FAILURE_MESSAGES[code]).toBeTruthy();
       expect(TRANSLATION_FAILURE_SHORT[code]).toBeTruthy();
     }
-    expect(Object.entries(TRANSLATION_RETRYABLE).filter(([, retry]) => !retry).map(([code]) => code)).toEqual([
-      "spend_cap",
-    ]);
+    expect(
+      Object.entries(TRANSLATION_RETRYABLE)
+        .filter(([, retry]) => !retry)
+        .map(([code]) => code),
+    ).toEqual(["spend_cap"]);
   });
 });

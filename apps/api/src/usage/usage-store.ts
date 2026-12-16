@@ -6,7 +6,10 @@ export const REDIS_CLIENT = Symbol("REDIS_CLIENT");
 export const redisClientProvider = {
   provide: REDIS_CLIENT,
   useFactory: () =>
-    new Redis(process.env.REDIS_URL ?? "redis://localhost:6379", { lazyConnect: true, maxRetriesPerRequest: 1 }),
+    new Redis(process.env.REDIS_URL ?? "redis://localhost:6379", {
+      lazyConnect: true,
+      maxRetriesPerRequest: 1,
+    }),
 };
 
 const ADD_WITHIN = `
@@ -31,8 +34,15 @@ export class UsageStore implements OnModuleDestroy {
     return (await this.redis.mget(...keys)).map((value) => Number(value ?? 0));
   }
 
-  async addWithin(key: string, amount: number, limit: number, ttlSeconds: number): Promise<number | null> {
-    const total = Number(await this.redis.eval(ADD_WITHIN, 1, key, amount, limit, ttlSeconds));
+  async addWithin(
+    key: string,
+    amount: number,
+    limit: number,
+    ttlSeconds: number,
+  ): Promise<number | null> {
+    const total = Number(
+      await this.redis.eval(ADD_WITHIN, 1, key, amount, limit, ttlSeconds),
+    );
     return total < 0 ? null : total;
   }
 
@@ -47,6 +57,7 @@ export class UsageStore implements OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
-    if (this.redis.status !== "wait" && this.redis.status !== "end") await this.redis.quit().catch(() => undefined);
+    if (this.redis.status !== "wait" && this.redis.status !== "end")
+      await this.redis.quit().catch(() => undefined);
   }
 }

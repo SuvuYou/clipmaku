@@ -13,11 +13,23 @@ import ProfileCard from "./ProfileCard";
 import ThemeRow from "./ThemeRow";
 import UsageSection from "./UsageSection";
 
-const LANGUAGE_NAMES: Record<string, string> = { de: "German", en: "English", uk: "Ukrainian" };
+const LANGUAGE_NAMES: Record<string, string> = {
+  de: "German",
+  en: "English",
+  uk: "Ukrainian",
+};
 
 const nameOf = (code: string) => LANGUAGE_NAMES[code] ?? code;
 
-function Row({ title, detail, href }: { title: string; detail: React.ReactNode; href: string }) {
+function Row({
+  title,
+  detail,
+  href,
+}: {
+  title: string;
+  detail: React.ReactNode;
+  href: string;
+}) {
   return (
     <div className="flex items-center gap-4 border-b border-border px-4 py-3.5 last:border-b-0">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -40,7 +52,9 @@ export default function AccountScreen() {
 
   return (
     <section className="mx-auto flex w-full max-w-[720px] flex-col gap-5 p-6 max-[560px]:p-4">
-      <h1 className="text-[26px] leading-tight font-bold tracking-[-0.01em]">Account</h1>
+      <h1 className="text-[26px] leading-tight font-bold tracking-[-0.01em]">
+        Account
+      </h1>
       <Tabs defaultValue="account" className="flex flex-col gap-5">
         <TabsList aria-label="Account sections">
           <TabsTrigger value="account">Account</TabsTrigger>
@@ -59,7 +73,13 @@ export default function AccountScreen() {
   );
 }
 
-function Profile({ user, isError }: { user: CurrentUser | undefined; isError: boolean }) {
+function Profile({
+  user,
+  isError,
+}: {
+  user: CurrentUser | undefined;
+  isError: boolean;
+}) {
   return (
     <>
       {user ? (
@@ -79,7 +99,11 @@ function Profile({ user, isError }: { user: CurrentUser | undefined; isError: bo
                 "Just starting"
               ) : (
                 <>
-                  About <span className="font-mono">{formatCount(user.placement_rank)}</span> words
+                  About{" "}
+                  <span className="font-mono">
+                    {formatCount(user.placement_rank)}
+                  </span>{" "}
+                  words
                 </>
               )
             }

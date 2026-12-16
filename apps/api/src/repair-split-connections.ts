@@ -36,7 +36,9 @@ const toNearby = (row: LineRow, native: string): NearbyLine => ({
   startMs: row.startMs,
   endMs: row.endMs,
   text: row.text,
-  translation: row.translations.find((t) => t.translation.language === native)?.text ?? null,
+  translation:
+    row.translations.find((t) => t.translation.language === native)?.text ??
+    null,
   words: (row.words as StoredWord[] | null) ?? [],
 });
 
@@ -46,7 +48,9 @@ async function main() {
     select: {
       id: true,
       line: { select: LINE_SELECT },
-      word: { select: { lemma: true, user: { select: { nativeLanguage: true } } } },
+      word: {
+        select: { lemma: true, user: { select: { nativeLanguage: true } } },
+      },
     },
   });
   let found = 0;
@@ -55,7 +59,10 @@ async function main() {
     if (!line) continue;
     const native = connection.word.user.nativeLanguage;
     const neighbours = await db.line.findMany({
-      where: { trackId: line.trackId, index: { in: [line.index - 1, line.index + 1] } },
+      where: {
+        trackId: line.trackId,
+        index: { in: [line.index - 1, line.index + 1] },
+      },
       select: LINE_SELECT,
     });
     const plan = planSplitRepair(
@@ -65,9 +72,14 @@ async function main() {
     );
     if (!plan) continue;
     found++;
-    const lines = [line, ...neighbours].filter((l) => l.id === plan.lineId || l.id === plan.nextLineId).map((l) => l.index);
-    console.log(`${connection.id}  ${connection.word.lemma}: line ${line.index} → lines ${lines.sort((a, b) => a - b).join("–")}`);
-    if (apply) await db.connection.update({ where: { id: connection.id }, data: plan });
+    const lines = [line, ...neighbours]
+      .filter((l) => l.id === plan.lineId || l.id === plan.nextLineId)
+      .map((l) => l.index);
+    console.log(
+      `${connection.id}  ${connection.word.lemma}: line ${line.index} → lines ${lines.sort((a, b) => a - b).join("–")}`,
+    );
+    if (apply)
+      await db.connection.update({ where: { id: connection.id }, data: plan });
   }
   console.log(
     found === 0

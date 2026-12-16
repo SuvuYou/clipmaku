@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { DictionaryEntry } from "@linguastream/contracts";
 import { UsageTipService } from "./usage-tip.service";
 
-const sense = (gloss: string, tags: string[] = [], example: string | null = null) => ({
+const sense = (
+  gloss: string,
+  tags: string[] = [],
+  example: string | null = null,
+) => ({
   gloss,
   glosses: [gloss],
   tags,
@@ -18,7 +22,15 @@ const ENTRIES: DictionaryEntry[] = [
     gender: "m",
     plural: "Böcke",
     flags: [],
-    senses: [sense("billy goat"), sense("desire, mood", ["colloquial", "transitive"], "Ich hab keinen Bock."), sense("Austria tag", ["Austria", "colloquial"])],
+    senses: [
+      sense("billy goat"),
+      sense(
+        "desire, mood",
+        ["colloquial", "transitive"],
+        "Ich hab keinen Bock.",
+      ),
+      sense("Austria tag", ["Austria", "colloquial"]),
+    ],
     ipa: [],
     syllables: [],
   },
@@ -27,7 +39,9 @@ const ENTRIES: DictionaryEntry[] = [
 function setup({
   cached = null as { note: string | null } | null,
   limit = false,
-  answer = { note: "Neutral word for a male goat." } as { note: string | null } | null,
+  answer = { note: "Neutral word for a male goat." } as {
+    note: string | null;
+  } | null,
   fail = false,
 } = {}) {
   const dictionary = {
@@ -46,7 +60,12 @@ function setup({
       return answer;
     }),
   };
-  return { service: new UsageTipService(dictionary, usage, ai), dictionary, usage, ai };
+  return {
+    service: new UsageTipService(dictionary, usage, ai),
+    dictionary,
+    usage,
+    ai,
+  };
 }
 
 const request = (sense_index: number, entry_word = "Bock") => ({
@@ -67,7 +86,11 @@ describe("UsageTipService", () => {
       reason: null,
     });
     expect(await service.tip(request(2))).toEqual({
-      tip: { labels: ["Austrian", "colloquial"], note: null, source: "dictionary" },
+      tip: {
+        labels: ["Austrian", "colloquial"],
+        note: null,
+        source: "dictionary",
+      },
       reason: null,
     });
     expect(ai.usageNote).not.toHaveBeenCalled();
@@ -82,7 +105,11 @@ describe("UsageTipService", () => {
       reason: null,
     });
     expect(usage.startAiCall).toHaveBeenCalledWith("u1", "ai_usage_tip");
-    expect(ai.usageNote).toHaveBeenCalledWith({ word: "Bock", pos: "noun", gloss: "billy goat", example: null }, "de", "uk");
+    expect(ai.usageNote).toHaveBeenCalledWith(
+      { word: "Bock", pos: "noun", gloss: "billy goat", example: null },
+      "de",
+      "uk",
+    );
     expect(dictionary.saveUsageNote).toHaveBeenCalledWith(
       "de",
       "uk",
@@ -94,14 +121,26 @@ describe("UsageTipService", () => {
   it("caches 'nothing notable' too, and shows no tip for it", async () => {
     const { service, dictionary } = setup({ answer: { note: null } });
     expect(await service.tip(request(0))).toEqual({ tip: null, reason: null });
-    expect(dictionary.saveUsageNote).toHaveBeenCalledWith("de", "uk", expect.anything(), null);
+    expect(dictionary.saveUsageNote).toHaveBeenCalledWith(
+      "de",
+      "uk",
+      expect.anything(),
+      null,
+    );
   });
 
   it("serves the cache without counting an AI call", async () => {
     const hit = setup({ cached: { note: "Cached." } });
-    expect((await hit.service.tip(request(0))).tip).toEqual({ labels: [], note: "Cached.", source: "ai" });
+    expect((await hit.service.tip(request(0))).tip).toEqual({
+      labels: [],
+      note: "Cached.",
+      source: "ai",
+    });
     const empty = setup({ cached: { note: null } });
-    expect(await empty.service.tip(request(0))).toEqual({ tip: null, reason: null });
+    expect(await empty.service.tip(request(0))).toEqual({
+      tip: null,
+      reason: null,
+    });
     for (const { usage, ai } of [hit, empty]) {
       expect(usage.startAiCall).not.toHaveBeenCalled();
       expect(ai.usageNote).not.toHaveBeenCalled();
@@ -110,18 +149,32 @@ describe("UsageTipService", () => {
 
   it("says why there is no tip when over the limit or the AI fails, and caches nothing", async () => {
     const over = setup({ limit: true });
-    expect(await over.service.tip(request(0))).toEqual({ tip: null, reason: "limit" });
+    expect(await over.service.tip(request(0))).toEqual({
+      tip: null,
+      reason: "limit",
+    });
     expect(over.ai.usageNote).not.toHaveBeenCalled();
     const failed = setup({ fail: true });
-    expect(await failed.service.tip(request(0))).toEqual({ tip: null, reason: "unavailable" });
+    expect(await failed.service.tip(request(0))).toEqual({
+      tip: null,
+      reason: "unavailable",
+    });
     const garbled = setup({ answer: null });
-    expect(await garbled.service.tip(request(0))).toEqual({ tip: null, reason: "unavailable" });
-    for (const { dictionary } of [over, failed, garbled]) expect(dictionary.saveUsageNote).not.toHaveBeenCalled();
+    expect(await garbled.service.tip(request(0))).toEqual({
+      tip: null,
+      reason: "unavailable",
+    });
+    for (const { dictionary } of [over, failed, garbled])
+      expect(dictionary.saveUsageNote).not.toHaveBeenCalled();
   });
 
   it("is a 404 for a sense the dictionary doesn't have", async () => {
     const { service } = setup();
-    await expect(service.tip(request(9))).rejects.toBeInstanceOf(NotFoundException);
-    await expect(service.tip(request(0, "Ziege"))).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.tip(request(9))).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    await expect(service.tip(request(0, "Ziege"))).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });

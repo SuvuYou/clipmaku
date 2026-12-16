@@ -83,13 +83,22 @@ export default function FilterBar({
         />
       )}
       {filters.pos && (
-        <Chip label={POS_FILTER_LABELS[filters.pos]} onRemove={() => onChange(grammarPatch(filters, { pos: null }))} />
+        <Chip
+          label={POS_FILTER_LABELS[filters.pos]}
+          onRemove={() => onChange(grammarPatch(filters, { pos: null }))}
+        />
       )}
       {filters.gender && (
-        <Chip label={GENDER_FILTER_LABELS[filters.gender]} onRemove={() => onChange(grammarPatch(filters, { gender: null }))} />
+        <Chip
+          label={GENDER_FILTER_LABELS[filters.gender]}
+          onRemove={() => onChange(grammarPatch(filters, { gender: null }))}
+        />
       )}
       {filters.verb && (
-        <Chip label={VERB_FILTER_LABELS[filters.verb]} onRemove={() => onChange(grammarPatch(filters, { verb: null }))} />
+        <Chip
+          label={VERB_FILTER_LABELS[filters.verb]}
+          onRemove={() => onChange(grammarPatch(filters, { verb: null }))}
+        />
       )}
 
       <Toggle

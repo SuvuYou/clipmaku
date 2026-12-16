@@ -1,5 +1,9 @@
 import { Logger, type INestApplication } from "@nestjs/common";
-import { ApiError, ExtensionCode, ExtensionToken } from "@linguastream/contracts";
+import {
+  ApiError,
+  ExtensionCode,
+  ExtensionToken,
+} from "@linguastream/contracts";
 import request from "supertest";
 import {
   TEST_EXTENSION_ORIGIN,
@@ -21,9 +25,11 @@ describe("extension sign-in codes", () => {
     auth = fakeFirebaseAuth("firebase-uid-1");
     logs = "";
     for (const level of ["log", "warn", "error", "debug", "verbose"] as const) {
-      vi.spyOn(Logger.prototype, level).mockImplementation((...args: unknown[]) => {
-        logs += JSON.stringify(args);
-      });
+      vi.spyOn(Logger.prototype, level).mockImplementation(
+        (...args: unknown[]) => {
+          logs += JSON.stringify(args);
+        },
+      );
     }
     app = await createTestApp({ auth });
   });
@@ -35,10 +41,16 @@ describe("extension sign-in codes", () => {
   });
 
   const newCode = () =>
-    request(app.getHttpServer()).post("/api/extension/code").set("Cookie", COOKIE).set("Origin", TEST_WEB_ORIGIN);
+    request(app.getHttpServer())
+      .post("/api/extension/code")
+      .set("Cookie", COOKIE)
+      .set("Origin", TEST_WEB_ORIGIN);
 
   const exchange = (code: unknown, origin = TEST_EXTENSION_ORIGIN) =>
-    request(app.getHttpServer()).post("/api/extension/token").set("Origin", origin).send({ code });
+    request(app.getHttpServer())
+      .post("/api/extension/token")
+      .set("Origin", origin)
+      .send({ code });
 
   async function issueCode() {
     const res = await newCode().expect(201);
@@ -55,7 +67,10 @@ describe("extension sign-in codes", () => {
     });
 
     it("answers 401 without a session", async () => {
-      await request(app.getHttpServer()).post("/api/extension/code").set("Origin", TEST_WEB_ORIGIN).expect(401);
+      await request(app.getHttpServer())
+        .post("/api/extension/code")
+        .set("Origin", TEST_WEB_ORIGIN)
+        .expect(401);
     });
 
     it("answers 403 from another origin", async () => {
@@ -82,7 +97,9 @@ describe("extension sign-in codes", () => {
     it("exchanges a code for a custom token for that user", async () => {
       const code = await issueCode();
       const res = await exchange(code).expect(200);
-      expect(ExtensionToken.parse(res.body)).toEqual({ custom_token: "custom-token-for-firebase-uid-1" });
+      expect(ExtensionToken.parse(res.body)).toEqual({
+        custom_token: "custom-token-for-firebase-uid-1",
+      });
       expect(auth.createCustomToken).toHaveBeenCalledWith("firebase-uid-1");
     });
 
@@ -101,14 +118,19 @@ describe("extension sign-in codes", () => {
     it("refuses an expired code", async () => {
       const code = await issueCode();
       const realNow = Date.now();
-      vi.spyOn(Date, "now").mockReturnValue(realNow + SignInCodes.TTL_MS + 1000);
+      vi.spyOn(Date, "now").mockReturnValue(
+        realNow + SignInCodes.TTL_MS + 1000,
+      );
       await exchange(code).expect(401);
     });
 
     it("answers 403 to any origin but the extension's, even with an Authorization header", async () => {
       const code = await issueCode();
       await exchange(code, TEST_WEB_ORIGIN).expect(403);
-      await request(app.getHttpServer()).post("/api/extension/token").send({ code }).expect(403);
+      await request(app.getHttpServer())
+        .post("/api/extension/token")
+        .send({ code })
+        .expect(403);
       await request(app.getHttpServer())
         .post("/api/extension/token")
         .set("Authorization", "Bearer anything")

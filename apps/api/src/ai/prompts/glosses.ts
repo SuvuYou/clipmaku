@@ -22,11 +22,15 @@ export function glossMessage(items: GlossItem[]): string {
   return JSON.stringify(items.map((item, i) => ({ i, ...item })));
 }
 
-const GlossAnswer = z.array(z.object({ i: z.number().int().nonnegative(), text: z.string() }));
+const GlossAnswer = z.array(
+  z.object({ i: z.number().int().nonnegative(), text: z.string() }),
+);
 
 function jsonArray(answer: string): unknown {
   try {
-    const data: unknown = JSON.parse(answer.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
+    const data: unknown = JSON.parse(
+      answer.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""),
+    );
     if (data && typeof data === "object" && !Array.isArray(data)) {
       const lists = Object.values(data).filter(Array.isArray);
       if (lists.length === 1) return lists[0];
@@ -37,11 +41,15 @@ function jsonArray(answer: string): unknown {
   }
 }
 
-export function parseGlosses(answer: string, count: number): Map<number, string> {
+export function parseGlosses(
+  answer: string,
+  count: number,
+): Map<number, string> {
   const parsed = GlossAnswer.safeParse(jsonArray(answer));
   const out = new Map<number, string>();
   if (!parsed.success) return out;
-  for (const { i, text } of parsed.data) if (i < count && text.trim()) out.set(i, text.trim());
+  for (const { i, text } of parsed.data)
+    if (i < count && text.trim()) out.set(i, text.trim());
   return out;
 }
 
@@ -50,7 +58,15 @@ export interface MissingWordItem {
   example: string | null;
 }
 
-export const MISSING_WORD_POS = ["noun", "verb", "adj", "adv", "name", "phrase", "other"] as const;
+export const MISSING_WORD_POS = [
+  "noun",
+  "verb",
+  "adj",
+  "adv",
+  "name",
+  "phrase",
+  "other",
+] as const;
 
 export interface MissingWordAnswer {
   gloss: string | null;
@@ -87,19 +103,29 @@ const MissingAnswer = z.array(
   }),
 );
 
-export function parseMissingWords(answer: string, count: number): Map<number, MissingWordAnswer> {
+export function parseMissingWords(
+  answer: string,
+  count: number,
+): Map<number, MissingWordAnswer> {
   const parsed = MissingAnswer.safeParse(jsonArray(answer));
   const out = new Map<number, MissingWordAnswer>();
   if (!parsed.success) return out;
   for (const item of parsed.data) {
     if (item.i >= count) continue;
-    const pos = item.pos && (MISSING_WORD_POS as readonly string[]).includes(item.pos) ? item.pos : null;
-    const gender = item.gender && ["m", "f", "n"].includes(item.gender) ? item.gender : null;
+    const pos =
+      item.pos && (MISSING_WORD_POS as readonly string[]).includes(item.pos)
+        ? item.pos
+        : null;
+    const gender =
+      item.gender && ["m", "f", "n"].includes(item.gender) ? item.gender : null;
     out.set(item.i, {
       gloss: item.gloss?.trim() || null,
       pos,
       gender: pos === "noun" ? gender : null,
-      parts: (item.parts ?? []).map((p) => p.trim()).filter(Boolean).slice(0, 6),
+      parts: (item.parts ?? [])
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .slice(0, 6),
     });
   }
   return out;

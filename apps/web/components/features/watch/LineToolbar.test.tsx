@@ -1,5 +1,15 @@
-import { DEFAULT_PREFERENCES, type Line, type SavedLine } from "@linguastream/contracts";
-import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import {
+  DEFAULT_PREFERENCES,
+  type Line,
+  type SavedLine,
+} from "@linguastream/contracts";
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWrapper } from "@/helpers/tests/providers";
@@ -25,7 +35,13 @@ const LINE: Line = {
   words: [],
 };
 
-const words = { statuses: undefined, selected: null, pausedForWord: false, onSelect: vi.fn(), onGesture: vi.fn(() => true) };
+const words = {
+  statuses: undefined,
+  selected: null,
+  pausedForWord: false,
+  onSelect: vi.fn(),
+  onGesture: vi.fn(() => true),
+};
 
 function renderLine(actions?: LineActions, reading?: ReadingPause) {
   return render(
@@ -58,12 +74,20 @@ describe("line toolbar", () => {
     const actions = fakeActions();
     renderLine(actions);
     const toolbar = screen.getByRole("toolbar", { name: "Line actions" });
-    expect(toolbar.parentElement).toHaveClass("group-hover/line:opacity-100", "group-focus-within/line:opacity-100");
-    expect(toolbar.closest(".group\\/line")?.querySelector('p[lang="de"]')).toHaveTextContent("Wir fangen an.");
+    expect(toolbar.parentElement).toHaveClass(
+      "group-hover/line:opacity-100",
+      "group-focus-within/line:opacity-100",
+    );
+    expect(
+      toolbar.closest(".group\\/line")?.querySelector('p[lang="de"]'),
+    ).toHaveTextContent("Wir fangen an.");
 
     await user.click(screen.getByRole("button", { name: "Replay line" }));
     await user.click(screen.getByRole("button", { name: "Copy line" }));
-    expect(screen.getByRole("button", { name: "Save line" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Save line" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
     await user.click(screen.getByRole("button", { name: "Save line" }));
     expect(actions.onReplay).toHaveBeenCalledWith(LINE);
     expect(actions.onCopy).toHaveBeenCalledWith(LINE);
@@ -72,7 +96,10 @@ describe("line toolbar", () => {
 
   it("marks a saved line and shows nothing without actions", () => {
     const { unmount } = renderLine(fakeActions(true));
-    expect(screen.getByRole("button", { name: "Save line" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Save line" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     unmount();
     renderLine();
     expect(screen.queryByRole("toolbar")).toBeNull();
@@ -82,9 +109,15 @@ describe("line toolbar", () => {
 describe("reading pause area", () => {
   it("covers both lines and shows the chip while paused for reading", async () => {
     const user = userEvent.setup();
-    const reading = { paused: false, onPointerEnter: vi.fn(), onPointerLeave: vi.fn() };
+    const reading = {
+      paused: false,
+      onPointerEnter: vi.fn(),
+      onPointerLeave: vi.fn(),
+    };
     const { container, rerender } = renderLine(undefined, reading);
-    const area = container.querySelector("[data-subtitle-lines]") as HTMLElement;
+    const area = container.querySelector(
+      "[data-subtitle-lines]",
+    ) as HTMLElement;
     expect(area).toHaveClass("pointer-events-auto");
     expect(area.querySelector('p[lang="de"]')).toBeInTheDocument();
     expect(area.querySelector('p[lang="en"]')).toBeInTheDocument();
@@ -128,7 +161,8 @@ describe("useLineActions", () => {
         const url = String(input);
         const method = init?.method ?? "GET";
         calls.push(`${method} ${new URL(url, "http://x").pathname}`);
-        if (method !== "GET" && fail) return new Response(JSON.stringify({ error: "No" }), { status: 500 });
+        if (method !== "GET" && fail)
+          return new Response(JSON.stringify({ error: "No" }), { status: 500 });
         if (method === "POST") {
           const entry: SavedLine = {
             id: "0190f3c2-7d1a-7c00-8a00-0000000000aa",
@@ -145,7 +179,12 @@ describe("useLineActions", () => {
         }
         if (method === "DELETE") {
           saved = [];
-          return new Response(JSON.stringify({ saved_line_id: "0190f3c2-7d1a-7c00-8a00-0000000000aa" }), { status: 200 });
+          return new Response(
+            JSON.stringify({
+              saved_line_id: "0190f3c2-7d1a-7c00-8a00-0000000000aa",
+            }),
+            { status: 200 },
+          );
         }
         return new Response(JSON.stringify({ lines: saved }), { status: 200 });
       }),
@@ -156,7 +195,9 @@ describe("useLineActions", () => {
 
   it("replays from the line start", () => {
     const jump = vi.fn();
-    const { result } = renderHook(() => useLineActions(VIDEO, true, jump), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useLineActions(VIDEO, true, jump), {
+      wrapper: createWrapper(),
+    });
     result.current.onReplay(LINE);
     expect(jump).toHaveBeenCalledWith(1000);
   });
@@ -164,39 +205,65 @@ describe("useLineActions", () => {
   it("copies the original line and says so", async () => {
     const writeText = vi.fn(async () => {});
     vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
-    const { result } = renderHook(() => useLineActions(VIDEO, true, vi.fn()), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useLineActions(VIDEO, true, vi.fn()), {
+      wrapper: createWrapper(),
+    });
     result.current.onCopy(LINE);
-    await waitFor(() => expect(toast).toHaveBeenCalledWith("Line copied", { id: "line-copied" }));
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith("Line copied", { id: "line-copied" }),
+    );
     expect(writeText).toHaveBeenCalledWith("Wir fangen an.");
 
     writeText.mockRejectedValueOnce(new Error("denied"));
     result.current.onCopy(LINE);
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't copy the line"));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Couldn't copy the line"),
+    );
   });
 
   it("saves and removes a line, matched by its start time", async () => {
-    const { result } = renderHook(() => useLineActions(VIDEO, true, vi.fn()), { wrapper: createWrapper() });
-    await waitFor(() => expect(calls).toContain(`GET /api/videos/${VIDEO}/saved-lines`));
+    const { result } = renderHook(() => useLineActions(VIDEO, true, vi.fn()), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() =>
+      expect(calls).toContain(`GET /api/videos/${VIDEO}/saved-lines`),
+    );
     expect(result.current.isSaved(LINE)).toBe(false);
 
     act(() => result.current.onToggleSave(LINE));
     await waitFor(() => expect(result.current.isSaved(LINE)).toBe(true));
-    await waitFor(() => expect(toast).toHaveBeenCalledWith("Line saved", { id: "saved-line" }));
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith("Line saved", { id: "saved-line" }),
+    );
     expect(calls).toContain(`POST /api/videos/${VIDEO}/lines/3/save`);
 
-    await waitFor(() => expect(calls.filter((c) => c.startsWith("GET")).length).toBeGreaterThan(1));
+    await waitFor(() =>
+      expect(calls.filter((c) => c.startsWith("GET")).length).toBeGreaterThan(
+        1,
+      ),
+    );
     act(() => result.current.onToggleSave(LINE));
     await waitFor(() => expect(result.current.isSaved(LINE)).toBe(false));
-    expect(calls).toContain("DELETE /api/saved-lines/0190f3c2-7d1a-7c00-8a00-0000000000aa");
-    await waitFor(() => expect(toast).toHaveBeenCalledWith("Line removed", { id: "saved-line" }));
+    expect(calls).toContain(
+      "DELETE /api/saved-lines/0190f3c2-7d1a-7c00-8a00-0000000000aa",
+    );
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith("Line removed", { id: "saved-line" }),
+    );
   });
 
   it("puts the line back and says so when saving fails", async () => {
     fail = true;
-    const { result } = renderHook(() => useLineActions(VIDEO, true, vi.fn()), { wrapper: createWrapper() });
-    await waitFor(() => expect(calls).toContain(`GET /api/videos/${VIDEO}/saved-lines`));
+    const { result } = renderHook(() => useLineActions(VIDEO, true, vi.fn()), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() =>
+      expect(calls).toContain(`GET /api/videos/${VIDEO}/saved-lines`),
+    );
     act(() => result.current.onToggleSave(LINE));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't save the line"));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Couldn't save the line"),
+    );
     await waitFor(() => expect(result.current.isSaved(LINE)).toBe(false));
   });
 });

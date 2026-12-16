@@ -5,9 +5,13 @@ import { API_DOCS_PATH, apiDocsEnabled, mountApiDocs } from "./api-docs";
 
 describe("apiDocsEnabled", () => {
   it("is on only when API_DOCS=true outside production", () => {
-    expect(apiDocsEnabled({ API_DOCS: "true", NODE_ENV: "development" })).toBe(true);
+    expect(apiDocsEnabled({ API_DOCS: "true", NODE_ENV: "development" })).toBe(
+      true,
+    );
     expect(apiDocsEnabled({ API_DOCS: "true" })).toBe(true);
-    expect(apiDocsEnabled({ API_DOCS: "true", NODE_ENV: "production" })).toBe(false);
+    expect(apiDocsEnabled({ API_DOCS: "true", NODE_ENV: "production" })).toBe(
+      false,
+    );
     expect(apiDocsEnabled({ NODE_ENV: "development" })).toBe(false);
   });
 });
@@ -31,7 +35,9 @@ describe("mountApiDocs", () => {
     expect(page.status).toBe(200);
     expect(page.text).toContain("swagger-ui");
 
-    const init = await request(app.getHttpServer()).get(`${API_DOCS_PATH}/swagger-ui-init.js`);
+    const init = await request(app.getHttpServer()).get(
+      `${API_DOCS_PATH}/swagger-ui-init.js`,
+    );
     expect(init.status).toBe(200);
     expect(init.text).toContain("LinguaStream API");
   });

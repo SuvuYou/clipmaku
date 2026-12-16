@@ -1,6 +1,10 @@
 "use client";
 
-import type { Line, LineEnd, SubtitleVisibility } from "@linguastream/contracts";
+import type {
+  Line,
+  LineEnd,
+  SubtitleVisibility,
+} from "@linguastream/contracts";
 import {
   Maximize,
   Minimize,
@@ -224,12 +228,18 @@ export default function ControlBar({
           variant="ghost"
           size="icon"
           onClick={fullscreen.onToggle}
-          aria-label={fullscreen.active ? "Exit fullscreen (F)" : "Fullscreen (F)"}
+          aria-label={
+            fullscreen.active ? "Exit fullscreen (F)" : "Fullscreen (F)"
+          }
           aria-keyshortcuts="F"
           aria-pressed={fullscreen.active}
           className={iconButton}
         >
-          {fullscreen.active ? <Minimize className="size-5" /> : <Maximize className="size-5" />}
+          {fullscreen.active ? (
+            <Minimize className="size-5" />
+          ) : (
+            <Maximize className="size-5" />
+          )}
         </Button>
       )}
     </div>

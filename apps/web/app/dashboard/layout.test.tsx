@@ -23,7 +23,9 @@ describe("DashboardLayout", () => {
 
     const main = container.querySelector("main")!;
     expect(main).toContainElement(screen.getByTestId("child"));
-    expect(screen.getByTestId("top-nav").compareDocumentPosition(main)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByTestId("top-nav").compareDocumentPosition(main)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
     expect(screen.getByTestId("processing-toasts")).toBeInTheDocument();
   });
 

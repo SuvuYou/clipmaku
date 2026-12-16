@@ -28,7 +28,10 @@ export const listSavedLinesRoute = defineRoute({
 export const saveLineRoute = defineRoute({
   method: "POST",
   path: "/api/videos/:videoId/lines/:index/save",
-  params: z.object({ videoId: z.uuid(), index: z.coerce.number().int().nonnegative() }),
+  params: z.object({
+    videoId: z.uuid(),
+    index: z.coerce.number().int().nonnegative(),
+  }),
   response: SavedLine,
 });
 

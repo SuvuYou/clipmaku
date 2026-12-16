@@ -10,10 +10,16 @@ import {
   type VerbFeature,
   type WordStatus,
 } from "@linguastream/contracts";
-import { DictionaryRepository, glossKey } from "../dictionary/dictionary.repository";
+import {
+  DictionaryRepository,
+  glossKey,
+} from "../dictionary/dictionary.repository";
 import { glossKeyOf, pickEntry, shortGloss } from "../dictionary/word-pack";
 import { wordMarks } from "../search/marks";
-import { NotebookRepository, type NotebookWordRow } from "./notebook.repository";
+import {
+  NotebookRepository,
+  type NotebookWordRow,
+} from "./notebook.repository";
 
 export interface NotebookQuery {
   status?: WordStatus;
@@ -43,7 +49,8 @@ interface Meaning {
 export class NotebookService {
   constructor(
     @Inject(NotebookRepository) private readonly repository: NotebookRepository,
-    @Inject(DictionaryRepository) private readonly dictionary: DictionaryRepository,
+    @Inject(DictionaryRepository)
+    private readonly dictionary: DictionaryRepository,
   ) {}
 
   async list(userId: string, query: NotebookQuery): Promise<NotebookPage> {
@@ -74,14 +81,27 @@ export class NotebookService {
       this.repository.lists(userId, language),
       query.video ? this.repository.video(userId, query.video) : null,
     ]);
-    const words = new Map((await this.repository.words(userId, rows.map((r) => r.id))).map((w) => [w.id, w]));
+    const words = new Map(
+      (
+        await this.repository.words(
+          userId,
+          rows.map((r) => r.id),
+        )
+      ).map((w) => [w.id, w]),
+    );
     const ordered = rows.flatMap((row) => {
       const word = words.get(row.id);
       return word ? [{ word, rank: row.rank }] : [];
     });
-    const meanings = await this.meanings(language, languages?.nativeLanguage ?? "en", ordered.map((o) => o.word));
+    const meanings = await this.meanings(
+      language,
+      languages?.nativeLanguage ?? "en",
+      ordered.map((o) => o.word),
+    );
     return {
-      items: ordered.map(({ word, rank }) => toItem(word, rank, meanings.get(word.id)!)),
+      items: ordered.map(({ word, rank }) =>
+        toItem(word, rank, meanings.get(word.id)!),
+      ),
       page: query.page,
       page_size: NOTEBOOK_PAGE_SIZE,
       total: rows[0]?.total ?? 0,
@@ -99,7 +119,10 @@ export class NotebookService {
         youtube_video_id: video.youtubeVideoId,
         channel_name: video.channelName,
       },
-      lists: lists.map(({ _count, ...list }) => ({ ...list, count: _count.words })),
+      lists: lists.map(({ _count, ...list }) => ({
+        ...list,
+        count: _count.words,
+      })),
     };
   }
 
@@ -110,10 +133,19 @@ export class NotebookService {
   ): Promise<Map<string, Meaning>> {
     const lemmas = words.map((w) => w.lemma);
     const entries = await this.dictionary.entries(language, lemmas);
-    const picked = new Map(words.map((w) => [w.id, pickEntry(w.lemma, entries.get(w.lemma.toLowerCase()) ?? [])]));
-    const keys = [...picked.values()].flatMap((e) => (e?.firstGloss ? [glossKeyOf(e)] : []));
+    const picked = new Map(
+      words.map((w) => [
+        w.id,
+        pickEntry(w.lemma, entries.get(w.lemma.toLowerCase()) ?? []),
+      ]),
+    );
+    const keys = [...picked.values()].flatMap((e) =>
+      e?.firstGloss ? [glossKeyOf(e)] : [],
+    );
     const [translations, ai] = await Promise.all([
-      native === "en" || keys.length === 0 ? new Map<string, string>() : this.dictionary.glossTranslations(language, native, keys),
+      native === "en" || keys.length === 0
+        ? new Map<string, string>()
+        : this.dictionary.glossTranslations(language, native, keys),
       this.dictionary.aiWords(
         language,
         native,
@@ -126,22 +158,51 @@ export class NotebookService {
         const aiWord = ai.get(word.lemma);
         const pos = entry?.pos ?? aiWord?.pos ?? null;
         if (word.ownTranslation)
-          return [word.id, { pos, gloss: word.ownTranslation, gloss_language: native, gloss_own: true }];
+          return [
+            word.id,
+            {
+              pos,
+              gloss: word.ownTranslation,
+              gloss_language: native,
+              gloss_own: true,
+            },
+          ];
         if (entry?.firstGloss) {
           const translated = translations.get(glossKey(glossKeyOf(entry)));
           return [
             word.id,
-            { pos, gloss: translated ?? shortGloss(entry.firstGloss), gloss_language: translated ? native : "en", gloss_own: false },
+            {
+              pos,
+              gloss: translated ?? shortGloss(entry.firstGloss),
+              gloss_language: translated ? native : "en",
+              gloss_own: false,
+            },
           ];
         }
-        if (aiWord?.gloss) return [word.id, { pos, gloss: aiWord.gloss, gloss_language: native, gloss_own: false }];
-        return [word.id, { pos, gloss: null, gloss_language: null, gloss_own: false }];
+        if (aiWord?.gloss)
+          return [
+            word.id,
+            {
+              pos,
+              gloss: aiWord.gloss,
+              gloss_language: native,
+              gloss_own: false,
+            },
+          ];
+        return [
+          word.id,
+          { pos, gloss: null, gloss_language: null, gloss_own: false },
+        ];
       }),
     );
   }
 }
 
-function toItem(word: NotebookWordRow, rank: number | null, meaning: Meaning): NotebookWord {
+function toItem(
+  word: NotebookWordRow,
+  rank: number | null,
+  meaning: Meaning,
+): NotebookWord {
   const latest = word.connections[0];
   const lineWords = latest ? connectionWords(latest) : [];
   return {

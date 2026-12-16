@@ -5,17 +5,35 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { ApiRequestError, apiRequest } from "@/lib/api/client";
-import { ExtensionUnavailableError, sendToExtension } from "@/lib/extension/send-to-extension";
+import {
+  ExtensionUnavailableError,
+  sendToExtension,
+} from "@/lib/extension/send-to-extension";
 
-type State = "connecting" | "connected" | "not-installed" | "server-unreachable" | "failed";
+type State =
+  | "connecting"
+  | "connected"
+  | "not-installed"
+  | "server-unreachable"
+  | "failed";
 
 const SIGN_IN_AND_RETURN = `/auth/signin?next=${encodeURIComponent("/extension/connect")}`;
 
 function isOk(response: unknown) {
-  return typeof response === "object" && response !== null && (response as { ok?: unknown }).ok === true;
+  return (
+    typeof response === "object" &&
+    response !== null &&
+    (response as { ok?: unknown }).ok === true
+  );
 }
 
 export default function ConnectExtension() {
@@ -30,12 +48,17 @@ export default function ConnectExtension() {
       setState(isOk(response) ? "connected" : "failed");
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 401) {
-        await fetch("/api/auth/session", { method: "DELETE" }).catch(() => undefined);
+        await fetch("/api/auth/session", { method: "DELETE" }).catch(
+          () => undefined,
+        );
         router.replace(SIGN_IN_AND_RETURN);
         return;
       }
       if (err instanceof ExtensionUnavailableError) setState("not-installed");
-      else if ((err instanceof ApiRequestError && err.status >= 500) || err instanceof TypeError) {
+      else if (
+        (err instanceof ApiRequestError && err.status >= 500) ||
+        err instanceof TypeError
+      ) {
         setState("server-unreachable");
       } else setState("failed");
     }
@@ -57,7 +80,9 @@ export default function ConnectExtension() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Connect the extension</CardTitle>
-          <CardDescription>Signs the LinguaStream extension in as you.</CardDescription>
+          <CardDescription>
+            Signs the LinguaStream extension in as you.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {state === "connecting" && (
@@ -65,10 +90,14 @@ export default function ConnectExtension() {
               <Spinner className="size-4" /> Connecting…
             </p>
           )}
-          {state === "connected" && <p role="status">Extension connected. You can close this tab.</p>}
+          {state === "connected" && (
+            <p role="status">Extension connected. You can close this tab.</p>
+          )}
           {state === "not-installed" && (
             <Alert role="alert">
-              <AlertDescription>The extension isn&apos;t installed in this browser.</AlertDescription>
+              <AlertDescription>
+                The extension isn&apos;t installed in this browser.
+              </AlertDescription>
             </Alert>
           )}
           {(state === "failed" || state === "server-unreachable") && (

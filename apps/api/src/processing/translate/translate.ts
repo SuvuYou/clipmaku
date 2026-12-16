@@ -17,7 +17,9 @@ export interface TranslationAnswer {
   costMicroUsd: number;
 }
 
-export type Translator = (request: TranslationRequest) => Promise<TranslationAnswer>;
+export type Translator = (
+  request: TranslationRequest,
+) => Promise<TranslationAnswer>;
 
 export class TranslationAnswerError extends Error {
   constructor(
@@ -40,7 +42,6 @@ export class TranslationProviderError extends Error {
     this.name = "TranslationProviderError";
   }
 }
-
 
 export interface ChunkFailure {
   fromLine: number;
@@ -98,7 +99,8 @@ export function translationErrorCode(err: unknown): TranslationErrorCode {
 }
 
 function failureReason(err: unknown): string {
-  if (err instanceof TranslationAnswerError) return `answer had ${err.received ?? "no"} of ${err.expected} lines`;
+  if (err instanceof TranslationAnswerError)
+    return `answer had ${err.received ?? "no"} of ${err.expected} lines`;
   if (err instanceof TranslationProviderError) return err.reason;
   return err instanceof Error ? err.name : typeof err;
 }
@@ -117,7 +119,10 @@ function pendingRuns(lines: SourceLine[], size: number): [number, number][] {
   return runs;
 }
 
-export async function translateLines(lines: SourceLine[], deps: TranslateDeps): Promise<TranslationReport> {
+export async function translateLines(
+  lines: SourceLine[],
+  deps: TranslateDeps,
+): Promise<TranslationReport> {
   const report: TranslationReport = {
     status: "ready",
     errorCode: null,
@@ -130,12 +135,18 @@ export async function translateLines(lines: SourceLine[], deps: TranslateDeps): 
   const queue = pendingRuns(lines, deps.chunkLines ?? CHUNK_LINES);
   report.chunks = queue.length;
 
-  const ask = async (from: number, to: number, wrongAnswer?: { received: number | null }) => {
+  const ask = async (
+    from: number,
+    to: number,
+    wrongAnswer?: { received: number | null },
+  ) => {
     if (!(await deps.canSpend())) throw new SpendCapReached();
     report.calls++;
     const answer = await deps.translate({
       lines: lines.slice(from, to).map((l) => l.text),
-      before: lines.slice(Math.max(0, from - CONTEXT_LINES), from).map((l) => l.text),
+      before: lines
+        .slice(Math.max(0, from - CONTEXT_LINES), from)
+        .map((l) => l.text),
       after: lines.slice(to, to + CONTEXT_LINES).map((l) => l.text),
       sourceLanguage: deps.sourceLanguage,
       targetLanguage: deps.targetLanguage,
@@ -162,7 +173,11 @@ export async function translateLines(lines: SourceLine[], deps: TranslateDeps): 
     } catch (err) {
       if (err instanceof SpendCapReached) throw err;
       failed(from, to, 1, err);
-      if (err instanceof TranslationAnswerError && err.exhausted && to - from > 1) {
+      if (
+        err instanceof TranslationAnswerError &&
+        err.exhausted &&
+        to - from > 1
+      ) {
         const middle = from + Math.ceil((to - from) / 2);
         await translateRange(from, middle);
         await translateRange(middle, to);
@@ -172,7 +187,10 @@ export async function translateLines(lines: SourceLine[], deps: TranslateDeps): 
         if (!err.retryable) throw err;
         await sleep(deps.retryDelayMs ?? RETRY_DELAY_MS);
       }
-      const wrongAnswer = err instanceof TranslationAnswerError ? { received: err.received } : undefined;
+      const wrongAnswer =
+        err instanceof TranslationAnswerError
+          ? { received: err.received }
+          : undefined;
       try {
         translations = await ask(from, to, wrongAnswer);
       } catch (again) {
@@ -187,7 +205,12 @@ export async function translateLines(lines: SourceLine[], deps: TranslateDeps): 
         throw again;
       }
     }
-    await deps.save(translations.map((text, i) => ({ lineId: lines[from + i]!.lineId, text: text.trim() })));
+    await deps.save(
+      translations.map((text, i) => ({
+        lineId: lines[from + i]!.lineId,
+        text: text.trim(),
+      })),
+    );
     report.translatedLines += to - from;
     await deps.onProgress?.(report.translatedLines, report.totalLines);
   };
@@ -204,7 +227,12 @@ export async function translateLines(lines: SourceLine[], deps: TranslateDeps): 
       }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(deps.concurrency ?? CONCURRENCY, queue.length) }, worker));
+  await Promise.all(
+    Array.from(
+      { length: Math.min(deps.concurrency ?? CONCURRENCY, queue.length) },
+      worker,
+    ),
+  );
 
   if (failure !== null) {
     report.status = "failed";

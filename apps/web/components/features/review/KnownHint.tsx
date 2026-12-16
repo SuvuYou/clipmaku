@@ -22,13 +22,17 @@ export default function KnownHint({ card }: { card: ReviewCard }) {
       {failed ? (
         <span role="alert">Couldn&apos;t save that. Try again.</span>
       ) : (
-        <span>You have answered this one right {card.known_hint.streak} times.</span>
+        <span>
+          You have answered this one right {card.known_hint.streak} times.
+        </span>
       )}
       <Button
         size="sm"
         variant="secondary"
         disabled={mark.isPending || snooze.isPending}
-        onClick={() => mark.mutate({ language: card.word.language, lemma: card.word.lemma })}
+        onClick={() =>
+          mark.mutate({ language: card.word.language, lemma: card.word.lemma })
+        }
       >
         Mark as known
       </Button>
@@ -36,7 +40,9 @@ export default function KnownHint({ card }: { card: ReviewCard }) {
         size="sm"
         variant="ghost"
         disabled={mark.isPending || snooze.isPending}
-        onClick={() => snooze.mutate(card.card_id, { onSuccess: () => setHidden(true) })}
+        onClick={() =>
+          snooze.mutate(card.card_id, { onSuccess: () => setHidden(true) })
+        }
       >
         Not yet
       </Button>

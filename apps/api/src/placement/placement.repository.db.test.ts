@@ -7,7 +7,12 @@ const repo = new PlacementRepository();
 async function seedFrequencies(names: number[] = []) {
   const ranks = Array.from({ length: 10_000 }, (_, i) => i + 1);
   await db.lemmaFrequency.createMany({
-    data: ranks.map((rank) => ({ language: "de", word: `w${rank}`, count: BigInt(20_000 - rank), rank })),
+    data: ranks.map((rank) => ({
+      language: "de",
+      word: `w${rank}`,
+      count: BigInt(20_000 - rank),
+      rank,
+    })),
   });
   await db.dictionaryEntry.createMany({
     data: ranks.map((rank) => ({
@@ -25,7 +30,12 @@ let n = 0;
 async function user() {
   n++;
   return db.user.create({
-    data: { firebaseUid: `place-${n}`, email: `place-${n}@example.com`, nativeLanguage: "uk", learningLanguage: "de" },
+    data: {
+      firebaseUid: `place-${n}`,
+      email: `place-${n}@example.com`,
+      nativeLanguage: "uk",
+      learningLanguage: "de",
+    },
   });
 }
 
@@ -45,7 +55,13 @@ describe("PlacementRepository (Postgres)", () => {
     const bands = await repo.bands("de");
 
     expect(bands.map((b) => [b.from_rank, b.to_rank])).toEqual([
-      [1, 100], [101, 300], [301, 600], [601, 1000], [1001, 2000], [2001, 4000], [4001, 8000],
+      [1, 100],
+      [101, 300],
+      [301, 600],
+      [601, 1000],
+      [1001, 2000],
+      [2001, 4000],
+      [4001, 8000],
     ]);
     expect(bands.every((b) => b.sample.length === 6)).toBe(true);
     expect(bands[0]!.sample).not.toContain("w1");
@@ -59,7 +75,9 @@ describe("PlacementRepository (Postgres)", () => {
 
   it("returns empty bands for a language without a frequency list", async () => {
     const bands = await repo.bands("pt");
-    expect(bands.every((b) => b.sample.length === 0 && b.coverage === 0)).toBe(true);
+    expect(bands.every((b) => b.sample.length === 0 && b.coverage === 0)).toBe(
+      true,
+    );
   });
 
   it("ranks the preview line's words, leaving names and words off the list unranked", async () => {
@@ -76,9 +94,18 @@ describe("PlacementRepository (Postgres)", () => {
       { text: "zeige", rank: null },
       { text: "ich", rank: 3 },
     ]);
-    expect(preview.find((w) => w.text === "Hamburg")).toEqual({ text: "Hamburg", rank: null });
-    expect(preview.find((w) => w.text === "frühstückt.")).toEqual({ text: "frühstückt.", rank: 9000 });
-    expect(preview.find((w) => w.text === "mich")).toEqual({ text: "mich", rank: 3 });
+    expect(preview.find((w) => w.text === "Hamburg")).toEqual({
+      text: "Hamburg",
+      rank: null,
+    });
+    expect(preview.find((w) => w.text === "frühstückt.")).toEqual({
+      text: "frühstückt.",
+      rank: 9000,
+    });
+    expect(preview.find((w) => w.text === "mich")).toEqual({
+      text: "mich",
+      rank: 3,
+    });
     expect(await repo.preview("pt")).toEqual([]);
   });
 
@@ -92,10 +119,18 @@ describe("PlacementRepository (Postgres)", () => {
       w1: "known/placement",
       w1000: "known/placement",
     });
-    expect(await db.vocabularyWord.count({ where: { userId: other.id } })).toBe(0);
+    expect(await db.vocabularyWord.count({ where: { userId: other.id } })).toBe(
+      0,
+    );
 
     await db.vocabularyWord.update({
-      where: { userId_language_lemma: { userId: learner.id, language: "de", lemma: "w900" } },
+      where: {
+        userId_language_lemma: {
+          userId: learner.id,
+          language: "de",
+          lemma: "w900",
+        },
+      },
       data: { savedAt: new Date() },
     });
     expect(await repo.save(learner.id, "de", 300)).toBe(301);
@@ -117,7 +152,9 @@ describe("PlacementRepository (Postgres)", () => {
       { lemma: "w3", status: "learning", statusSource: "save" },
       { lemma: "w4", status: "known", statusSource: "manual" },
     ] as const;
-    await db.vocabularyWord.createMany({ data: own.map((w) => ({ ...w, userId: learner.id, language: "de" })) });
+    await db.vocabularyWord.createMany({
+      data: own.map((w) => ({ ...w, userId: learner.id, language: "de" })),
+    });
 
     expect(await repo.save(learner.id, "de", 100)).toBe(96);
     expect(await statuses(learner.id, ["w1", "w2", "w3", "w4", "w5"])).toEqual({
@@ -128,19 +165,25 @@ describe("PlacementRepository (Postgres)", () => {
       w5: "known/placement",
     });
     await repo.save(learner.id, "de", 0);
-    expect(await db.vocabularyWord.count({ where: { userId: learner.id } })).toBe(4);
+    expect(
+      await db.vocabularyWord.count({ where: { userId: learner.id } }),
+    ).toBe(4);
   });
 
   it("stores the rank every time and the onboarding time once", async () => {
     await seedFrequencies();
     const learner = await user();
     await repo.save(learner.id, "de", 600);
-    const first = await db.user.findUniqueOrThrow({ where: { id: learner.id } });
+    const first = await db.user.findUniqueOrThrow({
+      where: { id: learner.id },
+    });
     expect(first.placementRank).toBe(600);
     expect(first.onboardedAt).not.toBeNull();
 
     await repo.save(learner.id, "de", 2000);
-    const second = await db.user.findUniqueOrThrow({ where: { id: learner.id } });
+    const second = await db.user.findUniqueOrThrow({
+      where: { id: learner.id },
+    });
     expect(second.placementRank).toBe(2000);
     expect(second.onboardedAt).toEqual(first.onboardedAt);
   });

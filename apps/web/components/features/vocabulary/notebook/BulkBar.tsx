@@ -14,7 +14,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useBulkWords, useExportWords } from "@/hooks/useNotebook";
 import StatusItems from "./StatusItems";
 
@@ -37,8 +42,10 @@ export default function BulkBar({
   const exporting = useExportWords();
   const [confirming, setConfirming] = useState(false);
   const busy = bulk.isPending || exporting.isPending;
-  const run = (action: Parameters<typeof bulk.mutate>[0]["action"], after?: () => void) =>
-    bulk.mutate({ ids, action }, { onSuccess: () => (after ?? onDone)() });
+  const run = (
+    action: Parameters<typeof bulk.mutate>[0]["action"],
+    after?: () => void,
+  ) => bulk.mutate({ ids, action }, { onSuccess: () => (after ?? onDone)() });
   return (
     <div
       role="toolbar"
@@ -55,37 +62,68 @@ export default function BulkBar({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top">
-          <StatusItems onPick={(status: WordStatus) => run({ type: "set_status", status })} />
+          <StatusItems
+            onPick={(status: WordStatus) => run({ type: "set_status", status })}
+          />
         </DropdownMenuContent>
       </DropdownMenu>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" disabled={busy || lists.length === 0} title={lists.length === 0 ? "No lists yet" : undefined}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy || lists.length === 0}
+            title={lists.length === 0 ? "No lists yet" : undefined}
+          >
             {lists.length === 0 ? "No lists yet" : "Add to list"}
             <ChevronDown aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top">
           {lists.map((list) => (
-            <DropdownMenuItem key={list.id} onSelect={() => run({ type: "add_to_list", list_id: list.id })}>
+            <DropdownMenuItem
+              key={list.id}
+              onSelect={() => run({ type: "add_to_list", list_id: list.id })}
+            >
               {list.name}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
       {current && (
-        <Button variant="ghost" size="sm" disabled={busy} onClick={() => run({ type: "remove_from_list", list_id: current.id })}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={busy}
+          onClick={() => run({ type: "remove_from_list", list_id: current.id })}
+        >
           Remove from list
         </Button>
       )}
-      <Button variant="ghost" size="sm" disabled={busy} onClick={() => exporting.mutate(ids)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={busy}
+        onClick={() => exporting.mutate(ids)}
+      >
         {exporting.isPending ? "Exporting…" : "Export to Anki"}
       </Button>
-      <Button variant="ghost" size="sm" disabled={busy} className="text-destructive hover:text-destructive" onClick={() => setConfirming(true)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={busy}
+        className="text-destructive hover:text-destructive"
+        onClick={() => setConfirming(true)}
+      >
         Delete
       </Button>
       <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-border" />
-      <Button variant="ghost" size="icon-sm" aria-label="Clear selection" onClick={onClear}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Clear selection"
+        onClick={onClear}
+      >
         <X aria-hidden="true" />
       </Button>
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
@@ -93,7 +131,8 @@ export default function BulkBar({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete {words(ids.length)}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Their saved places, flashcards and list entries go too. This can&apos;t be undone.
+              Their saved places, flashcards and list entries go too. This
+              can&apos;t be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

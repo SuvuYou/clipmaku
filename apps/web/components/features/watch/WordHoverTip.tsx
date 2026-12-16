@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { HOVER_DELAY_MS } from "@/hooks/useHoverTip";
 
 export default function WordHoverTip({
@@ -20,7 +24,12 @@ export default function WordHoverTip({
   const [open, setOpen] = useState(false);
   if (!text) return children;
   return (
-    <Tooltip open={open && !suppressed} onOpenChange={setOpen} delayDuration={HOVER_DELAY_MS} disableHoverableContent>
+    <Tooltip
+      open={open && !suppressed}
+      onOpenChange={setOpen}
+      delayDuration={HOVER_DELAY_MS}
+      disableHoverableContent
+    >
       <TooltipTrigger asChild>{children}</TooltipTrigger>
       <TooltipContent
         side="top"

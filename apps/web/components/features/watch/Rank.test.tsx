@@ -17,7 +17,9 @@ describe("rank colours", () => {
   it("shows each look", () => {
     const { rerender } = render(<Rank rank={312} status="unknown" />);
     expect(screen.getByText("#312")).toHaveClass("text-accent-text");
-    expect(screen.getByTitle("Worth learning: common, not known yet")).toBeInTheDocument();
+    expect(
+      screen.getByTitle("Worth learning: common, not known yet"),
+    ).toBeInTheDocument();
     rerender(<Rank rank={312} status="known" />);
     expect(screen.getByText("#312")).toHaveClass("text-known-text");
     rerender(<Rank rank={9000} status="unknown" />);

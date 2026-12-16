@@ -19,7 +19,12 @@ import { subtitleStyle, wordInkVariables } from "@/lib/watch/subtitle-style";
 import { useClockValue, type PlaybackClock } from "@/lib/watch/playback-clock";
 import { currentWord, wordStarts } from "@/lib/watch/word-timing";
 import { dimmed, FOCUS_FADE, spokenClass } from "@/lib/watch/read-along";
-import { clickGesture, HOVER_DELAY_MS, isShiftEnter, type Gesture } from "@/lib/watch/gestures";
+import {
+  clickGesture,
+  HOVER_DELAY_MS,
+  isShiftEnter,
+  type Gesture,
+} from "@/lib/watch/gestures";
 import GrammarLine from "./GrammarLine";
 import LineToolbar from "./LineToolbar";
 import WordHoverTip from "./WordHoverTip";
@@ -36,7 +41,11 @@ export interface SubtitleWordActions {
   pausedForWord: boolean;
   hoverOpens?: boolean;
   onSelect(target: WordTarget, element: HTMLElement): void;
-  onGesture(gesture: Gesture, target: WordTarget, element: HTMLElement): boolean;
+  onGesture(
+    gesture: Gesture,
+    target: WordTarget,
+    element: HTMLElement,
+  ): boolean;
 }
 
 function SpokenText({ text, style }: { text: string; style: ReadAlongStyle }) {
@@ -52,10 +61,21 @@ function SpokenText({ text, style }: { text: string; style: ReadAlongStyle }) {
   );
 }
 
-function Fade({ style, dim, children }: { style: ReadAlongStyle; dim: boolean; children: React.ReactNode }) {
+function Fade({
+  style,
+  dim,
+  children,
+}: {
+  style: ReadAlongStyle;
+  dim: boolean;
+  children: React.ReactNode;
+}) {
   if (style !== "focus") return children;
   return (
-    <span data-dimmed={dim ? "" : undefined} className={cn(FOCUS_FADE, dim && "opacity-40")}>
+    <span
+      data-dimmed={dim ? "" : undefined}
+      className={cn(FOCUS_FADE, dim && "opacity-40")}
+    >
       {children}
     </span>
   );
@@ -78,7 +98,9 @@ function SubtitleWords({
   tips: ReadonlyMap<string, string> | undefined;
   language: string;
 }) {
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
   if (line.words.length === 0) return line.text;
   const last = line.words.length - 1;
@@ -90,7 +112,11 @@ function SubtitleWords({
       return (
         <Fragment key={word.i}>
           <Fade style={readAlong} dim={dim}>
-            {n === spoken ? <SpokenText text={word.text} style={readAlong} /> : word.text}
+            {n === spoken ? (
+              <SpokenText text={word.text} style={readAlong} />
+            ) : (
+              word.text
+            )}
           </Fade>
           {space}
         </Fragment>
@@ -106,43 +132,58 @@ function SubtitleWords({
     return (
       <Fragment key={word.i}>
         <Fade style={readAlong} dim={dim}>
-        {before}
-        <WordHoverTip word={core} text={tips?.get(lemma)} language={language} suppressed={selected || words.hoverOpens}>
-        <button
-          type="button"
-          data-word=""
-          data-spoken={n === spoken ? "" : undefined}
-          aria-haspopup="dialog"
-          aria-expanded={selected}
-          onClick={(event) => words.onGesture(clickGesture(event), target, event.currentTarget)}
-          onKeyDown={(event) => {
-            if (!isShiftEnter(event)) return;
-            event.preventDefault();
-            words.onGesture("shift_click", target, event.currentTarget);
-          }}
-          onContextMenu={(event) => {
-            if (words.onGesture("right_click", target, event.currentTarget)) event.preventDefault();
-          }}
-          onPointerEnter={(event) => {
-            if (!words.hoverOpens || event.pointerType !== "mouse") return;
-            const element = event.currentTarget;
-            clearTimeout(hoverTimer.current);
-            hoverTimer.current = setTimeout(() => words.onGesture("hover", target, element), HOVER_DELAY_MS);
-          }}
-          onPointerLeave={() => clearTimeout(hoverTimer.current)}
-          className={cn(
-            "pointer-events-auto cursor-pointer rounded-xs px-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
-            !chip && "-mx-1",
-            colour,
-            !chip && !selected && "hover:bg-raised-2",
-            n === spoken && spokenClass(readAlong, "subtitle"),
-            selected && "bg-primary text-primary-foreground",
-          )}
-        >
-          {core}
-        </button>
-        </WordHoverTip>
-        {after}
+          {before}
+          <WordHoverTip
+            word={core}
+            text={tips?.get(lemma)}
+            language={language}
+            suppressed={selected || words.hoverOpens}
+          >
+            <button
+              type="button"
+              data-word=""
+              data-spoken={n === spoken ? "" : undefined}
+              aria-haspopup="dialog"
+              aria-expanded={selected}
+              onClick={(event) =>
+                words.onGesture(
+                  clickGesture(event),
+                  target,
+                  event.currentTarget,
+                )
+              }
+              onKeyDown={(event) => {
+                if (!isShiftEnter(event)) return;
+                event.preventDefault();
+                words.onGesture("shift_click", target, event.currentTarget);
+              }}
+              onContextMenu={(event) => {
+                if (words.onGesture("right_click", target, event.currentTarget))
+                  event.preventDefault();
+              }}
+              onPointerEnter={(event) => {
+                if (!words.hoverOpens || event.pointerType !== "mouse") return;
+                const element = event.currentTarget;
+                clearTimeout(hoverTimer.current);
+                hoverTimer.current = setTimeout(
+                  () => words.onGesture("hover", target, element),
+                  HOVER_DELAY_MS,
+                );
+              }}
+              onPointerLeave={() => clearTimeout(hoverTimer.current)}
+              className={cn(
+                "pointer-events-auto cursor-pointer rounded-xs px-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
+                !chip && "-mx-1",
+                colour,
+                !chip && !selected && "hover:bg-raised-2",
+                n === spoken && spokenClass(readAlong, "subtitle"),
+                selected && "bg-primary text-primary-foreground",
+              )}
+            >
+              {core}
+            </button>
+          </WordHoverTip>
+          {after}
         </Fade>
         {space}
       </Fragment>
@@ -213,9 +254,14 @@ export default function SubtitleLines({
 }) {
   const index = useClockValue(clock, (ms) => activeIndex(lines, ms));
   const breakdown = actions?.breakdown?.index ?? null;
-  const line = (breakdown !== null ? lines.find((l) => l.index === breakdown) : undefined) ?? (index >= 0 ? lines[index] : undefined);
+  const line =
+    (breakdown !== null
+      ? lines.find((l) => l.index === breakdown)
+      : undefined) ?? (index >= 0 ? lines[index] : undefined);
   const starts = useMemo(() => (line ? wordStarts(line) : []), [line]);
-  const spoken = useClockValue(clock, (ms) => (wordTimed ? currentWord(starts, ms) : -1));
+  const spoken = useClockValue(clock, (ms) =>
+    wordTimed ? currentWord(starts, ms) : -1,
+  );
   if (!line) return null;
   const showOriginal = visibility.original !== "hide";
   const showTranslation =
@@ -228,7 +274,9 @@ export default function SubtitleLines({
       data-placement={placement}
       className={cn(
         "pointer-events-none flex flex-col items-center gap-1.5 px-6 text-center @max-[600px]:px-3",
-        placement === "overlay" ? "absolute inset-x-0 bottom-[6%]" : "relative justify-start py-2",
+        placement === "overlay"
+          ? "absolute inset-x-0 bottom-[6%]"
+          : "relative justify-start py-2",
       )}
     >
       {(words.pausedForWord || reading?.paused) && (
@@ -247,25 +295,43 @@ export default function SubtitleLines({
           <div className="group/line pointer-events-auto relative max-w-full">
             {breakdown === line.index && videoId ? (
               <div
-                style={{ fontSize: subtitleStyle(styles.original).fontSize, fontFamily: subtitleStyle(styles.original).fontFamily }}
+                style={{
+                  fontSize: subtitleStyle(styles.original).fontSize,
+                  fontFamily: subtitleStyle(styles.original).fontFamily,
+                }}
                 className="leading-normal font-semibold"
               >
-                <GrammarLine videoId={videoId} index={line.index} language={language} />
+                <GrammarLine
+                  videoId={videoId}
+                  index={line.index}
+                  language={language}
+                />
               </div>
             ) : (
-            <p
-              lang={language}
-              {...blurProps(visibility.original)}
-              style={{ ...subtitleStyle(styles.original), ...wordInkVariables(colours, styles.original) }}
-              className={cn(
-                "rounded-md px-4 py-1 leading-normal",
-                blurClass(visibility.original),
-              )}
-            >
-              <SubtitleText visibility={visibility.original}>
-                <SubtitleWords line={line} words={words} spoken={spoken} readAlong={readAlong} colours={colours} tips={tips} language={language} />
-              </SubtitleText>
-            </p>
+              <p
+                lang={language}
+                {...blurProps(visibility.original)}
+                style={{
+                  ...subtitleStyle(styles.original),
+                  ...wordInkVariables(colours, styles.original),
+                }}
+                className={cn(
+                  "rounded-md px-4 py-1 leading-normal",
+                  blurClass(visibility.original),
+                )}
+              >
+                <SubtitleText visibility={visibility.original}>
+                  <SubtitleWords
+                    line={line}
+                    words={words}
+                    spoken={spoken}
+                    readAlong={readAlong}
+                    colours={colours}
+                    tips={tips}
+                    language={language}
+                  />
+                </SubtitleText>
+              </p>
             )}
             {actions && <LineToolbar line={line} actions={actions} />}
           </div>

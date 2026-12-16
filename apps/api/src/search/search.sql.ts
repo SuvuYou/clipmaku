@@ -58,17 +58,25 @@ export function lemmaForms(userId: string, lemmas: string[]) {
     GROUP BY 1, 2`;
 }
 
-export function searchLines({ userId, query, lemmas, exact, scope, limit, offset }: SearchInput) {
+export function searchLines({
+  userId,
+  query,
+  lemmas,
+  exact,
+  scope,
+  limit,
+  offset,
+}: SearchInput) {
   const german = exact
     ? Prisma.sql`
       SELECT l.id, ${Prisma.raw(/\s/.test(query.trim()) ? "1" : "0")} AS kind FROM lines l JOIN newest n ON n.id = l.track_id
       WHERE l.search_vector @@ phraseto_tsquery('german_all', ${query})
         AND to_tsvector('simple', l.text) @@ phraseto_tsquery('simple', ${query})`
     : lemmas
-    ? Prisma.sql`
+      ? Prisma.sql`
       SELECT l.id, 0 AS kind FROM lines l JOIN newest n ON n.id = l.track_id
       WHERE l.lemmas && ${lemmas}::text[]`
-    : Prisma.sql`
+      : Prisma.sql`
       SELECT l.id, 1 AS kind FROM lines l JOIN newest n ON n.id = l.track_id
       WHERE l.search_vector @@ phraseto_tsquery('german_all', ${query})
       UNION ALL

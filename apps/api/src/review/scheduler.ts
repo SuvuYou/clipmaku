@@ -1,5 +1,13 @@
 import type { CardState, NextDue, ReviewRating } from "@linguastream/contracts";
-import { fsrs, generatorParameters, Rating, type Card as FsrsCard, type FSRS, type Grade, type State } from "ts-fsrs";
+import {
+  fsrs,
+  generatorParameters,
+  Rating,
+  type Card as FsrsCard,
+  type FSRS,
+  type Grade,
+  type State,
+} from "ts-fsrs";
 
 export interface Schedule {
   due: Date;
@@ -13,7 +21,12 @@ export interface Schedule {
   lastReview: Date | null;
 }
 
-const STATES: readonly CardState[] = ["new", "learning", "review", "relearning"];
+const STATES: readonly CardState[] = [
+  "new",
+  "learning",
+  "review",
+  "relearning",
+];
 
 export const DESIRED_RETENTION = 0.9;
 export const MAXIMUM_INTERVAL_DAYS = 3650;
@@ -60,7 +73,9 @@ export class ReviewScheduler {
   }
 
   next(schedule: Schedule, now: Date, rating: ReviewRating): Schedule {
-    return fromFsrs(this.engine.next(toFsrs(schedule), now, rating as Grade).card);
+    return fromFsrs(
+      this.engine.next(toFsrs(schedule), now, rating as Grade).card,
+    );
   }
 
   preview(schedule: Schedule, now: Date): NextDue {

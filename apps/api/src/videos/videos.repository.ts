@@ -30,26 +30,47 @@ export function translationState(
     status: ProcessingStatus;
     language: string;
     lineCount: number;
-    translations: { status: ProcessingStatus; errorCode: string | null; progress: number }[];
+    translations: {
+      status: ProcessingStatus;
+      errorCode: string | null;
+      progress: number;
+    }[];
   } | null,
   nativeLanguage: string,
 ): VideoTranslation {
   if (!track || track.status !== "ready") return null;
-  if (baseLanguage(track.language) === baseLanguage(nativeLanguage)) return null;
+  if (baseLanguage(track.language) === baseLanguage(nativeLanguage))
+    return null;
   const translation = track.translations[0];
-  if (!translation) return { language: nativeLanguage, status: "none", error_code: null, progress: null };
+  if (!translation)
+    return {
+      language: nativeLanguage,
+      status: "none",
+      error_code: null,
+      progress: null,
+    };
   return {
     language: nativeLanguage,
     status: translation.status,
     error_code:
-      translation.status === "failed" ? (TranslationErrorCode.safeParse(translation.errorCode).data ?? "internal") : null,
-    progress: translation.status === "ready" ? null : { done: translation.progress, total: track.lineCount },
+      translation.status === "failed"
+        ? (TranslationErrorCode.safeParse(translation.errorCode).data ??
+          "internal")
+        : null,
+    progress:
+      translation.status === "ready"
+        ? null
+        : { done: translation.progress, total: track.lineCount },
   };
 }
 
 @Injectable()
 export class VideosRepository {
-  async listVideos(userId: string, page: number, search?: string): Promise<LibraryPage> {
+  async listVideos(
+    userId: string,
+    page: number,
+    search?: string,
+  ): Promise<LibraryPage> {
     const where = {
       userId,
       ...(search && {
@@ -59,7 +80,10 @@ export class VideosRepository {
         ],
       }),
     };
-    const owner = await db.user.findUnique({ where: { id: userId }, select: { nativeLanguage: true } });
+    const owner = await db.user.findUnique({
+      where: { id: userId },
+      select: { nativeLanguage: true },
+    });
     const nativeLanguage = owner?.nativeLanguage ?? "";
     const [total, videos] = await db.$transaction([
       db.video.count({ where }),
@@ -93,14 +117,20 @@ export class VideosRepository {
         },
       }),
     ]);
-    const coverage = await this.coverage(userId, videos.map((video) => video.id));
+    const coverage = await this.coverage(
+      userId,
+      videos.map((video) => video.id),
+    );
 
     return {
       page,
       page_size: LIBRARY_PAGE_SIZE,
       total,
       items: videos.map((video) => {
-        const track = video.tracks.find((t) => t.status === "ready") ?? video.tracks[0] ?? null;
+        const track =
+          video.tracks.find((t) => t.status === "ready") ??
+          video.tracks[0] ??
+          null;
         return {
           id: video.id,
           youtube_video_id: video.youtubeVideoId,
@@ -113,23 +143,36 @@ export class VideosRepository {
             status: track.status,
             progress: track.progress,
             error_code:
-              track.status === "failed" ? (ProcessingErrorCode.safeParse(track.errorCode).data ?? "internal") : null,
+              track.status === "failed"
+                ? (ProcessingErrorCode.safeParse(track.errorCode).data ??
+                  "internal")
+                : null,
           },
-          translation: translationState(track && { ...track, lineCount: track._count.lines }, nativeLanguage),
+          translation: translationState(
+            track && { ...track, lineCount: track._count.lines },
+            nativeLanguage,
+          ),
           coverage: coverage.get(video.id) ?? null,
         };
       }),
     };
   }
 
-  private async coverage(userId: string, videoIds: string[]): Promise<Map<string, Coverage>> {
+  private async coverage(
+    userId: string,
+    videoIds: string[],
+  ): Promise<Map<string, Coverage>> {
     if (videoIds.length === 0) return new Map();
-    const rows = await db.$queryRaw<{ videoId: string; status: WordStatus; uses: number }[]>(
-      coverageByVideo(userId, videoIds),
-    );
+    const rows = await db.$queryRaw<
+      { videoId: string; status: WordStatus; uses: number }[]
+    >(coverageByVideo(userId, videoIds));
     const out = new Map<string, Coverage>();
     for (const row of rows) {
-      const coverage = out.get(row.videoId) ?? { known: 0, learning: 0, unknown: 0 };
+      const coverage = out.get(row.videoId) ?? {
+        known: 0,
+        learning: 0,
+        unknown: 0,
+      };
       coverage[coverageGroup(row.status)] += row.uses;
       out.set(row.videoId, coverage);
     }
@@ -155,15 +198,27 @@ export class VideosRepository {
             isAutoCaptions: true,
             status: true,
             _count: { select: { lines: true } },
-            translations: { select: { id: true, language: true, status: true, errorCode: true, progress: true } },
+            translations: {
+              select: {
+                id: true,
+                language: true,
+                status: true,
+                errorCode: true,
+                progress: true,
+              },
+            },
           },
         },
       },
     });
     if (!video) return null;
 
-    const track = video.tracks.find((t) => t.status === "ready") ?? video.tracks[0] ?? null;
-    const native = track?.translations.filter((t) => t.language === video.user.nativeLanguage) ?? [];
+    const track =
+      video.tracks.find((t) => t.status === "ready") ?? video.tracks[0] ?? null;
+    const native =
+      track?.translations.filter(
+        (t) => t.language === video.user.nativeLanguage,
+      ) ?? [];
     const translation = native.find((t) => t.status === "ready") ?? null;
 
     return {
@@ -185,14 +240,21 @@ export class VideosRepository {
         },
         translation_language: translation?.language ?? null,
         translation: translationState(
-          track && { ...track, lineCount: track._count.lines, translations: native },
+          track && {
+            ...track,
+            lineCount: track._count.lines,
+            translations: native,
+          },
           video.user.nativeLanguage,
         ),
       },
     };
   }
 
-  async markTranslationPending(trackId: string, language: string): Promise<void> {
+  async markTranslationPending(
+    trackId: string,
+    language: string,
+  ): Promise<void> {
     await db.trackTranslation.upsert({
       where: { trackId_language: { trackId, language } },
       create: { trackId, language, status: "pending" },
@@ -201,11 +263,18 @@ export class VideosRepository {
   }
 
   async deleteVideo(userId: string, videoId: string): Promise<boolean> {
-    const { count } = await db.video.deleteMany({ where: { id: videoId, userId } });
+    const { count } = await db.video.deleteMany({
+      where: { id: videoId, userId },
+    });
     return count > 0;
   }
 
-  async linesInWindow(trackId: string, translationId: string | null, fromMs: number, toMs: number): Promise<Line[]> {
+  async linesInWindow(
+    trackId: string,
+    translationId: string | null,
+    fromMs: number,
+    toMs: number,
+  ): Promise<Line[]> {
     const lines = await db.line.findMany({
       where: { trackId, startMs: { gte: fromMs, lt: toMs } },
       orderBy: { index: "asc" },
@@ -215,7 +284,9 @@ export class VideosRepository {
         endMs: true,
         text: true,
         words: true,
-        translations: translationId ? { where: { translationId }, select: { text: true } } : false,
+        translations: translationId
+          ? { where: { translationId }, select: { text: true } }
+          : false,
       },
     });
     return lines.map((line) => ({
@@ -224,12 +295,14 @@ export class VideosRepository {
       end_ms: line.endMs,
       text: line.text,
       translation: line.translations?.[0]?.text ?? null,
-      words: ((line.words as unknown as StoredWord[] | null) ?? []).map((word) => ({
-        i: word.i,
-        text: word.text,
-        lemma: vocabularyLemma(word),
-        start_ms: word.start_ms,
-      })),
+      words: ((line.words as unknown as StoredWord[] | null) ?? []).map(
+        (word) => ({
+          i: word.i,
+          text: word.text,
+          lemma: vocabularyLemma(word),
+          start_ms: word.start_ms,
+        }),
+      ),
     }));
   }
 }

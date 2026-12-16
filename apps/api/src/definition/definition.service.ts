@@ -1,4 +1,9 @@
-import { BadGatewayException, Inject, Injectable, Logger } from "@nestjs/common";
+import {
+  BadGatewayException,
+  Inject,
+  Injectable,
+  Logger,
+} from "@nestjs/common";
 import {
   type ApiError,
   type RequestQuery,
@@ -6,7 +11,11 @@ import {
   type getWordDefinitionRoute,
 } from "@linguastream/contracts";
 import { GeminiClient } from "../ai/gemini.client";
-import { definitionInstruction, definitionMessage, parseDefinition } from "../ai/prompts/definition";
+import {
+  definitionInstruction,
+  definitionMessage,
+  parseDefinition,
+} from "../ai/prompts/definition";
 import { UsageService } from "../usage/usage.service";
 import { UsersRepository } from "../users/users.repository";
 
@@ -26,9 +35,14 @@ export class DefinitionService {
     @Inject(UsersRepository) private readonly users: UsersRepository,
   ) {}
 
-  async define(userId: string, query: DefinitionQuery): Promise<WordDefinition> {
+  async define(
+    userId: string,
+    query: DefinitionQuery,
+  ): Promise<WordDefinition> {
     await this.usage.startAiCall(userId, "ai_definition");
-    const answerLanguage = (await this.users.findProfile(userId))?.nativeLanguage ?? FALLBACK_LANGUAGE;
+    const answerLanguage =
+      (await this.users.findProfile(userId))?.nativeLanguage ??
+      FALLBACK_LANGUAGE;
     let text: string;
     try {
       text = await this.gemini.generateText(definitionMessage(query), {

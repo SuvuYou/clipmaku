@@ -51,6 +51,9 @@ export type LineGrammar = z.infer<typeof LineGrammar>;
 export const getLineGrammarRoute = defineRoute({
   method: "GET",
   path: "/api/videos/:videoId/lines/:index/grammar",
-  params: z.object({ videoId: z.uuid(), index: z.coerce.number().int().nonnegative() }),
+  params: z.object({
+    videoId: z.uuid(),
+    index: z.coerce.number().int().nonnegative(),
+  }),
   response: LineGrammar,
 });

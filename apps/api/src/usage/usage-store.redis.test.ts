@@ -5,7 +5,10 @@ function testRedisUrl(): string {
   const url = process.env.TEST_REDIS_URL;
   if (!url) throw new Error("TEST_REDIS_URL is not set (see .env.example).");
   const db = new URL(url).pathname.slice(1);
-  if (!db || db === "0") throw new Error("TEST_REDIS_URL must name a Redis database other than 0, e.g. redis://localhost:6379/15");
+  if (!db || db === "0")
+    throw new Error(
+      "TEST_REDIS_URL must name a Redis database other than 0, e.g. redis://localhost:6379/15",
+    );
   return url;
 }
 
@@ -32,7 +35,9 @@ describe("UsageStore (Redis)", () => {
   });
 
   it("never lets concurrent additions pass the limit", async () => {
-    const results = await Promise.all(Array.from({ length: 50 }, () => store.addWithin("c", 30, 1000, 60)));
+    const results = await Promise.all(
+      Array.from({ length: 50 }, () => store.addWithin("c", 30, 1000, 60)),
+    );
     expect(results.filter((r) => r !== null)).toHaveLength(33);
     expect(await store.get("c")).toBe(990);
   });

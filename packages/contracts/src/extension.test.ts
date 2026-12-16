@@ -10,13 +10,27 @@ import {
 
 describe("extension sign-in routes", () => {
   it("are POST /api/extension/code and /api/extension/token", () => {
-    expect([createExtensionCodeRoute.method, createExtensionCodeRoute.path]).toEqual(["POST", "/api/extension/code"]);
-    expect([exchangeExtensionCodeRoute.method, exchangeExtensionCodeRoute.path]).toEqual(["POST", "/api/extension/token"]);
+    expect([
+      createExtensionCodeRoute.method,
+      createExtensionCodeRoute.path,
+    ]).toEqual(["POST", "/api/extension/code"]);
+    expect([
+      exchangeExtensionCodeRoute.method,
+      exchangeExtensionCodeRoute.path,
+    ]).toEqual(["POST", "/api/extension/token"]);
   });
 
   it("require an ISO expiry on the code", () => {
-    expect(ExtensionCode.safeParse({ code: "c", expires_at: "2026-11-26T12:00:00.000Z" }).success).toBe(true);
-    expect(ExtensionCode.safeParse({ code: "c", expires_at: "in two minutes" }).success).toBe(false);
+    expect(
+      ExtensionCode.safeParse({
+        code: "c",
+        expires_at: "2026-11-26T12:00:00.000Z",
+      }).success,
+    ).toBe(true);
+    expect(
+      ExtensionCode.safeParse({ code: "c", expires_at: "in two minutes" })
+        .success,
+    ).toBe(false);
   });
 
   it("caps the code's length", () => {
@@ -29,10 +43,29 @@ describe("extension sign-in routes", () => {
 
 describe("messages from our page to the extension", () => {
   it("asks to send the embed's video and reads the result", () => {
-    expect(SendEmbedRequest.safeParse({ type: "send-embed", youtube_video_id: "4Ja5iJtYOPw" }).success).toBe(true);
-    expect(SendEmbedRequest.safeParse({ type: "send-embed", youtube_video_id: "<script>" }).success).toBe(false);
-    expect(SendEmbedResult.parse({ state: "sent", video_id: "v1" })).toEqual({ state: "sent", video_id: "v1" });
+    expect(
+      SendEmbedRequest.safeParse({
+        type: "send-embed",
+        youtube_video_id: "4Ja5iJtYOPw",
+      }).success,
+    ).toBe(true);
+    expect(
+      SendEmbedRequest.safeParse({
+        type: "send-embed",
+        youtube_video_id: "<script>",
+      }).success,
+    ).toBe(false);
+    expect(SendEmbedResult.parse({ state: "sent", video_id: "v1" })).toEqual({
+      state: "sent",
+      video_id: "v1",
+    });
     expect(SendEmbedResult.safeParse({ state: "idle" }).success).toBe(false);
-    expect(ExtensionPong.parse({ installed: true, signed_in: false, version: "0.2.0" }).signed_in).toBe(false);
+    expect(
+      ExtensionPong.parse({
+        installed: true,
+        signed_in: false,
+        version: "0.2.0",
+      }).signed_in,
+    ).toBe(false);
   });
 });

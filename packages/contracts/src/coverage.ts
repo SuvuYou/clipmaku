@@ -34,7 +34,9 @@ export function coverageGroup(status: WordStatus): CoverageGroup {
   return status;
 }
 
-export function coverageOf(words: readonly Pick<PackWord, "count" | "status">[]): Coverage {
+export function coverageOf(
+  words: readonly Pick<PackWord, "count" | "status">[],
+): Coverage {
   const coverage: Coverage = { known: 0, learning: 0, unknown: 0 };
   for (const word of words) coverage[coverageGroup(word.status)] += word.count;
   return coverage;
@@ -51,7 +53,9 @@ export interface RankBand<W> {
   words: W[];
 }
 
-export function rankBands<W extends Pick<PackWord, "rank" | "count" | "lemma">>(words: readonly W[]): RankBand<W>[] {
+export function rankBands<W extends Pick<PackWord, "rank" | "count" | "lemma">>(
+  words: readonly W[],
+): RankBand<W>[] {
   const bands = new Map<number, RankBand<W>>();
   const unranked: W[] = [];
   for (const word of words) {
@@ -63,9 +67,11 @@ export function rankBands<W extends Pick<PackWord, "rank" | "count" | "lemma">>(
       bands.set(from, band);
     }
   }
-  const byUse = (a: W, b: W) => b.count - a.count || a.lemma.localeCompare(b.lemma);
+  const byUse = (a: W, b: W) =>
+    b.count - a.count || a.lemma.localeCompare(b.lemma);
   const out = [...bands.values()].sort((a, b) => a.from! - b.from!);
   for (const band of out) band.words.sort(byUse);
-  if (unranked.length > 0) out.push({ from: null, to: null, words: unranked.sort(byUse) });
+  if (unranked.length > 0)
+    out.push({ from: null, to: null, words: unranked.sort(byUse) });
   return out;
 }

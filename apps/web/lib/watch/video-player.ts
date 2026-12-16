@@ -50,7 +50,11 @@ async function captionLanguages(player: CaptionsApi): Promise<string[] | null> {
   while (Date.now() < end) {
     const list = player.getOption?.("captions", "tracklist");
     if (Array.isArray(list) && list.length > 0)
-      return list.map((track: { languageCode?: unknown }) => String(track.languageCode ?? "")).filter(Boolean);
+      return list
+        .map((track: { languageCode?: unknown }) =>
+          String(track.languageCode ?? ""),
+        )
+        .filter(Boolean);
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
   return null;
@@ -73,7 +77,11 @@ function loadYouTubeApi(): Promise<void> {
   return apiReady;
 }
 
-const YOUTUBE_HOSTS = ["https://www.youtube.com", "https://i.ytimg.com", "https://www.google.com"];
+const YOUTUBE_HOSTS = [
+  "https://www.youtube.com",
+  "https://i.ytimg.com",
+  "https://www.google.com",
+];
 
 export function preloadYouTube() {
   for (const host of YOUTUBE_HOSTS) preconnect(host);
@@ -123,7 +131,11 @@ export const youtubePlayerFactory: VideoPlayerFactory = async (
     unMute: () => player.unMute(),
     destroy: () => player.destroy(),
     videoInfo: () => {
-      const data = (player as unknown as { getVideoData(): { title?: string; author?: string } }).getVideoData();
+      const data = (
+        player as unknown as {
+          getVideoData(): { title?: string; author?: string };
+        }
+      ).getVideoData();
       return { title: data.title ?? "", author: data.author ?? "" };
     },
     captionLanguages: () => captionLanguages(player as unknown as CaptionsApi),

@@ -44,16 +44,18 @@ export const TRANSLATION_RETRYABLE: Record<TranslationErrorCode, boolean> = {
   spend_cap: false,
 };
 
-export const TRANSLATION_FAILURE_MESSAGES: Record<TranslationErrorCode, string> =
-  {
-    provider_unavailable:
-      "The translation service (Gemini) didn't answer. Try again in a few minutes.",
-    invalid_answer:
-      "The translation service gave answers we couldn't use. Try again.",
-    spend_cap:
-      "This month's AI budget is used up. Translation works again next month.",
-    internal: "Something went wrong on our side. Try again.",
-  };
+export const TRANSLATION_FAILURE_MESSAGES: Record<
+  TranslationErrorCode,
+  string
+> = {
+  provider_unavailable:
+    "The translation service (Gemini) didn't answer. Try again in a few minutes.",
+  invalid_answer:
+    "The translation service gave answers we couldn't use. Try again.",
+  spend_cap:
+    "This month's AI budget is used up. Translation works again next month.",
+  internal: "Something went wrong on our side. Try again.",
+};
 
 export const RETRYABLE: Record<ProcessingErrorCode, boolean> = {
   internal: true,

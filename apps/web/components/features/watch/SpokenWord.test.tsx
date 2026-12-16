@@ -1,4 +1,8 @@
-import { DEFAULT_PREFERENCES, type Line, type VideoDetail } from "@linguastream/contracts";
+import {
+  DEFAULT_PREFERENCES,
+  type Line,
+  type VideoDetail,
+} from "@linguastream/contracts";
 import { act, render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -39,7 +43,13 @@ const VIDEO = {
   channel_name: null,
   duration_ms: 10_000,
   language: "de",
-  track: { id: "t1", language: "de", is_auto_captions: true, status: "ready", line_count: 2 },
+  track: {
+    id: "t1",
+    language: "de",
+    is_auto_captions: true,
+    status: "ready",
+    line_count: 2,
+  },
   translation_language: "en",
   translation: null,
 } as VideoDetail;
@@ -48,9 +58,16 @@ const SHOWN = { original: "show", translation: "show" } as const;
 const COLOURS = DEFAULT_PREFERENCES.word_colours;
 const STYLES = DEFAULT_PREFERENCES.subtitle_style;
 
-const words = { statuses: undefined, selected: null, pausedForWord: false, onSelect: vi.fn(), onGesture: vi.fn(() => true) };
+const words = {
+  statuses: undefined,
+  selected: null,
+  pausedForWord: false,
+  onSelect: vi.fn(),
+  onGesture: vi.fn(() => true),
+};
 
-const spokenIn = (root: ParentNode) => [...root.querySelectorAll("[data-spoken]")].map((el) => el.textContent);
+const spokenIn = (root: ParentNode) =>
+  [...root.querySelectorAll("[data-spoken]")].map((el) => el.textContent);
 
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
@@ -60,7 +77,17 @@ describe("current spoken word", () => {
   it("follows the clock in the video subtitles", () => {
     const clock = createPlaybackClock(1100);
     const { container } = render(
-      <SubtitleLines lines={LINES} clock={clock} language="de" translationLanguage="en" visibility={SHOWN} words={words} wordTimed colours={COLOURS} styles={STYLES} />,
+      <SubtitleLines
+        lines={LINES}
+        clock={clock}
+        language="de"
+        translationLanguage="en"
+        visibility={SHOWN}
+        words={words}
+        wordTimed
+        colours={COLOURS}
+        styles={STYLES}
+      />,
     );
     expect(spokenIn(container)).toEqual(["Wir"]);
     act(() => clock.set(1750));
@@ -74,7 +101,17 @@ describe("current spoken word", () => {
   it("estimates words that share a start in the subtitles", () => {
     const clock = createPlaybackClock(3000);
     const { container } = render(
-      <SubtitleLines lines={LINES} clock={clock} language="de" translationLanguage="en" visibility={SHOWN} words={words} wordTimed colours={COLOURS} styles={STYLES} />,
+      <SubtitleLines
+        lines={LINES}
+        clock={clock}
+        language="de"
+        translationLanguage="en"
+        visibility={SHOWN}
+        words={words}
+        wordTimed
+        colours={COLOURS}
+        styles={STYLES}
+      />,
     );
     expect(spokenIn(container)).toEqual(["Alles"]);
     act(() => clock.set(3700));
@@ -99,7 +136,8 @@ describe("current spoken word", () => {
         />
       </TooltipProvider>,
     );
-    const list = screen.getByRole("button", { name: /Wir fangen an/ }).parentElement!.parentElement!;
+    const list = screen.getByRole("button", { name: /Wir fangen an/ })
+      .parentElement!.parentElement!;
     expect(spokenIn(list)).toEqual(["fangen"]);
     act(() => clock.set(2500));
     expect(spokenIn(list)).toEqual([]);
@@ -110,7 +148,17 @@ describe("current spoken word", () => {
   it("marks nothing on a video with hand-made captions", () => {
     const clock = createPlaybackClock(1400);
     const { container } = render(
-      <SubtitleLines lines={LINES} clock={clock} language="de" translationLanguage="en" visibility={SHOWN} words={words} wordTimed={false} colours={COLOURS} styles={STYLES} />,
+      <SubtitleLines
+        lines={LINES}
+        clock={clock}
+        language="de"
+        translationLanguage="en"
+        visibility={SHOWN}
+        words={words}
+        wordTimed={false}
+        colours={COLOURS}
+        styles={STYLES}
+      />,
     );
     expect(spokenIn(container)).toEqual([]);
     render(
@@ -147,41 +195,92 @@ describe("current spoken word", () => {
         styles={STYLES}
       />,
     );
-    expect(container.querySelector("[data-blurred] [data-spoken]")).toHaveTextContent("Wir");
+    expect(
+      container.querySelector("[data-blurred] [data-spoken]"),
+    ).toHaveTextContent("Wir");
   });
 
   it("draws the spoken word in the chosen read-along style", () => {
     const clock = createPlaybackClock(1400);
     const statuses = new Map([["anfangen", "unknown" as const]]);
-    const props = { lines: LINES, clock, language: "de", translationLanguage: "en", visibility: SHOWN, wordTimed: true, colours: COLOURS, styles: STYLES };
-    const { rerender } = render(<SubtitleLines {...props} words={{ ...words, statuses }} />);
+    const props = {
+      lines: LINES,
+      clock,
+      language: "de",
+      translationLanguage: "en",
+      visibility: SHOWN,
+      wordTimed: true,
+      colours: COLOURS,
+      styles: STYLES,
+    };
+    const { rerender } = render(
+      <SubtitleLines {...props} words={{ ...words, statuses }} />,
+    );
     const fangen = () => screen.getByRole("button", { name: "fangen" });
     expect(fangen()).toHaveClass("underline", "bg-unknown");
 
-    rerender(<SubtitleLines {...props} words={{ ...words, statuses }} readAlong="highlighter" />);
+    rerender(
+      <SubtitleLines
+        {...props}
+        words={{ ...words, statuses }}
+        readAlong="highlighter"
+      />,
+    );
     expect(fangen()).toHaveClass("bg-(color:--spoken)/25", "text-inherit");
     expect(fangen()).not.toHaveClass("bg-unknown", "underline");
 
-    rerender(<SubtitleLines {...props} words={{ ...words, statuses }} readAlong="fill" />);
+    rerender(
+      <SubtitleLines
+        {...props}
+        words={{ ...words, statuses }}
+        readAlong="fill"
+      />,
+    );
     expect(fangen()).toHaveClass("text-(color:--spoken)", "bg-transparent");
     expect(fangen()).not.toHaveClass("text-unknown-ink");
 
-    rerender(<SubtitleLines {...props} words={{ ...words, statuses, selected: { index: 0, i: 1, lemma: "anfangen" } }} readAlong="fill" />);
+    rerender(
+      <SubtitleLines
+        {...props}
+        words={{
+          ...words,
+          statuses,
+          selected: { index: 0, i: 1, lemma: "anfangen" },
+        }}
+        readAlong="fill"
+      />,
+    );
     expect(fangen()).toHaveClass("bg-primary", "text-primary-foreground");
   });
 
   it("dims the other words of the line in focus style, once a word is spoken", () => {
     const clock = createPlaybackClock(900);
     const { container } = render(
-      <SubtitleLines lines={LINES} clock={clock} language="de" translationLanguage="en" visibility={SHOWN} words={words} wordTimed readAlong="focus" colours={COLOURS} styles={STYLES} />,
+      <SubtitleLines
+        lines={LINES}
+        clock={clock}
+        language="de"
+        translationLanguage="en"
+        visibility={SHOWN}
+        words={words}
+        wordTimed
+        readAlong="focus"
+        colours={COLOURS}
+        styles={STYLES}
+      />,
     );
-    const dimmedIn = () => [...container.querySelectorAll("[data-dimmed]")].map((el) => el.textContent);
+    const dimmedIn = () =>
+      [...container.querySelectorAll("[data-dimmed]")].map(
+        (el) => el.textContent,
+      );
     act(() => clock.set(1000));
     expect(dimmedIn()).toEqual(["fangen", "an."]);
     expect(spokenIn(container)).toEqual(["Wir"]);
     act(() => clock.set(1750));
     expect(dimmedIn()).toEqual(["Wir", "fangen"]);
-    expect(container.querySelector("[data-spoken]")).not.toHaveClass("underline");
+    expect(container.querySelector("[data-spoken]")).not.toHaveClass(
+      "underline",
+    );
   });
 
   it("uses the same style in the transcript's current line", () => {
@@ -205,11 +304,14 @@ describe("current spoken word", () => {
     );
     const current = screen.getByRole("button", { name: /Wir fangen an/ });
     expect(current.querySelector("[data-spoken]")).toHaveTextContent("fangen");
-    expect([...current.querySelectorAll("[data-dimmed]")].map((el) => el.textContent)).toEqual(["Wir", "an", "."]);
+    expect(
+      [...current.querySelectorAll("[data-dimmed]")].map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["Wir", "an", "."]);
     const next = screen.getByRole("button", { name: /Alles klar/ });
     expect(next.querySelector("[data-dimmed]")).toBeNull();
   });
-
 });
 
 describe("word colours on the video and in the transcript", () => {
@@ -234,8 +336,13 @@ describe("word colours on the video and in the transcript", () => {
         styles={STYLES}
       />,
     );
-    expect(screen.getByRole("button", { name: "Wir" })).not.toHaveClass("bg-known");
-    expect(screen.getByRole("button", { name: "fangen" })).toHaveClass("bg-unknown", "text-unknown-ink");
+    expect(screen.getByRole("button", { name: "Wir" })).not.toHaveClass(
+      "bg-known",
+    );
+    expect(screen.getByRole("button", { name: "fangen" })).toHaveClass(
+      "bg-unknown",
+      "text-unknown-ink",
+    );
 
     rerender(
       <SubtitleLines
@@ -250,19 +357,41 @@ describe("word colours on the video and in the transcript", () => {
         styles={STYLES}
       />,
     );
-    expect(screen.getByRole("button", { name: "Wir" })).toHaveClass("text-known-text");
-    expect(screen.getByRole("button", { name: "fangen" })).toHaveClass("text-unknown-text");
-    expect(screen.getByRole("button", { name: "fangen" })).not.toHaveClass("bg-unknown");
+    expect(screen.getByRole("button", { name: "Wir" })).toHaveClass(
+      "text-known-text",
+    );
+    expect(screen.getByRole("button", { name: "fangen" })).toHaveClass(
+      "text-unknown-text",
+    );
+    expect(screen.getByRole("button", { name: "fangen" })).not.toHaveClass(
+      "bg-unknown",
+    );
   });
 
   it("draws each line with its stored style", () => {
     const clock = createPlaybackClock(1100);
     const styles = {
-      original: { ...STYLES.original, size: 40, font: "lexend" as const, colour: "butter" as const, outline: "outline" as const },
+      original: {
+        ...STYLES.original,
+        size: 40,
+        font: "lexend" as const,
+        colour: "butter" as const,
+        outline: "outline" as const,
+      },
       translation: { ...STYLES.translation, background_opacity: 0 },
     };
     const { container } = render(
-      <SubtitleLines lines={LINES} clock={clock} language="de" translationLanguage="en" visibility={SHOWN} words={words} wordTimed colours={COLOURS} styles={styles} />,
+      <SubtitleLines
+        lines={LINES}
+        clock={clock}
+        language="de"
+        translationLanguage="en"
+        visibility={SHOWN}
+        words={words}
+        wordTimed
+        colours={COLOURS}
+        styles={styles}
+      />,
     );
     const original = container.querySelector('p[lang="de"]') as HTMLElement;
     const translation = container.querySelector('p[lang="en"]') as HTMLElement;
@@ -292,15 +421,20 @@ describe("word colours on the video and in the transcript", () => {
       </TooltipProvider>
     );
     const { container, rerender } = render(panel());
-    const list = () => container.querySelector("[data-text-size]") as HTMLElement;
+    const list = () =>
+      container.querySelector("[data-text-size]") as HTMLElement;
     expect(list().dataset.textSize).toBe("m");
     expect(list().style.getPropertyValue("--transcript-text")).toBe("13px");
     rerender(panel("l"));
     expect(list().style.getPropertyValue("--transcript-text")).toBe("15px");
-    expect(list().style.getPropertyValue("--transcript-translation")).toBe("13px");
+    expect(list().style.getPropertyValue("--transcript-translation")).toBe(
+      "13px",
+    );
     rerender(panel("s"));
     expect(list().style.getPropertyValue("--transcript-text")).toBe("12px");
-    expect(screen.getByText("We begin.").closest("span[lang]")).toHaveClass("text-[length:var(--transcript-translation,11.5px)]");
+    expect(screen.getByText("We begin.").closest("span[lang]")).toHaveClass(
+      "text-[length:var(--transcript-translation,11.5px)]",
+    );
   });
 
   it("uses text colour in the transcript for the statuses that are on", () => {
@@ -315,7 +449,11 @@ describe("word colours on the video and in the transcript", () => {
           followKey={0}
           visibility={SHOWN}
           statuses={statuses}
-          colours={{ ...COLOURS, unknown: { on: false, swatch: "coral" }, known: { on: true, swatch: "lime" } }}
+          colours={{
+            ...COLOURS,
+            unknown: { on: false, swatch: "coral" },
+            known: { on: true, swatch: "lime" },
+          }}
           markSpoken
           onSeek={vi.fn()}
         />

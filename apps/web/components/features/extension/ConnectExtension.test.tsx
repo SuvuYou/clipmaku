@@ -16,7 +16,9 @@ function mockCodeRoute(status = 201) {
     status === 201
       ? { code: "one-time-code", expires_at: "2026-11-26T12:02:00.000Z" }
       : { error: status === 401 ? "Unauthorized" : "Internal server error" };
-  const fetchMock = vi.fn(async () => new Response(JSON.stringify(body), { status }));
+  const fetchMock = vi.fn(
+    async () => new Response(JSON.stringify(body), { status }),
+  );
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
@@ -24,10 +26,12 @@ function mockCodeRoute(status = 201) {
 function mockExtension(response: unknown, lastError?: { message: string }) {
   const runtime = {
     lastError: undefined as { message: string } | undefined,
-    sendMessage: vi.fn((_id: string, _msg: unknown, callback: (res: unknown) => void) => {
-      runtime.lastError = lastError;
-      callback(response);
-    }),
+    sendMessage: vi.fn(
+      (_id: string, _msg: unknown, callback: (res: unknown) => void) => {
+        runtime.lastError = lastError;
+        callback(response);
+      },
+    ),
   };
   vi.stubGlobal("chrome", { runtime });
   return runtime;
@@ -52,10 +56,15 @@ describe("ConnectExtension", () => {
 
     expect(await screen.findByText(/extension connected/i)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith("/api/extension/code", { method: "POST" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/extension/code", {
+      method: "POST",
+    });
     expect(runtime.sendMessage).toHaveBeenCalledTimes(1);
     expect(runtime.sendMessage.mock.calls[0]![0]).toBe(EXTENSION_ID);
-    expect(runtime.sendMessage.mock.calls[0]![1]).toEqual({ type: "connect", code: "one-time-code" });
+    expect(runtime.sendMessage.mock.calls[0]![1]).toEqual({
+      type: "connect",
+      code: "one-time-code",
+    });
   });
 
   it("says the extension isn't installed when the page can't reach it", async () => {
@@ -68,7 +77,9 @@ describe("ConnectExtension", () => {
 
   it("says the extension isn't installed when Chrome reports no receiver", async () => {
     mockCodeRoute();
-    mockExtension(undefined, { message: "Could not establish connection. Receiving end does not exist." });
+    mockExtension(undefined, {
+      message: "Could not establish connection. Receiving end does not exist.",
+    });
 
     render(<ConnectExtension />);
 
@@ -82,8 +93,12 @@ describe("ConnectExtension", () => {
     render(<ConnectExtension />);
     expect(await screen.findByText(/couldn't connect/i)).toBeInTheDocument();
 
-    runtime.sendMessage.mockImplementation((_id, _msg, callback) => callback({ ok: true }));
-    await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
+    runtime.sendMessage.mockImplementation((_id, _msg, callback) =>
+      callback({ ok: true }),
+    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByText(/extension connected/i)).toBeInTheDocument();
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
@@ -96,9 +111,13 @@ describe("ConnectExtension", () => {
     render(<ConnectExtension />);
 
     await waitFor(() =>
-      expect(replaceMock).toHaveBeenCalledWith("/auth/signin?next=%2Fextension%2Fconnect"),
+      expect(replaceMock).toHaveBeenCalledWith(
+        "/auth/signin?next=%2Fextension%2Fconnect",
+      ),
     );
-    expect(fetchMock).toHaveBeenCalledWith("/api/auth/session", { method: "DELETE" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/session", {
+      method: "DELETE",
+    });
     expect(runtime.sendMessage).not.toHaveBeenCalled();
   });
 
@@ -108,17 +127,26 @@ describe("ConnectExtension", () => {
 
     render(<ConnectExtension />);
 
-    expect(await screen.findByText(/server isn't reachable/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(
+      await screen.findByText(/server isn't reachable/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Try again" }),
+    ).toBeInTheDocument();
     expect(replaceMock).not.toHaveBeenCalled();
   });
 
   it("says the server isn't reachable when the request can't be sent", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))),
+    );
     mockExtension({ ok: true });
 
     render(<ConnectExtension />);
 
-    expect(await screen.findByText(/server isn't reachable/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/server isn't reachable/i),
+    ).toBeInTheDocument();
   });
 });

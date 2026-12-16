@@ -16,7 +16,10 @@ describe("withViewTransition", () => {
   it("runs the update inside a view transition", () => {
     const update = vi.fn();
     const start = vi.fn((callback: () => void) => callback());
-    Object.defineProperty(document, "startViewTransition", { value: start, configurable: true });
+    Object.defineProperty(document, "startViewTransition", {
+      value: start,
+      configurable: true,
+    });
     withViewTransition(update);
     expect(start).toHaveBeenCalledTimes(1);
     expect(update).toHaveBeenCalledTimes(1);
@@ -25,8 +28,13 @@ describe("withViewTransition", () => {
   it("skips the animation when reduced motion is asked for", () => {
     const update = vi.fn();
     const start = vi.fn();
-    Object.defineProperty(document, "startViewTransition", { value: start, configurable: true });
-    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+    Object.defineProperty(document, "startViewTransition", {
+      value: start,
+      configurable: true,
+    });
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("reduce"),
+    }));
     withViewTransition(update);
     expect(start).not.toHaveBeenCalled();
     expect(update).toHaveBeenCalledTimes(1);

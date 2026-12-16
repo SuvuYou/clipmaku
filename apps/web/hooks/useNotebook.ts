@@ -13,7 +13,13 @@ import {
   setWordStatusRoute,
   type SetWordStatus,
 } from "@linguastream/contracts";
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiDownload, apiRequest } from "@/lib/api/client";
 import { saveFile } from "@/lib/vocabulary/download";
@@ -51,9 +57,13 @@ export function useNotebook(filters: NotebookFilters) {
 export function useVideoSearch(search: string, enabled: boolean) {
   return useInfiniteQuery({
     queryKey: ["video-picker", search],
-    queryFn: ({ pageParam }) => apiRequest(listVideosRoute, { query: { page: pageParam, q: search || undefined } }),
+    queryFn: ({ pageParam }) =>
+      apiRequest(listVideosRoute, {
+        query: { page: pageParam, q: search || undefined },
+      }),
     initialPageParam: 0,
-    getNextPageParam: (last) => ((last.page + 1) * last.page_size < last.total ? last.page + 1 : undefined),
+    getNextPageParam: (last) =>
+      (last.page + 1) * last.page_size < last.total ? last.page + 1 : undefined,
     enabled,
     staleTime: 60_000,
   });
@@ -62,7 +72,16 @@ export function useVideoSearch(search: string, enabled: boolean) {
 function useRefreshWords() {
   const queryClient = useQueryClient();
   return () => {
-    for (const key of [[NOTEBOOK_KEY], ["vocabulary-word"], ["word-pack"], ["word-lookup"], ["word-connections"], ["library-search"], ["lists"], reviewQueueKey])
+    for (const key of [
+      [NOTEBOOK_KEY],
+      ["vocabulary-word"],
+      ["word-pack"],
+      ["word-lookup"],
+      ["word-connections"],
+      ["library-search"],
+      ["lists"],
+      reviewQueueKey,
+    ])
       void queryClient.invalidateQueries({ queryKey: key });
   };
 }
@@ -70,7 +89,8 @@ function useRefreshWords() {
 export function useSetStatus() {
   const refresh = useRefreshWords();
   return useMutation({
-    mutationFn: (change: SetWordStatus) => apiRequest(setWordStatusRoute, { body: change }),
+    mutationFn: (change: SetWordStatus) =>
+      apiRequest(setWordStatusRoute, { body: change }),
     onSuccess: refresh,
     onError: () => toast.error("Couldn't save the word's status"),
   });
@@ -79,7 +99,8 @@ export function useSetStatus() {
 export function useDeleteWord() {
   const refresh = useRefreshWords();
   return useMutation({
-    mutationFn: (wordId: string) => apiRequest(deleteVocabularyWordRoute, { params: { wordId } }),
+    mutationFn: (wordId: string) =>
+      apiRequest(deleteVocabularyWordRoute, { params: { wordId } }),
     onSuccess: (word) => {
       refresh();
       toast.success(`Deleted "${word.lemma}" from your vocabulary`);
@@ -112,7 +133,8 @@ export function useBulkWords() {
 
 export function useExportWords() {
   return useMutation({
-    mutationFn: (ids: string[]) => apiDownload(exportWordsRoute, { body: { word_ids: ids } }),
+    mutationFn: (ids: string[]) =>
+      apiDownload(exportWordsRoute, { body: { word_ids: ids } }),
     onSuccess: (file) => saveFile(file, ANKI_EXPORT_FILENAME),
     onError: () => toast.error("Couldn't export the words"),
   });
@@ -123,17 +145,29 @@ export function useQuickStatus() {
   const refresh = useRefreshWords();
   return useMutation({
     mutationFn: ({ wordId, status }: { wordId: string; status: WordStatus }) =>
-      apiRequest(bulkWordsRoute, { body: { word_ids: [wordId], action: { type: "set_status", status } } }),
+      apiRequest(bulkWordsRoute, {
+        body: { word_ids: [wordId], action: { type: "set_status", status } },
+      }),
     onMutate: async ({ wordId, status }) => {
       await queryClient.cancelQueries({ queryKey: [NOTEBOOK_KEY] });
-      const before = queryClient.getQueriesData<NotebookPage>({ queryKey: [NOTEBOOK_KEY] });
-      queryClient.setQueriesData<NotebookPage>({ queryKey: [NOTEBOOK_KEY] }, (page) =>
-        page && { ...page, items: page.items.map((item) => (item.word_id === wordId ? { ...item, status } : item)) },
+      const before = queryClient.getQueriesData<NotebookPage>({
+        queryKey: [NOTEBOOK_KEY],
+      });
+      queryClient.setQueriesData<NotebookPage>(
+        { queryKey: [NOTEBOOK_KEY] },
+        (page) =>
+          page && {
+            ...page,
+            items: page.items.map((item) =>
+              item.word_id === wordId ? { ...item, status } : item,
+            ),
+          },
       );
       return { before };
     },
     onError: (_error, _change, context) => {
-      for (const [key, data] of context?.before ?? []) queryClient.setQueryData(key, data);
+      for (const [key, data] of context?.before ?? [])
+        queryClient.setQueryData(key, data);
       toast.error("Couldn't save the word's status");
     },
     onSettled: refresh,

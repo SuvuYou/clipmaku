@@ -16,9 +16,14 @@ const createRoute = defineRoute({
 });
 
 function mockFetch(status: number, body: unknown) {
-  const fetchMock = vi.fn().mockResolvedValue(
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
-  );
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValue(
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
@@ -37,7 +42,9 @@ describe("apiRequest", () => {
     });
 
     expect(result).toEqual({ id: "a b", count: 2 });
-    expect(fetchMock).toHaveBeenCalledWith("/api/items/a%20b?page=1", { method: "GET" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/items/a%20b?page=1", {
+      method: "GET",
+    });
   });
 
   it("sends a JSON body", async () => {
@@ -55,7 +62,9 @@ describe("apiRequest", () => {
   it("throws ApiRequestError with the server's message on an error status", async () => {
     mockFetch(401, { error: "Unauthorized" });
 
-    await expect(apiRequest(itemRoute, { params: { id: "1" } })).rejects.toMatchObject({
+    await expect(
+      apiRequest(itemRoute, { params: { id: "1" } }),
+    ).rejects.toMatchObject({
       name: "ApiRequestError",
       status: 401,
       message: "Unauthorized",
@@ -63,9 +72,14 @@ describe("apiRequest", () => {
   });
 
   it("throws ApiRequestError with a fallback message when the error body is not JSON", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("oops", { status: 500 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("oops", { status: 500 })),
+    );
 
-    const error = await apiRequest(itemRoute, { params: { id: "1" } }).catch((e) => e);
+    const error = await apiRequest(itemRoute, { params: { id: "1" } }).catch(
+      (e) => e,
+    );
 
     expect(error).toBeInstanceOf(ApiRequestError);
     expect(error.message).toBe("GET /api/items/:id failed with 500");
@@ -74,7 +88,9 @@ describe("apiRequest", () => {
   it("throws ApiContractError when the response doesn't match the contract", async () => {
     mockFetch(200, { id: "1", count: "two" });
 
-    const error = await apiRequest(itemRoute, { params: { id: "1" } }).catch((e) => e);
+    const error = await apiRequest(itemRoute, { params: { id: "1" } }).catch(
+      (e) => e,
+    );
 
     expect(error).toBeInstanceOf(ApiContractError);
     expect(error.route).toBe("GET /api/items/:id");
@@ -84,7 +100,9 @@ describe("apiRequest", () => {
   it("throws before fetching when a path param is missing", async () => {
     const fetchMock = mockFetch(200, {});
 
-    await expect(apiRequest(itemRoute)).rejects.toThrow('Missing path param "id"');
+    await expect(apiRequest(itemRoute)).rejects.toThrow(
+      'Missing path param "id"',
+    );
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

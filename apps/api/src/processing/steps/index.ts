@@ -1,4 +1,7 @@
-import type { ProcessingStep, TranslationErrorCode } from "@linguastream/contracts";
+import type {
+  ProcessingStep,
+  TranslationErrorCode,
+} from "@linguastream/contracts";
 import { Logger } from "@nestjs/common";
 import { gunzipSync } from "node:zlib";
 import type { SpendLimiter } from "../../usage/spend-limiter";
@@ -49,13 +52,20 @@ function dollars(microUsd: number) {
 }
 
 async function rawText(context: StepContext): Promise<string> {
-  return gunzipSync(await context.repository.rawJson3(context.trackId)).toString("utf8");
+  return gunzipSync(
+    await context.repository.rawJson3(context.trackId),
+  ).toString("utf8");
 }
 
-export function createStepHandlers(deps: StepDeps): Partial<Record<ProcessingStep, StepHandler>> {
+export function createStepHandlers(
+  deps: StepDeps,
+): Partial<Record<ProcessingStep, StepHandler>> {
   return {
     parse: async (context) => {
-      await context.repository.replaceLines(context.trackId, parseJson3(await rawText(context)));
+      await context.repository.replaceLines(
+        context.trackId,
+        parseJson3(await rawText(context)),
+      );
     },
     normalise: async (context) => {
       const { lines, normalisation } = await normalise(await rawText(context), {
@@ -63,7 +73,11 @@ export function createStepHandlers(deps: StepDeps): Partial<Record<ProcessingSte
         canSpend: () => context.spend.canSpend(),
         lexicon: deps.lexicon,
       });
-      await context.repository.saveNormalisation(context.trackId, lines, normalisation);
+      await context.repository.saveNormalisation(
+        context.trackId,
+        lines,
+        normalisation,
+      );
     },
     analyse: async (context) => {
       const lines = await context.repository.lineWords(context.trackId);
@@ -73,18 +87,34 @@ export function createStepHandlers(deps: StepDeps): Partial<Record<ProcessingSte
       );
     },
     translate: async (context) => {
-      const target = await context.repository.translationTarget(context.trackId);
-      if (!target || baseLanguage(target.targetLanguage) === baseLanguage(target.sourceLanguage)) return;
-      const translationId = await context.repository.startTranslation(context.trackId, target.targetLanguage);
-      const lines = await context.repository.translationLines(context.trackId, translationId);
+      const target = await context.repository.translationTarget(
+        context.trackId,
+      );
+      if (
+        !target ||
+        baseLanguage(target.targetLanguage) ===
+          baseLanguage(target.sourceLanguage)
+      )
+        return;
+      const translationId = await context.repository.startTranslation(
+        context.trackId,
+        target.targetLanguage,
+      );
+      const lines = await context.repository.translationLines(
+        context.trackId,
+        translationId,
+      );
       const label = `Track ${context.trackId} → ${target.targetLanguage}`;
-      logger.log(`${label}: translating ${lines.filter((l) => !l.translated).length} of ${lines.length} lines`);
+      logger.log(
+        `${label}: translating ${lines.filter((l) => !l.translated).length} of ${lines.length} lines`,
+      );
       const alreadyTranslated = lines.filter((l) => l.translated).length;
       await context.report?.progress(alreadyTranslated, lines.length);
       const report = await translateLines(lines, {
         translate: deps.translate,
         canSpend: () => context.spend.canSpend(),
-        save: (done) => context.repository.saveLineTranslations(translationId, done),
+        save: (done) =>
+          context.repository.saveLineTranslations(translationId, done),
         sourceLanguage: target.sourceLanguage,
         targetLanguage: target.targetLanguage,
         retryDelayMs: deps.retryDelayMs,
@@ -98,7 +128,10 @@ export function createStepHandlers(deps: StepDeps): Partial<Record<ProcessingSte
           ),
       });
       await context.repository.finishTranslation(translationId, report);
-      await context.usage?.count("translations", report.translatedLines - alreadyTranslated);
+      await context.usage?.count(
+        "translations",
+        report.translatedLines - alreadyTranslated,
+      );
       const summary =
         `${label}: ${report.status}${report.errorCode ? ` (${report.errorCode})` : ""}, ` +
         `${report.translatedLines}/${report.totalLines} lines, ${report.chunks} chunks, ${report.calls} calls, ${dollars(report.costMicroUsd)}`;
@@ -108,7 +141,9 @@ export function createStepHandlers(deps: StepDeps): Partial<Record<ProcessingSte
       } else logger.log(summary);
     },
     index: async (context) => {
-      const counts = countLemmas(await context.repository.lineWords(context.trackId));
+      const counts = countLemmas(
+        await context.repository.lineWords(context.trackId),
+      );
       await context.repository.replaceLemmaCounts(context.trackId, counts);
       indexLogger.log(
         `Track ${context.trackId}: ${counts.length} lemmas, ${counts.reduce((sum, c) => sum + c.count, 0)} words counted`,
@@ -124,7 +159,9 @@ export function createStepHandlers(deps: StepDeps): Partial<Record<ProcessingSte
           (report.skipped ? ` (stopped: ${report.skipped})` : "");
         if (report.calls > 0 || report.skipped) indexLogger.log(line);
       } catch (err) {
-        indexLogger.warn(`Track ${context.trackId}: word data failed: ${describeError(err)}`);
+        indexLogger.warn(
+          `Track ${context.trackId}: word data failed: ${describeError(err)}`,
+        );
       }
     },
   };

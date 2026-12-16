@@ -8,8 +8,16 @@ import {
   type ReviewUpcoming,
   UPCOMING_MAX_DAYS,
 } from "@linguastream/contracts";
-import { DictionaryRepository, glossKey } from "../dictionary/dictionary.repository";
-import { glossKeyOf, packWord, pickEntry, type EntrySummary } from "../dictionary/word-pack";
+import {
+  DictionaryRepository,
+  glossKey,
+} from "../dictionary/dictionary.repository";
+import {
+  glossKeyOf,
+  packWord,
+  pickEntry,
+  type EntrySummary,
+} from "../dictionary/word-pack";
 import { senseTranslationsOf, toPlace } from "../vocabulary/places";
 import { KNOWN_HINT_SNOOZE, knownHint } from "./known-hint";
 import { ReviewRepository, type DueCard } from "./review.repository";
@@ -25,25 +33,39 @@ export type Random = () => number;
 export class ReviewService {
   constructor(
     @Inject(ReviewRepository) private readonly reviews: ReviewRepository,
-    @Inject(DictionaryRepository) private readonly dictionary: DictionaryRepository,
+    @Inject(DictionaryRepository)
+    private readonly dictionary: DictionaryRepository,
     @Inject(ReviewScheduler) private readonly scheduler: ReviewScheduler,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RANDOM) private readonly random: Random,
   ) {}
 
-  async queue(userId: string, limit: number, listId?: string): Promise<ReviewQueue | null> {
+  async queue(
+    userId: string,
+    limit: number,
+    listId?: string,
+  ): Promise<ReviewQueue | null> {
     if (listId && !(await this.reviews.ownsList(userId, listId))) return null;
     const now = this.clock();
     const [due, dueCount] = await Promise.all([
       this.reviews.dueCards(userId, now, limit, listId),
       this.reviews.dueCount(userId, now, listId),
     ]);
-    const streaks = await this.reviews.streaks(userId, due.map((card) => card.id));
-    const cards = await Promise.all(due.map((card) => this.toCard(card, now, streaks.get(card.id) ?? 0)));
+    const streaks = await this.reviews.streaks(
+      userId,
+      due.map((card) => card.id),
+    );
+    const cards = await Promise.all(
+      due.map((card) => this.toCard(card, now, streaks.get(card.id) ?? 0)),
+    );
     return { cards, due_count: dueCount };
   }
 
-  async upcoming(userId: string, until: Date, listId?: string): Promise<ReviewUpcoming | "out-of-range" | null> {
+  async upcoming(
+    userId: string,
+    until: Date,
+    listId?: string,
+  ): Promise<ReviewUpcoming | "out-of-range" | null> {
     const now = this.clock();
     const days = (until.getTime() - now.getTime()) / 86_400_000;
     if (days <= 0 || days > UPCOMING_MAX_DAYS) return "out-of-range";
@@ -51,17 +73,25 @@ export class ReviewService {
     return { due_count: await this.reviews.dueCount(userId, until, listId) };
   }
 
-  async snoozeKnownHint(userId: string, cardId: string): Promise<KnownHintSnoozed | null> {
+  async snoozeKnownHint(
+    userId: string,
+    cardId: string,
+  ): Promise<KnownHintSnoozed | null> {
     const state = await this.reviews.hintState(userId, cardId);
     if (!state) return null;
-    const streak = (await this.reviews.streaks(userId, [cardId])).get(cardId) ?? 0;
+    const streak =
+      (await this.reviews.streaks(userId, [cardId])).get(cardId) ?? 0;
     if (!knownHint(state, streak)) return null;
     const after = streak + KNOWN_HINT_SNOOZE;
     await this.reviews.snoozeKnownHint(userId, cardId, after);
     return { known_hint_after: after };
   }
 
-  async grade(userId: string, cardId: string, grade: ReviewGrade): Promise<ReviewGraded | null> {
+  async grade(
+    userId: string,
+    cardId: string,
+    grade: ReviewGrade,
+  ): Promise<ReviewGraded | null> {
     const before = await this.reviews.cardForUser(userId, cardId);
     if (!before) return null;
     const now = this.clock();
@@ -96,9 +126,16 @@ export class ReviewService {
     };
   }
 
-  private async toCard(card: DueCard, now: Date, streak: number): Promise<ReviewCard> {
+  private async toCard(
+    card: DueCard,
+    now: Date,
+    streak: number,
+  ): Promise<ReviewCard> {
     const { word } = card;
-    const entries = await this.dictionary.fullEntries(word.language, word.lemma);
+    const entries = await this.dictionary.fullEntries(
+      word.language,
+      word.lemma,
+    );
     const summaries: EntrySummary[] = entries.map((entry) => ({
       word: entry.word,
       pos: entry.pos,
@@ -112,9 +149,17 @@ export class ReviewService {
     const entry = pickEntry(word.lemma, summaries);
     const [translations, aiWords] = await Promise.all([
       entry && word.nativeLanguage !== "en"
-        ? this.dictionary.glossTranslations(word.language, word.nativeLanguage, [glossKeyOf(entry)])
+        ? this.dictionary.glossTranslations(
+            word.language,
+            word.nativeLanguage,
+            [glossKeyOf(entry)],
+          )
         : new Map<string, string>(),
-      entry ? new Map() : this.dictionary.aiWords(word.language, word.nativeLanguage, [word.lemma]),
+      entry
+        ? new Map()
+        : this.dictionary.aiWords(word.language, word.nativeLanguage, [
+            word.lemma,
+          ]),
     ]);
     const ai = aiWords.get(word.lemma) ?? null;
     const packed = packWord(
@@ -122,7 +167,9 @@ export class ReviewService {
         lemma: word.lemma,
         count: 0,
         entry,
-        translation: entry ? (translations.get(glossKey(glossKeyOf(entry))) ?? null) : null,
+        translation: entry
+          ? (translations.get(glossKey(glossKeyOf(entry))) ?? null)
+          : null,
         ai,
         rank: null,
         status: word.status,
@@ -131,7 +178,9 @@ export class ReviewService {
     );
     const pick =
       card.frontConnection ??
-      (word.connections.length ? word.connections[Math.floor(this.random() * word.connections.length)]! : null);
+      (word.connections.length
+        ? word.connections[Math.floor(this.random() * word.connections.length)]!
+        : null);
     return {
       card_id: card.id,
       state: card.state,
@@ -152,10 +201,20 @@ export class ReviewService {
       connections: word.connectionCount,
       gloss: packed.gloss,
       gloss_language: packed.gloss_language,
-      entries: [...entries.filter((e) => e.word === word.lemma), ...entries.filter((e) => e.word !== word.lemma)],
+      entries: [
+        ...entries.filter((e) => e.word === word.lemma),
+        ...entries.filter((e) => e.word !== word.lemma),
+      ],
       ai,
       next: this.scheduler.preview(card, now),
-      known_hint: knownHint({ status: word.status, scheduledDays: card.scheduledDays, knownHintAfter: card.knownHintAfter }, streak),
+      known_hint: knownHint(
+        {
+          status: word.status,
+          scheduledDays: card.scheduledDays,
+          knownHintAfter: card.knownHintAfter,
+        },
+        streak,
+      ),
     };
   }
 }

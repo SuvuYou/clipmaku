@@ -6,7 +6,11 @@ export const IDLE_MS = 3000;
 
 function held(bar: HTMLElement | null): boolean {
   if (!bar) return false;
-  return bar.matches(":hover") || bar.matches(":focus-within") || bar.querySelector('[data-state="open"]') !== null;
+  return (
+    bar.matches(":hover") ||
+    bar.matches(":focus-within") ||
+    bar.querySelector('[data-state="open"]') !== null
+  );
 }
 
 export function useIdleControls(enabled: boolean) {

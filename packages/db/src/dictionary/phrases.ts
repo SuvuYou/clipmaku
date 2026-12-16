@@ -31,8 +31,36 @@ export interface PhraseIndex {
   byPart: Map<string, ParsedPhrase[]>;
 }
 
-const SLOTS = new Set(["sich", "etwas", "etw.", "jemand", "jemanden", "jemandem", "jemandes", "jmd.", "jmdm.", "jmdn.", "…", "...", "irgendwo", "irgendwie"]);
-const ARTICLES = new Set(["der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines"]);
+const SLOTS = new Set([
+  "sich",
+  "etwas",
+  "etw.",
+  "jemand",
+  "jemanden",
+  "jemandem",
+  "jemandes",
+  "jmd.",
+  "jmdm.",
+  "jmdn.",
+  "…",
+  "...",
+  "irgendwo",
+  "irgendwie",
+]);
+const ARTICLES = new Set([
+  "der",
+  "die",
+  "das",
+  "den",
+  "dem",
+  "des",
+  "ein",
+  "eine",
+  "einen",
+  "einem",
+  "einer",
+  "eines",
+]);
 const CONTRACTIONS: Record<string, string[]> = {
   zur: ["zu", "der"],
   zum: ["zu", "dem"],
@@ -49,7 +77,8 @@ const CONTRACTIONS: Record<string, string[]> = {
 };
 const VERBS = new Set(["VERB", "AUX"]);
 
-const clean = (text: string) => text.toLowerCase().replace(/^[^\p{L}]+|[^\p{L}.…]+$/gu, "");
+const clean = (text: string) =>
+  text.toLowerCase().replace(/^[^\p{L}]+|[^\p{L}.…]+$/gu, "");
 
 function expand(token: string): string[] {
   return CONTRACTIONS[token] ?? [token];
@@ -58,7 +87,11 @@ function expand(token: string): string[] {
 export function buildPhraseIndex(entries: readonly PhraseEntry[]): PhraseIndex {
   const byPart = new Map<string, ParsedPhrase[]>();
   for (const entry of entries) {
-    const tokens = entry.text.split(/\s+/).map(clean).filter(Boolean).flatMap(expand);
+    const tokens = entry.text
+      .split(/\s+/)
+      .map(clean)
+      .filter(Boolean)
+      .flatMap(expand);
     const parts = tokens.filter((t) => !SLOTS.has(t) && !ARTICLES.has(t));
     const verb = parts.at(-1);
     if (!verb || parts.length < 2 || !/(e?n|ern|eln)$/.test(verb)) continue;
@@ -84,11 +117,25 @@ function keysOf(word: PhraseWord): string[] {
   return [...new Set([...expand(text), ...(lemma ? [lemma] : [])])];
 }
 
-export function matchPhrase(index: PhraseIndex, clicked: { line_index: number; i: number }, lines: readonly PhraseLine[]): PhraseMatch | null {
-  const located: Located[] = lines.flatMap((line) => line.words.map((word) => ({ line_index: line.index, word, keys: keysOf(word) })));
-  const target = located.find((l) => l.line_index === clicked.line_index && l.word.i === clicked.i);
+export function matchPhrase(
+  index: PhraseIndex,
+  clicked: { line_index: number; i: number },
+  lines: readonly PhraseLine[],
+): PhraseMatch | null {
+  const located: Located[] = lines.flatMap((line) =>
+    line.words.map((word) => ({
+      line_index: line.index,
+      word,
+      keys: keysOf(word),
+    })),
+  );
+  const target = located.find(
+    (l) => l.line_index === clicked.line_index && l.word.i === clicked.i,
+  );
   if (!target) return null;
-  const candidates = new Set(target.keys.flatMap((key) => index.byPart.get(key) ?? []));
+  const candidates = new Set(
+    target.keys.flatMap((key) => index.byPart.get(key) ?? []),
+  );
   let best: { phrase: ParsedPhrase; used: Located[] } | null = null;
   for (const phrase of candidates) {
     const used: Located[] = [];
@@ -99,7 +146,9 @@ export function matchPhrase(index: PhraseIndex, clicked: { line_index: number; i
       const found = pool.find(
         (l) =>
           !used.includes(l) &&
-          (isVerb ? VERBS.has(l.word.pos ?? "") && clean(l.word.lemma ?? "") === part : l.keys.includes(part)),
+          (isVerb
+            ? VERBS.has(l.word.pos ?? "") && clean(l.word.lemma ?? "") === part
+            : l.keys.includes(part)),
       );
       if (!found) {
         ok = false;
@@ -111,8 +160,11 @@ export function matchPhrase(index: PhraseIndex, clicked: { line_index: number; i
     if (
       !best ||
       used.length > best.used.length ||
-      (used.length === best.used.length && phrase.entry.text.length > best.phrase.entry.text.length) ||
-      (used.length === best.used.length && phrase.entry.text.length === best.phrase.entry.text.length && phrase.entry.text < best.phrase.entry.text)
+      (used.length === best.used.length &&
+        phrase.entry.text.length > best.phrase.entry.text.length) ||
+      (used.length === best.used.length &&
+        phrase.entry.text.length === best.phrase.entry.text.length &&
+        phrase.entry.text < best.phrase.entry.text)
     )
       best = { phrase, used };
   }
@@ -121,7 +173,11 @@ export function matchPhrase(index: PhraseIndex, clicked: { line_index: number; i
     text: best.phrase.entry.text,
     gloss: best.phrase.entry.gloss,
     words: best.used
-      .map((l) => ({ line_index: l.line_index, i: l.word.i, text: l.word.text }))
+      .map((l) => ({
+        line_index: l.line_index,
+        i: l.word.i,
+        text: l.word.text,
+      }))
       .sort((a, b) => a.line_index - b.line_index || a.i - b.i),
   };
 }

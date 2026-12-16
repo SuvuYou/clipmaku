@@ -1,5 +1,11 @@
 import type { NotebookSort } from "@linguastream/contracts";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const SORTS: [NotebookSort, string][] = [
   ["newest", "Newest first"],
@@ -7,9 +13,18 @@ const SORTS: [NotebookSort, string][] = [
   ["az", "A–Z"],
 ];
 
-export default function SortSelect({ value, onChange }: { value: NotebookSort; onChange(sort: NotebookSort): void }) {
+export default function SortSelect({
+  value,
+  onChange,
+}: {
+  value: NotebookSort;
+  onChange(sort: NotebookSort): void;
+}) {
   return (
-    <Select value={value} onValueChange={(sort) => onChange(sort as NotebookSort)}>
+    <Select
+      value={value}
+      onValueChange={(sort) => onChange(sort as NotebookSort)}
+    >
       <SelectTrigger aria-label="Sort" size="sm" className="h-9 min-w-44">
         <SelectValue />
       </SelectTrigger>

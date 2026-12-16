@@ -19,7 +19,9 @@ describe("SignInCodes", () => {
     const { code, expiresAt } = codes.issue(user);
     expect(code).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(expiresAt.toISOString()).toBe("2026-11-26T12:02:00.000Z");
-    expect(codes.issue({ id: "user-2", firebaseUid: "firebase-uid-2" }).code).not.toBe(code);
+    expect(
+      codes.issue({ id: "user-2", firebaseUid: "firebase-uid-2" }).code,
+    ).not.toBe(code);
   });
 
   it("redeems a code once, for the user it was issued to", () => {

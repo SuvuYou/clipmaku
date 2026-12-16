@@ -8,9 +8,25 @@ describe("parseJson3", () => {
     const lines = parseJson3(
       json3([
         { tStartMs: 0, dDurationMs: 5000, id: 1, wpWinPosId: 1 },
-        { tStartMs: 160, dDurationMs: 3000, wWinId: 1, segs: [{ utf8: "Guten" }, { utf8: " Morgen", tOffsetMs: 400 }] },
-        { tStartMs: 2500, dDurationMs: 40, wWinId: 1, aAppend: 1, segs: [{ utf8: "\n" }] },
-        { tStartMs: 2540, dDurationMs: 2000, wWinId: 1, segs: [{ utf8: "aus\nHamburg!  " }] },
+        {
+          tStartMs: 160,
+          dDurationMs: 3000,
+          wWinId: 1,
+          segs: [{ utf8: "Guten" }, { utf8: " Morgen", tOffsetMs: 400 }],
+        },
+        {
+          tStartMs: 2500,
+          dDurationMs: 40,
+          wWinId: 1,
+          aAppend: 1,
+          segs: [{ utf8: "\n" }],
+        },
+        {
+          tStartMs: 2540,
+          dDurationMs: 2000,
+          wWinId: 1,
+          segs: [{ utf8: "aus\nHamburg!  " }],
+        },
       ]),
     );
 
@@ -60,7 +76,9 @@ describe("parseJson3", () => {
   });
 
   it("rejects a track without any text", () => {
-    expect(() => parseJson3(json3([{ tStartMs: 0, segs: [{ utf8: " \n " }] }]))).toThrow(
+    expect(() =>
+      parseJson3(json3([{ tStartMs: 0, segs: [{ utf8: " \n " }] }])),
+    ).toThrow(
       expect.objectContaining({ code: "empty_track", retryable: false }),
     );
   });

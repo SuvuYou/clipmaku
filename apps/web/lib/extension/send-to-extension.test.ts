@@ -12,7 +12,11 @@ beforeEach(() => {
       get lastError() {
         return failing ? { message: "no extension" } : undefined;
       },
-      sendMessage: (_id: string, _message: unknown, callback: (response: unknown) => void) => callback(reply),
+      sendMessage: (
+        _id: string,
+        _message: unknown,
+        callback: (response: unknown) => void,
+      ) => callback(reply),
     },
   });
 });
@@ -36,6 +40,8 @@ describe("page messages to the extension", () => {
     reply = { state: "sent", video_id: "v1" };
     await expect(sendEmbedToExtension("4Ja5iJtYOPw")).resolves.toEqual(reply);
     reply = { ok: false, error: "origin not allowed" };
-    await expect(sendEmbedToExtension("4Ja5iJtYOPw")).resolves.toEqual({ state: "failed" });
+    await expect(sendEmbedToExtension("4Ja5iJtYOPw")).resolves.toEqual({
+      state: "failed",
+    });
   });
 });

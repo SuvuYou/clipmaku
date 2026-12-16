@@ -25,7 +25,9 @@ describe("auth through the whole app", () => {
   });
 
   it("protects routes by default", async () => {
-    const res = await request(app.getHttpServer()).get("/api/test-me").expect(401);
+    const res = await request(app.getHttpServer())
+      .get("/api/test-me")
+      .expect(401);
     expect(ApiError.parse(res.body)).toEqual({ error: "Unauthorized" });
   });
 

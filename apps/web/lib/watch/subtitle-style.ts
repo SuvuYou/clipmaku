@@ -1,6 +1,15 @@
-import type { OriginalTrackStyle, SubtitleFont, TrackStyle, WordColours } from "@linguastream/contracts";
+import type {
+  OriginalTrackStyle,
+  SubtitleFont,
+  TrackStyle,
+  WordColours,
+} from "@linguastream/contracts";
 import type { CSSProperties } from "react";
-import { COLOURED_STATUSES, SWATCH_COLOURS, subtitleSwatchColour } from "./colours";
+import {
+  COLOURED_STATUSES,
+  SWATCH_COLOURS,
+  subtitleSwatchColour,
+} from "./colours";
 
 export const FONT_LABELS: Record<SubtitleFont, string> = {
   onest: "Onest",
@@ -42,12 +51,19 @@ export function wordInk(chip: string, light: string, dark: string): string {
   return contrast(chip, light) > contrast(chip, dark) ? light : dark;
 }
 
-export function wordInkVariables(colours: WordColours, style: OriginalTrackStyle): Record<string, string> {
+export function wordInkVariables(
+  colours: WordColours,
+  style: OriginalTrackStyle,
+): Record<string, string> {
   const light = subtitleSwatchColour(style.word_ink_light).bg;
   const dark = subtitleSwatchColour(style.word_ink_dark).bg;
   const vars: Record<string, string> = {};
   for (const status of COLOURED_STATUSES)
-    vars[`--${status}-ink`] = wordInk(SWATCH_COLOURS[colours[status].swatch].bg, light, dark);
+    vars[`--${status}-ink`] = wordInk(
+      SWATCH_COLOURS[colours[status].swatch].bg,
+      light,
+      dark,
+    );
   return vars;
 }
 
@@ -60,7 +76,10 @@ function outlineStyle(style: TrackStyle): CSSProperties {
     return {
       textShadow: `0 1px 3px ${withOpacity(colour, style.outline_opacity)}, 0 0 8px ${withOpacity(colour, Math.round(style.outline_opacity * 0.7))}`,
     };
-  return { WebkitTextStroke: `0.14em ${withOpacity(colour, style.outline_opacity)}`, paintOrder: "stroke fill" };
+  return {
+    WebkitTextStroke: `0.14em ${withOpacity(colour, style.outline_opacity)}`,
+    paintOrder: "stroke fill",
+  };
 }
 
 export function subtitleStyle(style: TrackStyle): CSSProperties {
@@ -69,7 +88,10 @@ export function subtitleStyle(style: TrackStyle): CSSProperties {
     fontFamily: FONT_FAMILIES[style.font],
     fontWeight: style.bold ? 600 : 400,
     color: hex(style.colour),
-    backgroundColor: withOpacity(hex(style.background), style.background_opacity),
+    backgroundColor: withOpacity(
+      hex(style.background),
+      style.background_opacity,
+    ),
     ...outlineStyle(style),
   };
 }

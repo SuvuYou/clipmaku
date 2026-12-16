@@ -3,7 +3,12 @@
 import { LIBRARY_SEARCH_MAX } from "@linguastream/contracts";
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 
 export const SEARCH_DEBOUNCE_MS = 300;
 
@@ -25,7 +30,10 @@ export default function LibrarySearch({
     clearTimeout(timer.current ?? undefined);
     if (immediate) onChange(next.trim());
     else
-      timer.current = setTimeout(() => onChange(next.trim()), SEARCH_DEBOUNCE_MS);
+      timer.current = setTimeout(
+        () => onChange(next.trim()),
+        SEARCH_DEBOUNCE_MS,
+      );
   };
 
   return (

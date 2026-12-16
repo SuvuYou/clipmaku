@@ -18,7 +18,10 @@ export const webOriginProvider: Provider = {
   provide: WEB_ORIGIN,
   useFactory: (): string => {
     const origin = process.env.WEB_ORIGIN;
-    if (!origin) throw new Error("WEB_ORIGIN must be set (apps/api/.env), e.g. http://localhost:3000");
+    if (!origin)
+      throw new Error(
+        "WEB_ORIGIN must be set (apps/api/.env), e.g. http://localhost:3000",
+      );
     return origin;
   },
 };
@@ -34,7 +37,8 @@ export const extensionOriginProvider: Provider = {
 
 const ALLOWED_ORIGIN = "allowedOrigin";
 
-export const AllowedOrigin = (origin: "extension") => SetMetadata(ALLOWED_ORIGIN, origin);
+export const AllowedOrigin = (origin: "extension") =>
+  SetMetadata(ALLOWED_ORIGIN, origin);
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -48,10 +52,10 @@ export class OriginGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest<Request>();
-    const allowed = this.reflector.getAllAndOverride<"extension" | undefined>(ALLOWED_ORIGIN, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const allowed = this.reflector.getAllAndOverride<"extension" | undefined>(
+      ALLOWED_ORIGIN,
+      [context.getHandler(), context.getClass()],
+    );
 
     if (allowed === "extension") {
       if (req.headers.origin === this.extensionOrigin) return true;

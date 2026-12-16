@@ -1,4 +1,12 @@
-import { analyseLines, lemmasOf, preferWrittenNouns, sentencesOf, type LemmaLexicon, type NounForm, type StoredLine } from "./analyse";
+import {
+  analyseLines,
+  lemmasOf,
+  preferWrittenNouns,
+  sentencesOf,
+  type LemmaLexicon,
+  type NounForm,
+  type StoredLine,
+} from "./analyse";
 import type { NlpToken } from "./nlp-client";
 
 const word = (i: number, text: string, end = false) => ({
@@ -8,7 +16,15 @@ const word = (i: number, text: string, end = false) => ({
   ...(end && { sentence_end: true as const }),
 });
 
-const token = (start: number, text: string, lemma: string, pos: string, dep: string, head: number, morph = ""): NlpToken => ({
+const token = (
+  start: number,
+  text: string,
+  lemma: string,
+  pos: string,
+  dep: string,
+  head: number,
+  morph = "",
+): NlpToken => ({
   start,
   text,
   lemma,
@@ -34,23 +50,42 @@ interface FakeDictionary {
 
 const lexicon = (dictionary: FakeDictionary | null = {}): LemmaLexicon => ({
   nounForms: async (forms) =>
-    new Map(forms.flatMap((f) => (dictionary?.nouns?.[f] ? [[f, dictionary.nouns[f]] as [string, NounForm]] : []))),
-  entryWords: async (words) => new Set(words.filter((w) => dictionary?.entries?.includes(w))),
+    new Map(
+      forms.flatMap((f) =>
+        dictionary?.nouns?.[f]
+          ? [[f, dictionary.nouns[f]] as [string, NounForm]]
+          : [],
+      ),
+    ),
+  entryWords: async (words) =>
+    new Set(words.filter((w) => dictionary?.entries?.includes(w))),
   headwords: async (pos, words) =>
     dictionary
-      ? new Set(words.map((w) => w.toLowerCase()).filter((w) => pos.some((p) => dictionary.headwords?.[p]?.includes(w))))
+      ? new Set(
+          words
+            .map((w) => w.toLowerCase())
+            .filter((w) =>
+              pos.some((p) => dictionary.headwords?.[p]?.includes(w)),
+            ),
+        )
       : null,
   formLemmas: async (pos, forms) =>
     new Map(
       forms.flatMap((f) => {
-        const lemmas = new Set(pos.flatMap((p) => dictionary?.forms?.[p]?.[f] ?? []));
-        return lemmas.size === 1 ? [[f, [...lemmas][0]!] as [string, string]] : [];
+        const lemmas = new Set(
+          pos.flatMap((p) => dictionary?.forms?.[p]?.[f] ?? []),
+        );
+        return lemmas.size === 1
+          ? [[f, [...lemmas][0]!] as [string, string]]
+          : [];
       }),
     ),
 });
 
 const oneSentence = (entries: [string, string, string, string, number][]) => {
-  const words = entries.map(([text], i) => word(i, text, i === entries.length - 1));
+  const words = entries.map(([text], i) =>
+    word(i, text, i === entries.length - 1),
+  );
   let offset = 0;
   const tokens = entries.map(([text, lemma, pos, dep, head]) => {
     const t = token(offset, text, lemma, pos, dep, head);
@@ -63,9 +98,16 @@ const oneSentence = (entries: [string, string, string, string, number][]) => {
   };
 };
 
-const lemmasAfter = async (entries: [string, string, string, string, number][], dictionary: FakeDictionary | null) => {
+const lemmasAfter = async (
+  entries: [string, string, string, string, number][],
+  dictionary: FakeDictionary | null,
+) => {
   const sentence = oneSentence(entries);
-  const [line] = await analyseLines(sentence.lines, sentence.spacy, lexicon(dictionary));
+  const [line] = await analyseLines(
+    sentence.lines,
+    sentence.spacy,
+    lexicon(dictionary),
+  );
   return line!.words.map((w) => w.lemma);
 };
 
@@ -91,35 +133,67 @@ const spacy = async (sentences: string[]): Promise<NlpToken[][]> => {
 describe("sentencesOf", () => {
   it("rebuilds sentences across lines from the sentence ends, with each word's offset", () => {
     const sentences = sentencesOf(lines());
-    expect(sentences.map((s) => s.text)).toEqual(["Ich fange morgen an.", "Gibt's Kaffee?"]);
+    expect(sentences.map((s) => s.text)).toEqual([
+      "Ich fange morgen an.",
+      "Gibt's Kaffee?",
+    ]);
     expect(sentences[0]!.words.map((w) => w.offset)).toEqual([0, 4, 10, 17]);
   });
 
   it("keeps a trailing run without a sentence end as a sentence", () => {
-    expect(sentencesOf([{ index: 0, words: [word(0, "noch"), word(1, "offen")] }]).map((s) => s.text)).toEqual([
-      "noch offen",
-    ]);
+    expect(
+      sentencesOf([
+        { index: 0, words: [word(0, "noch"), word(1, "offen")] },
+      ]).map((s) => s.text),
+    ).toEqual(["noch offen"]);
   });
 });
 
 describe("analyseLines", () => {
   it("gives each word the data of its main token and points heads at words", async () => {
     const [first, second, third] = await analyseLines(lines(), spacy);
-    expect(first!.words[0]).toMatchObject({ lemma: "ich", pos: "PRON", morph: "Case=Nom|Person=1", dep: "sb", head: 1 });
-    expect(third!.words[0]).toMatchObject({ text: "Gibt's", lemma: "geben", pos: "VERB", head: 4 });
-    expect(third!.words[1]).toMatchObject({ lemma: "Kaffee", pos: "NOUN", head: 4 });
-    expect(second!.words[0]).toMatchObject({ i: 3, text: "an.", start_ms: 900, sentence_end: true });
+    expect(first!.words[0]).toMatchObject({
+      lemma: "ich",
+      pos: "PRON",
+      morph: "Case=Nom|Person=1",
+      dep: "sb",
+      head: 1,
+    });
+    expect(third!.words[0]).toMatchObject({
+      text: "Gibt's",
+      lemma: "geben",
+      pos: "VERB",
+      head: 4,
+    });
+    expect(third!.words[1]).toMatchObject({
+      lemma: "Kaffee",
+      pos: "NOUN",
+      head: 4,
+    });
+    expect(second!.words[0]).toMatchObject({
+      i: 3,
+      text: "an.",
+      start_ms: 900,
+      sentence_end: true,
+    });
   });
 
   it("joins a separable verb's particle to the verb in both words", async () => {
     const [first, second] = await analyseLines(lines(), spacy);
     expect(first!.words[1]!.lemma).toBe("anfangen");
-    expect(second!.words[0]).toMatchObject({ lemma: "anfangen", particle_of: 1 });
+    expect(second!.words[0]).toMatchObject({
+      lemma: "anfangen",
+      particle_of: 1,
+    });
   });
 
   it("lists each line's distinct lemmas without punctuation or numbers", async () => {
     const analysed = await analyseLines(lines(), spacy);
-    expect(analysed.map((l) => l.lemmas)).toEqual([["ich", "anfangen", "morgen"], ["anfangen"], ["geben", "Kaffee"]]);
+    expect(analysed.map((l) => l.lemmas)).toEqual([
+      ["ich", "anfangen", "morgen"],
+      ["anfangen"],
+      ["geben", "Kaffee"],
+    ]);
     expect(
       lemmasOf([
         { i: 0, text: "17", start_ms: 0, lemma: "17", pos: "NUM" },
@@ -132,7 +206,9 @@ describe("analyseLines", () => {
 
   it("doesn't call spaCy for a track without words", async () => {
     const analyse = vi.fn();
-    expect(await analyseLines([{ index: 0, words: [] }], analyse)).toEqual([{ index: 0, words: [], lemmas: [] }]);
+    expect(await analyseLines([{ index: 0, words: [] }], analyse)).toEqual([
+      { index: 0, words: [], lemmas: [] },
+    ]);
     expect(analyse).not.toHaveBeenCalled();
   });
 });
@@ -144,7 +220,14 @@ describe("preferWrittenNouns", () => {
   ];
   const none = async () => new Set<string>();
   const nounForms = (found: Record<string, NounForm>) =>
-    vi.fn(async (forms: string[]) => new Map(forms.filter((f) => found[f]).map((f) => [f, found[f]!] as [string, NounForm])));
+    vi.fn(
+      async (forms: string[]) =>
+        new Map(
+          forms
+            .filter((f) => found[f])
+            .map((f) => [f, found[f]!] as [string, NounForm]),
+        ),
+    );
 
   it("uses the written form when the dictionary has it as a noun", async () => {
     const words = noun("Beste!", "Gute");
@@ -157,16 +240,27 @@ describe("preferWrittenNouns", () => {
 
   it("keeps spaCy's lemma when the written form is listed as one of its forms, even with its own entry", async () => {
     const words = noun("Tage", "Tag");
-    await preferWrittenNouns(words, { entryWords: none, nounForms: nounForms({ Tage: { entry: true, lemmas: ["Tag"] } }) });
+    await preferWrittenNouns(words, {
+      entryWords: none,
+      nounForms: nounForms({ Tage: { entry: true, lemmas: ["Tag"] } }),
+    });
     expect(words[1]!.lemma).toBe("Tag");
   });
 
   it("takes the only lemma a form belongs to, and keeps spaCy's when there are several", async () => {
     const jacke = noun("Jacken", "Jacken");
-    await preferWrittenNouns(jacke, { entryWords: none, nounForms: nounForms({ Jacken: { entry: false, lemmas: ["Jacke"] } }) });
+    await preferWrittenNouns(jacke, {
+      entryWords: none,
+      nounForms: nounForms({ Jacken: { entry: false, lemmas: ["Jacke"] } }),
+    });
     expect(jacke[1]!.lemma).toBe("Jacke");
     const weisen = noun("Weisen", "Weisen");
-    await preferWrittenNouns(weisen, { entryWords: none, nounForms: nounForms({ Weisen: { entry: false, lemmas: ["Weise", "Weiser"] } }) });
+    await preferWrittenNouns(weisen, {
+      entryWords: none,
+      nounForms: nounForms({
+        Weisen: { entry: false, lemmas: ["Weise", "Weiser"] },
+      }),
+    });
     expect(weisen[1]!.lemma).toBe("Weisen");
   });
 
@@ -181,48 +275,86 @@ describe("preferWrittenNouns", () => {
 
   it("keeps the spaCy lemma when the dictionary knows nothing", async () => {
     const words = noun("Beste!", "Gute");
-    await preferWrittenNouns(words, { nounForms: async () => new Map(), entryWords: none });
+    await preferWrittenNouns(words, {
+      nounForms: async () => new Map(),
+      entryWords: none,
+    });
     expect(words[1]!.lemma).toBe("Gute");
   });
 
   it("skips the lookup without nouns", async () => {
     const lookup = nounForms({});
-    await preferWrittenNouns([{ i: 0, text: "und", start_ms: 0, lemma: "und", pos: "CCONJ" }], { nounForms: lookup, entryWords: none });
+    await preferWrittenNouns(
+      [{ i: 0, text: "und", start_ms: 0, lemma: "und", pos: "CCONJ" }],
+      { nounForms: lookup, entryWords: none },
+    );
     expect(lookup).not.toHaveBeenCalled();
   });
 
   it("is applied by analyseLines before the lemmas are counted", async () => {
-    const analysed = await analyseLines(lines(), spacy, lexicon({ nouns: { Kaffee: { entry: true, lemmas: [] } } }));
-    expect(analysed.flatMap((l) => l.words).find((w) => w.text === "Kaffee?")!.lemma).toBe("Kaffee");
+    const analysed = await analyseLines(
+      lines(),
+      spacy,
+      lexicon({ nouns: { Kaffee: { entry: true, lemmas: [] } } }),
+    );
+    expect(
+      analysed.flatMap((l) => l.words).find((w) => w.text === "Kaffee?")!.lemma,
+    ).toBe("Kaffee");
   });
 });
 
 describe("dictionary corrections", () => {
-  const verbs = ["müssen", "anfangen", "fangen", "freuen", "anfühlen", "einzugießen"];
+  const verbs = [
+    "müssen",
+    "anfangen",
+    "fangen",
+    "freuen",
+    "anfühlen",
+    "einzugießen",
+  ];
 
   it("replaces a verb lemma the dictionary doesn't know with the form's only lemma", async () => {
     expect(
-      await lemmasAfter([["Ich", "ich", "PRON", "sb", 1], ["muss", "mussen", "VERB", "ROOT", 1]], {
-        headwords: { verb: verbs },
-        forms: { verb: { muss: "müssen" } },
-      }),
+      await lemmasAfter(
+        [
+          ["Ich", "ich", "PRON", "sb", 1],
+          ["muss", "mussen", "VERB", "ROOT", 1],
+        ],
+        {
+          headwords: { verb: verbs },
+          forms: { verb: { muss: "müssen" } },
+        },
+      ),
     ).toEqual(["ich", "müssen"]);
   });
 
   it("lemmatises participles and zu-infinitives, also capitalised", async () => {
     expect(
-      await lemmasAfter([["Angefühlt", "angefühlt", "VERB", "ROOT", 0], ["hat", "haben", "AUX", "aux", 0]], {
-        headwords: { verb: [...verbs, "haben"] },
-        forms: { verb: { angefühlt: "anfühlen" } },
-      }),
+      await lemmasAfter(
+        [
+          ["Angefühlt", "angefühlt", "VERB", "ROOT", 0],
+          ["hat", "haben", "AUX", "aux", 0],
+        ],
+        {
+          headwords: { verb: [...verbs, "haben"] },
+          forms: { verb: { angefühlt: "anfühlen" } },
+        },
+      ),
     ).toEqual(["anfühlen", "haben"]);
   });
 
   it("keeps a lemma that is a headword, and one whose form is ambiguous or unknown", async () => {
     expect(
       await lemmasAfter(
-        [["gerne", "gerne", "ADV", "mo", 1], ["weiß", "weißen", "VERB", "ROOT", 1], ["eh", "ehh", "ADV", "mo", 1]],
-        { headwords: { adv: ["gerne"], verb: ["wissen", "weißen"] }, forms: { adv: { gerne: "gern" } } },
+        [
+          ["gerne", "gerne", "ADV", "mo", 1],
+          ["weiß", "weißen", "VERB", "ROOT", 1],
+          ["eh", "ehh", "ADV", "mo", 1],
+        ],
+        {
+          headwords: { adv: ["gerne"], verb: ["wissen", "weißen"] },
+          forms: { adv: { gerne: "gern" } },
+        },
       ),
     ).toEqual(["gerne", "weißen", "ehh"]);
   });
@@ -269,34 +401,66 @@ describe("dictionary corrections", () => {
     const lemmas = await lemmasAfter(sentence, { headwords: { verb: verbs } });
     expect(lemmas).toEqual(["ich", "freuen", "ich", "voll"]);
     const split = oneSentence(sentence);
-    const [line] = await analyseLines(split.lines, split.spacy, lexicon({ headwords: { verb: verbs } }));
+    const [line] = await analyseLines(
+      split.lines,
+      split.spacy,
+      lexicon({ headwords: { verb: verbs } }),
+    );
     expect(line!.words[3]!.particle_of).toBeUndefined();
   });
 
   it("corrects the verb before checking the join", async () => {
     expect(
-      await lemmasAfter([["Ich", "ich", "PRON", "sb", 1], ["muss", "mussen", "VERB", "ROOT", 1], ["raus", "raus", "ADV", "svp", 1]], {
-        headwords: { verb: verbs },
-        forms: { verb: { muss: "müssen" } },
-      }),
+      await lemmasAfter(
+        [
+          ["Ich", "ich", "PRON", "sb", 1],
+          ["muss", "mussen", "VERB", "ROOT", 1],
+          ["raus", "raus", "ADV", "svp", 1],
+        ],
+        {
+          headwords: { verb: verbs },
+          forms: { verb: { muss: "müssen" } },
+        },
+      ),
     ).toEqual(["ich", "müssen", "raus"]);
     expect(
-      await lemmasAfter([["Ich", "ich", "PRON", "sb", 1], ["muss", "mussen", "VERB", "ROOT", 1], ["raus", "raus", "ADV", "svp", 1]], {
-        headwords: { verb: [...verbs, "rausmüssen"] },
-        forms: { verb: { muss: "müssen" } },
-      }),
+      await lemmasAfter(
+        [
+          ["Ich", "ich", "PRON", "sb", 1],
+          ["muss", "mussen", "VERB", "ROOT", 1],
+          ["raus", "raus", "ADV", "svp", 1],
+        ],
+        {
+          headwords: { verb: [...verbs, "rausmüssen"] },
+          forms: { verb: { muss: "müssen" } },
+        },
+      ),
     ).toEqual(["ich", "rausmüssen", "rausmüssen"]);
   });
 
   it("joins every particle and corrects nothing without an imported dictionary", async () => {
     expect(
-      await lemmasAfter([["Ich", "ich", "PRON", "sb", 1], ["muss", "mussen", "VERB", "ROOT", 1], ["raus", "raus", "ADV", "svp", 1]], null),
+      await lemmasAfter(
+        [
+          ["Ich", "ich", "PRON", "sb", 1],
+          ["muss", "mussen", "VERB", "ROOT", 1],
+          ["raus", "raus", "ADV", "svp", 1],
+        ],
+        null,
+      ),
     ).toEqual(["ich", "rausmussen", "rausmussen"]);
   });
 
   it("still joins anfangen with the dictionary", async () => {
-    const [first, second] = await analyseLines(lines(), spacy, lexicon({ headwords: { verb: verbs } }));
+    const [first, second] = await analyseLines(
+      lines(),
+      spacy,
+      lexicon({ headwords: { verb: verbs } }),
+    );
     expect(first!.words[1]!.lemma).toBe("anfangen");
-    expect(second!.words[0]).toMatchObject({ lemma: "anfangen", particle_of: 1 });
+    expect(second!.words[0]).toMatchObject({
+      lemma: "anfangen",
+      particle_of: 1,
+    });
   });
 });

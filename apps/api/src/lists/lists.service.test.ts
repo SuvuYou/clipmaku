@@ -22,22 +22,37 @@ function setup(stored: unknown = null) {
     update: vi.fn(async () => ({ ...ROW, cardLayout: stored })),
     due: vi.fn(async () => new Map<string, number>()),
   };
-  return { service: new ListsService(lists as unknown as ListsRepository, () => new Date()), lists };
+  return {
+    service: new ListsService(
+      lists as unknown as ListsRepository,
+      () => new Date(),
+    ),
+    lists,
+  };
 }
 
 describe("ListsService card layout", () => {
   it("stores a layout, clears it with null, and leaves it alone when not changed", async () => {
     const { service, lists } = setup(DEFAULT_CARD_LAYOUT);
-    expect((await service.update("u1", ROW.id, { card_layout: DEFAULT_CARD_LAYOUT })).card_layout).toEqual(DEFAULT_CARD_LAYOUT);
-    expect(lists.update).toHaveBeenLastCalledWith(ROW.id, { cardLayout: DEFAULT_CARD_LAYOUT });
+    expect(
+      (await service.update("u1", ROW.id, { card_layout: DEFAULT_CARD_LAYOUT }))
+        .card_layout,
+    ).toEqual(DEFAULT_CARD_LAYOUT);
+    expect(lists.update).toHaveBeenLastCalledWith(ROW.id, {
+      cardLayout: DEFAULT_CARD_LAYOUT,
+    });
     await service.update("u1", ROW.id, { card_layout: null });
-    expect(lists.update).toHaveBeenLastCalledWith(ROW.id, { cardLayout: Prisma.DbNull });
+    expect(lists.update).toHaveBeenLastCalledWith(ROW.id, {
+      cardLayout: Prisma.DbNull,
+    });
     await service.update("u1", ROW.id, { name: "Kochen" });
     expect(lists.update).toHaveBeenLastCalledWith(ROW.id, { name: "Kochen" });
   });
 
   it("reads a broken stored layout as no layout", async () => {
     const { service } = setup([{ section: "clip" }]);
-    expect((await service.update("u1", ROW.id, { name: "Kochen" })).card_layout).toBeNull();
+    expect(
+      (await service.update("u1", ROW.id, { name: "Kochen" })).card_layout,
+    ).toBeNull();
   });
 });

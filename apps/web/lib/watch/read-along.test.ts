@@ -5,8 +5,12 @@ describe("read-along", () => {
   it("gives each style its mark, with a thinner underline in the transcript", () => {
     expect(spokenClass("underline", "subtitle")).toContain("decoration-[3px]");
     expect(spokenClass("underline", "transcript")).toContain("decoration-2");
-    expect(spokenClass("highlighter", "subtitle")).toContain("bg-(color:--spoken)/25");
-    expect(spokenClass("fill", "transcript")).toContain("text-(color:--spoken)");
+    expect(spokenClass("highlighter", "subtitle")).toContain(
+      "bg-(color:--spoken)/25",
+    );
+    expect(spokenClass("fill", "transcript")).toContain(
+      "text-(color:--spoken)",
+    );
     expect(spokenClass("focus", "subtitle")).toBe("");
   });
 

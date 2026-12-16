@@ -14,14 +14,20 @@ const subscribe = () => () => {};
 
 export default function ThemeRow() {
   const { theme, setTheme } = useTheme();
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   return (
     <div className="flex items-center gap-4 border-b border-border px-4 py-3.5 last:border-b-0">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <b id="theme-label" className="text-sm font-semibold">
           Theme
         </b>
-        <span className="text-[13px] text-text-2">System follows your device.</span>
+        <span className="text-[13px] text-text-2">
+          System follows your device.
+        </span>
       </div>
       <ToggleGroup
         type="single"

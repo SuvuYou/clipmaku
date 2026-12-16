@@ -1,4 +1,10 @@
-import type { GrammarGender, GrammarPos, NotebookSort, VerbFeature, WordStatus } from "@linguastream/contracts";
+import type {
+  GrammarGender,
+  GrammarPos,
+  NotebookSort,
+  VerbFeature,
+  WordStatus,
+} from "@linguastream/contracts";
 import { Prisma } from "@linguastream/db";
 import { NOUN_POS } from "../dictionary/word-pack";
 
@@ -28,11 +34,16 @@ export interface NotebookRow {
   total: number;
 }
 
-const likePattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+const likePattern = (text: string) =>
+  `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 const MAIN_POS = ["noun", "verb", "adj", "adv"];
 
-const VERB_FLAG: Record<VerbFeature, string> = { separable: "separable", reflexive: "reflexive", sein: "aux-sein" };
+const VERB_FLAG: Record<VerbFeature, string> = {
+  separable: "separable",
+  reflexive: "reflexive",
+  sein: "aux-sein",
+};
 
 function posCondition(column: Prisma.Sql, pos: GrammarPos) {
   return pos === "other"
@@ -53,7 +64,10 @@ function usableEntry(alias: string): Prisma.Sql {
 function grammar({ pos, gender, verb }: NotebookFilters): Prisma.Sql | null {
   if (!pos && !gender && !verb) return null;
   const entry: Prisma.Sql[] = [usableEntry("de")];
-  const ai: Prisma.Sql[] = [Prisma.sql`a.language = w.language`, Prisma.sql`a.lemma = w.lemma`];
+  const ai: Prisma.Sql[] = [
+    Prisma.sql`a.language = w.language`,
+    Prisma.sql`a.lemma = w.lemma`,
+  ];
   if (pos) {
     entry.push(posCondition(Prisma.sql`de.pos`, pos));
     ai.push(posCondition(Prisma.sql`a.pos`, pos));
@@ -63,7 +77,10 @@ function grammar({ pos, gender, verb }: NotebookFilters): Prisma.Sql | null {
     ai.push(Prisma.sql`a.gender = ${gender}`);
   }
   if (verb) {
-    entry.push(Prisma.sql`de.pos = 'verb'`, Prisma.sql`${VERB_FLAG[verb]} = ANY(de.flags)`);
+    entry.push(
+      Prisma.sql`de.pos = 'verb'`,
+      Prisma.sql`${VERB_FLAG[verb]} = ANY(de.flags)`,
+    );
     ai.push(Prisma.sql`FALSE`);
   }
   return Prisma.sql`(

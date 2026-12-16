@@ -3,7 +3,13 @@ import { GrammarGender } from "./grammar.js";
 import { ReviewConnection } from "./review.js";
 import { TextRange } from "./search.js";
 import { defineRoute } from "./route.js";
-import { PersonalMeaning, SenseRef, WORD_NOTE_MAX, WORD_TRANSLATION_MAX, WordStatus } from "./words.js";
+import {
+  PersonalMeaning,
+  SenseRef,
+  WORD_NOTE_MAX,
+  WORD_TRANSLATION_MAX,
+  WordStatus,
+} from "./words.js";
 
 export const PLACES_MAX = 50;
 
@@ -27,7 +33,8 @@ export const getVocabularyWordRoute = defineRoute({
   response: VocabularyWordDetail,
 });
 
-const optionalText = (max: number) => z.string().trim().max(max).nullable().optional();
+const optionalText = (max: number) =>
+  z.string().trim().max(max).nullable().optional();
 
 export const UpdateVocabularyWord = z
   .object({
@@ -39,7 +46,9 @@ export const UpdateVocabularyWord = z
     }).optional(),
     front_connection_id: z.uuid().nullable().optional(),
   })
-  .refine((body) => Object.values(body).some((value) => value !== undefined), { message: "Nothing to update" });
+  .refine((body) => Object.values(body).some((value) => value !== undefined), {
+    message: "Nothing to update",
+  });
 
 export type UpdateVocabularyWord = z.infer<typeof UpdateVocabularyWord>;
 
@@ -113,7 +122,11 @@ export const deleteConnectionRoute = defineRoute({
 export const NOTEBOOK_PAGE_SIZE = 25;
 export const NOTEBOOK_QUERY_MAX = 100;
 
-export const WordDeleted = z.object({ word_id: z.uuid(), language: z.string(), lemma: z.string() });
+export const WordDeleted = z.object({
+  word_id: z.uuid(),
+  language: z.string(),
+  lemma: z.string(),
+});
 
 export type WordDeleted = z.infer<typeof WordDeleted>;
 
@@ -197,7 +210,9 @@ export const NotebookPage = z.object({
       channel_name: z.string().nullable(),
     })
     .nullable(),
-  lists: z.array(NotebookListRef.extend({ count: z.number().int().nonnegative() })),
+  lists: z.array(
+    NotebookListRef.extend({ count: z.number().int().nonnegative() }),
+  ),
 });
 
 export type NotebookPage = z.infer<typeof NotebookPage>;
@@ -220,7 +235,9 @@ export const listVocabularyRoute = defineRoute({
       sort: NotebookSort.default("newest"),
       page: z.coerce.number().int().nonnegative().default(0),
     })
-    .refine((query) => !query.from || !query.to || query.from <= query.to, { message: "from is after to" }),
+    .refine((query) => !query.from || !query.to || query.from <= query.to, {
+      message: "from is after to",
+    }),
   response: NotebookPage,
 });
 
@@ -254,7 +271,9 @@ const WordIds = z
   .array(z.uuid())
   .min(1)
   .max(BULK_WORDS_MAX)
-  .refine((ids) => new Set(ids).size === ids.length, { message: "Word ids repeat" });
+  .refine((ids) => new Set(ids).size === ids.length, {
+    message: "Word ids repeat",
+  });
 
 export const BulkWordAction = z.discriminatedUnion("type", [
   z.object({ type: z.literal("set_status"), status: WordStatus }),

@@ -8,7 +8,10 @@ export interface DefinitionRequest {
   answerLanguage: string;
 }
 
-export function definitionInstruction(wordLanguage: string, answerLanguage: string): string {
+export function definitionInstruction(
+  wordLanguage: string,
+  answerLanguage: string,
+): string {
   const from = languageName(wordLanguage);
   const to = languageName(answerLanguage);
   return `You explain a ${from} word to a learner whose native language is ${to}.
@@ -20,7 +23,9 @@ Return only valid JSON with three strings:
 - "context_sentence": the complete sentence from the text that contains the word. Don't change, replace, translate or add any words; you may only remove unrelated surrounding text and add punctuation or capitalisation.`;
 }
 
-export function definitionMessage(request: Pick<DefinitionRequest, "word" | "context">): string {
+export function definitionMessage(
+  request: Pick<DefinitionRequest, "word" | "context">,
+): string {
   return JSON.stringify({ word: request.word, text: request.context });
 }
 

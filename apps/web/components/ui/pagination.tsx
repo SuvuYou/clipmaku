@@ -1,8 +1,12 @@
-import * as React from "react"
+import * as React from "react";
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MoreHorizontalIcon,
+} from "lucide-react";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
@@ -13,7 +17,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
       className={cn("flex w-full items-center gap-3", className)}
       {...props}
     />
-  )
+  );
 }
 
 function PaginationContent({
@@ -26,20 +30,20 @@ function PaginationContent({
       className={cn("flex items-center gap-0.5", className)}
       {...props}
     />
-  )
+  );
 }
 
 function PaginationItem({ ...props }: React.ComponentProps<"li">) {
-  return <li data-slot="pagination-item" {...props} />
+  return <li data-slot="pagination-item" {...props} />;
 }
 
 const PAGINATION_ITEM =
-  "w-auto min-w-8 rounded-sm px-1.5 text-[13px] text-text-2 tabular-nums aria-disabled:pointer-events-none aria-disabled:opacity-40 data-[active=true]:bg-tab-on data-[active=true]:font-semibold data-[active=true]:text-accent-text"
+  "w-auto min-w-8 rounded-sm px-1.5 text-[13px] text-text-2 tabular-nums aria-disabled:pointer-events-none aria-disabled:opacity-40 data-[active=true]:bg-tab-on data-[active=true]:font-semibold data-[active=true]:text-accent-text";
 
 type PaginationLinkProps = {
-  isActive?: boolean
+  isActive?: boolean;
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
-  React.ComponentProps<"a">
+  React.ComponentProps<"a">;
 
 function PaginationLink({
   className,
@@ -61,7 +65,7 @@ function PaginationLink({
         {...props}
       />
     </Button>
-  )
+  );
 }
 
 function PaginationButton({
@@ -82,7 +86,7 @@ function PaginationButton({
       className={cn(PAGINATION_ITEM, "font-mono text-xs", className)}
       {...props}
     />
-  )
+  );
 }
 
 function PaginationPrevious({
@@ -99,7 +103,7 @@ function PaginationPrevious({
       <ChevronLeftIcon />
       {text && <span className="hidden sm:block">{text}</span>}
     </PaginationLink>
-  )
+  );
 }
 
 function PaginationNext({
@@ -116,7 +120,7 @@ function PaginationNext({
       {text && <span className="hidden sm:block">{text}</span>}
       <ChevronRightIcon />
     </PaginationLink>
-  )
+  );
 }
 
 function PaginationEllipsis({
@@ -129,15 +133,14 @@ function PaginationEllipsis({
       data-slot="pagination-ellipsis"
       className={cn(
         "flex size-8 items-center justify-center text-text-3 [&_svg:not([class*='size-'])]:size-4",
-        className
+        className,
       )}
       {...props}
     >
-      <MoreHorizontalIcon
-      />
+      <MoreHorizontalIcon />
       <span className="sr-only">More pages</span>
     </span>
-  )
+  );
 }
 
 function PaginationSummary({
@@ -149,11 +152,11 @@ function PaginationSummary({
       data-slot="pagination-summary"
       className={cn(
         "mr-auto text-[13px] text-text-3 *:[b]:font-mono *:[b]:font-normal",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -166,4 +169,4 @@ export {
   PaginationNext,
   PaginationPrevious,
   PaginationSummary,
-}
+};

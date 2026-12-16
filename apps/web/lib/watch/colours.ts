@@ -1,6 +1,15 @@
-import type { SpokenWordColour, SubtitleSwatch, WordColours, WordStatus, WordSwatch } from "@linguastream/contracts";
+import type {
+  SpokenWordColour,
+  SubtitleSwatch,
+  WordColours,
+  WordStatus,
+  WordSwatch,
+} from "@linguastream/contracts";
 
-export const SWATCH_COLOURS: Record<WordSwatch, { bg: string; ink: string; label: string }> = {
+export const SWATCH_COLOURS: Record<
+  WordSwatch,
+  { bg: string; ink: string; label: string }
+> = {
   coral: { bg: "#ffb4a3", ink: "#2e201d", label: "Coral" },
   salmon: { bg: "#fc8f7e", ink: "#261512", label: "Salmon" },
   tomato: { bg: "#fb705b", ink: "#261512", label: "Tomato" },
@@ -43,7 +52,10 @@ export const SWATCH_COLOURS: Record<WordSwatch, { bg: string; ink: string; label
   graphite: { bg: "#4a4a54", ink: "#f4f4f5", label: "Graphite" },
 };
 
-export const SUBTITLE_EXTRA_COLOURS: Record<Exclude<SubtitleSwatch, WordSwatch>, { bg: string; label: string }> = {
+export const SUBTITLE_EXTRA_COLOURS: Record<
+  Exclude<SubtitleSwatch, WordSwatch>,
+  { bg: string; label: string }
+> = {
   white: { bg: "#f4f4f5", label: "White" },
   ivory: { bg: "#f5ebd8", label: "Ivory" },
   mist: { bg: "#b4b4bb", label: "Mist" },
@@ -71,17 +83,28 @@ export function textColour(swatch: WordSwatch): string {
   return SWATCH_COLOURS[TEXT_SHADE[swatch] ?? swatch].bg;
 }
 
-export function subtitleSwatchColour(id: SubtitleSwatch): { bg: string; label: string } {
+export function subtitleSwatchColour(id: SubtitleSwatch): {
+  bg: string;
+  label: string;
+} {
   return id in SUBTITLE_EXTRA_COLOURS
     ? SUBTITLE_EXTRA_COLOURS[id as keyof typeof SUBTITLE_EXTRA_COLOURS]
     : SWATCH_COLOURS[id as WordSwatch];
 }
 
-export const COLOURED_STATUSES = ["unknown", "learning", "known", "ignored"] as const satisfies readonly WordStatus[];
+export const COLOURED_STATUSES = [
+  "unknown",
+  "learning",
+  "known",
+  "ignored",
+] as const satisfies readonly WordStatus[];
 
 export const ACCENT = { bg: "#83bae7", label: "Accent" };
 
-export function colourVariables(colours: WordColours, spoken: SpokenWordColour = "accent"): Record<string, string> {
+export function colourVariables(
+  colours: WordColours,
+  spoken: SpokenWordColour = "accent",
+): Record<string, string> {
   const vars: Record<string, string> = {};
   if (spoken !== "accent") vars["--spoken"] = textColour(spoken);
   for (const status of COLOURED_STATUSES) {
@@ -107,11 +130,17 @@ const TEXT: Record<WordStatus, string> = {
   ignored: "text-ignored-text",
 };
 
-export function subtitleColour(status: WordStatus | null, colours: WordColours): string | undefined {
+export function subtitleColour(
+  status: WordStatus | null,
+  colours: WordColours,
+): string | undefined {
   if (!status || !colours[status].on) return undefined;
   return colours.mode === "background" ? BACKGROUND[status] : TEXT[status];
 }
 
-export function transcriptColour(status: WordStatus | null, colours: WordColours): string | undefined {
+export function transcriptColour(
+  status: WordStatus | null,
+  colours: WordColours,
+): string | undefined {
   return status && colours[status].on ? TEXT[status] : undefined;
 }

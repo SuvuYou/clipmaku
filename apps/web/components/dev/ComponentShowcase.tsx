@@ -91,7 +91,11 @@ import {
   PaginationPrevious,
   PaginationSummary,
 } from "@/components/ui/pagination";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
 import {
   Select,
@@ -244,7 +248,10 @@ function PagerDemo() {
 export default function ComponentShowcase() {
   const [volume, setVolume] = React.useState([80]);
   const [size, setSize] = React.useState(28);
-  const [range, setRange] = React.useState<{ from: string | null; to: string | null }>({ from: null, to: null });
+  const [range, setRange] = React.useState<{
+    from: string | null;
+    to: string | null;
+  }>({ from: null, to: null });
 
   return (
     <div className="min-h-screen">
@@ -362,15 +369,29 @@ export default function ComponentShowcase() {
           <div className="grid gap-5 md:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="sc-range">Added between</Label>
-              <DateRangePicker id="sc-range" from={range.from} to={range.to} onChange={setRange} />
+              <DateRangePicker
+                id="sc-range"
+                from={range.from}
+                to={range.to}
+                onChange={setRange}
+              />
             </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] text-text-2">Calendar</span>
               <Calendar mode="single" className="rounded-lg bg-inset" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] text-text-2">Number input (12–64)</span>
-              <NumberInput aria-label="Size in pixels" value={size} min={12} max={64} onValueChange={setSize} className="self-start" />
+              <span className="text-[13px] text-text-2">
+                Number input (12–64)
+              </span>
+              <NumberInput
+                aria-label="Size in pixels"
+                value={size}
+                min={12}
+                max={64}
+                onValueChange={setSize}
+                className="self-start"
+              />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="sc-email">Email</Label>
@@ -597,8 +618,8 @@ export default function ComponentShowcase() {
                   <PaginationPrevious href="#pagination" />
                 </PaginationItem>
                 <PaginationItem className="text-[13px] text-text-2">
-                  Page <b className="font-mono font-normal">2</b>{" "}
-                  of <b className="font-mono font-normal">6</b>
+                  Page <b className="font-mono font-normal">2</b> of{" "}
+                  <b className="font-mono font-normal">6</b>
                 </PaginationItem>
                 <PaginationItem>
                   <PaginationNext href="#pagination" />

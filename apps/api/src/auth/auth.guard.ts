@@ -33,13 +33,15 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isPublic = this.reflector.getAllAndOverride<boolean | undefined>(IS_PUBLIC, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const isPublic = this.reflector.getAllAndOverride<boolean | undefined>(
+      IS_PUBLIC,
+      [context.getHandler(), context.getClass()],
+    );
     if (isPublic) return true;
 
-    const req = context.switchToHttp().getRequest<Request & { user?: AuthUser }>();
+    const req = context
+      .switchToHttp()
+      .getRequest<Request & { user?: AuthUser }>();
     const token = await this.verify(req);
 
     const problem = await this.revocation.check(token.uid, token.auth_time);
@@ -57,16 +59,24 @@ export class AuthGuard implements CanActivate {
     if (header !== undefined) {
       const idToken = /^Bearer (\S+)$/.exec(header)?.[1];
       if (!idToken) this.reject("invalid");
-      return this.auth.verifyIdToken(idToken, false).catch(() => this.reject("invalid"));
+      return this.auth
+        .verifyIdToken(idToken, false)
+        .catch(() => this.reject("invalid"));
     }
 
-    const cookie = req.headers.cookie ? parseCookie(req.headers.cookie)[SESSION_COOKIE] : undefined;
+    const cookie = req.headers.cookie
+      ? parseCookie(req.headers.cookie)[SESSION_COOKIE]
+      : undefined;
     if (!cookie) this.reject("missing");
-    return this.auth.verifySessionCookie(cookie, false).catch(() => this.reject("invalid"));
+    return this.auth
+      .verifySessionCookie(cookie, false)
+      .catch(() => this.reject("invalid"));
   }
 
   private reject(reason: RejectReason): never {
     this.logger.debug(`401 ${reason}`);
-    throw new UnauthorizedException({ error: "Unauthorized" } satisfies ApiError);
+    throw new UnauthorizedException({
+      error: "Unauthorized",
+    } satisfies ApiError);
   }
 }

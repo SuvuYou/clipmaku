@@ -5,8 +5,33 @@ export interface VerbLexicon {
 }
 
 const ABBREVIATIONS = new Set([
-  "z.b.", "bzw.", "ca.", "usw.", "etc.", "d.h.", "u.a.", "o.ä.", "v.a.", "dr.", "nr.", "vs.", "evtl.", "ggf.",
-  "inkl.", "mio.", "mrd.", "std.", "min.", "max.", "jh.", "str.", "bspw.", "sog.", "zb.", "mr.", "mrs.",
+  "z.b.",
+  "bzw.",
+  "ca.",
+  "usw.",
+  "etc.",
+  "d.h.",
+  "u.a.",
+  "o.ä.",
+  "v.a.",
+  "dr.",
+  "nr.",
+  "vs.",
+  "evtl.",
+  "ggf.",
+  "inkl.",
+  "mio.",
+  "mrd.",
+  "std.",
+  "min.",
+  "max.",
+  "jh.",
+  "str.",
+  "bspw.",
+  "sog.",
+  "zb.",
+  "mr.",
+  "mrs.",
 ]);
 
 export function joinCandidates(words: string[]): number[] {
@@ -25,13 +50,20 @@ export function joinCandidates(words: string[]): number[] {
   return out;
 }
 
-export async function joinEdits(words: string[], lexicon: VerbLexicon | null): Promise<Edit[]> {
+export async function joinEdits(
+  words: string[],
+  lexicon: VerbLexicon | null,
+): Promise<Edit[]> {
   if (!lexicon) return [];
   const edits: Edit[] = [];
   for (const k of joinCandidates(words)) {
     const next = words[k + 1]!.replace(/[^\p{L}]/gu, "");
     if (await lexicon.canBeVerb(next)) continue;
-    edits.push({ i: k, after: splitToken(words[k]!).after.slice(0, -1), join: true });
+    edits.push({
+      i: k,
+      after: splitToken(words[k]!).after.slice(0, -1),
+      join: true,
+    });
   }
   return edits;
 }

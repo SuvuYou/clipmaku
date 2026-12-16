@@ -12,9 +12,17 @@ import {
   upsertLineTranslations,
   usedLemmas,
 } from "./processing.sql";
-import { planMoves, type LemmaChanges, type LemmaMove } from "./reanalyse/lemma-moves";
+import {
+  planMoves,
+  type LemmaChanges,
+  type LemmaMove,
+} from "./reanalyse/lemma-moves";
 import type { ParsedLine } from "./steps/parse-json3";
-import type { SourceLine, TranslatedLine, TranslationReport } from "./translate/translate";
+import type {
+  SourceLine,
+  TranslatedLine,
+  TranslationReport,
+} from "./translate/translate";
 
 export interface OutdatedLibrary {
   userId: string;
@@ -71,12 +79,21 @@ function toSummary(track: {
 @Injectable()
 export class ProcessingRepository {
   async findTrack(trackId: string): Promise<TrackSummary | null> {
-    const track = await db.track.findUnique({ where: { id: trackId }, select: summarySelect });
+    const track = await db.track.findUnique({
+      where: { id: trackId },
+      select: summarySelect,
+    });
     return track && toSummary(track);
   }
 
-  async findUserTrack(userId: string, trackId: string): Promise<TrackSummary | null> {
-    const track = await db.track.findFirst({ where: { id: trackId, video: { userId } }, select: summarySelect });
+  async findUserTrack(
+    userId: string,
+    trackId: string,
+  ): Promise<TrackSummary | null> {
+    const track = await db.track.findFirst({
+      where: { id: trackId, video: { userId } },
+      select: summarySelect,
+    });
     return track && toSummary(track);
   }
 
@@ -90,17 +107,26 @@ export class ProcessingRepository {
   }
 
   async pendingTrackIds(): Promise<string[]> {
-    const tracks = await db.track.findMany({ where: { status: "pending" }, select: { id: true } });
+    const tracks = await db.track.findMany({
+      where: { status: "pending" },
+      select: { id: true },
+    });
     return tracks.map((track) => track.id);
   }
 
   async rawJson3(trackId: string): Promise<Uint8Array> {
-    const track = await db.track.findUniqueOrThrow({ where: { id: trackId }, select: { rawJson3: true } });
+    const track = await db.track.findUniqueOrThrow({
+      where: { id: trackId },
+      select: { rawJson3: true },
+    });
     return track.rawJson3;
   }
 
   async markProcessing(trackId: string): Promise<void> {
-    await db.track.update({ where: { id: trackId }, data: { status: "processing", errorCode: null } });
+    await db.track.update({
+      where: { id: trackId },
+      data: { status: "processing", errorCode: null },
+    });
   }
 
   async completeStep(trackId: string, progress: number): Promise<void> {
@@ -108,15 +134,24 @@ export class ProcessingRepository {
   }
 
   async markReady(trackId: string): Promise<void> {
-    await db.track.update({ where: { id: trackId }, data: { status: "ready", processedAt: new Date() } });
+    await db.track.update({
+      where: { id: trackId },
+      data: { status: "ready", processedAt: new Date() },
+    });
   }
 
   async markFailed(trackId: string, code: ProcessingErrorCode): Promise<void> {
-    await db.track.update({ where: { id: trackId }, data: { status: "failed", errorCode: code } });
+    await db.track.update({
+      where: { id: trackId },
+      data: { status: "failed", errorCode: code },
+    });
   }
 
   async markPendingAgain(trackId: string): Promise<void> {
-    await db.track.update({ where: { id: trackId }, data: { status: "pending", errorCode: null } });
+    await db.track.update({
+      where: { id: trackId },
+      data: { status: "pending", errorCode: null },
+    });
   }
 
   async replaceLines(trackId: string, lines: ParsedLine[]): Promise<void> {
@@ -136,13 +171,20 @@ export class ProcessingRepository {
     ]);
   }
 
-  async saveNormalisation(trackId: string, lines: NormalisedLine[], normalisation: Normalisation): Promise<void> {
+  async saveNormalisation(
+    trackId: string,
+    lines: NormalisedLine[],
+    normalisation: Normalisation,
+  ): Promise<void> {
     const indexes = lines.map((line) => line.index);
     const texts = lines.map((line) => line.text);
     const words = lines.map((line) => JSON.stringify(line.words));
     await db.$transaction([
       db.$executeRaw(updateLineTextsAndWords(trackId, indexes, texts, words)),
-      db.track.update({ where: { id: trackId }, data: { normalisation: normalisation as unknown as object } }),
+      db.track.update({
+        where: { id: trackId },
+        data: { normalisation: normalisation as unknown as object },
+      }),
     ]);
   }
 
@@ -152,7 +194,10 @@ export class ProcessingRepository {
       orderBy: { index: "asc" },
       select: { index: true, words: true },
     });
-    return lines.map((line) => ({ index: line.index, words: (line.words as unknown as StoredWord[]) ?? [] }));
+    return lines.map((line) => ({
+      index: line.index,
+      words: (line.words as unknown as StoredWord[]) ?? [],
+    }));
   }
 
   async saveAnalysis(trackId: string, lines: AnalysedLine[]): Promise<void> {
@@ -161,16 +206,29 @@ export class ProcessingRepository {
     const lemmas = lines.map((line) => JSON.stringify(line.lemmas));
     await db.$transaction([
       db.$executeRaw(updateLineWordsAndLemmas(trackId, indexes, words, lemmas)),
-      db.track.update({ where: { id: trackId }, data: { analysisVersion: ANALYSIS_VERSION } }),
+      db.track.update({
+        where: { id: trackId },
+        data: { analysisVersion: ANALYSIS_VERSION },
+      }),
     ]);
   }
 
-  async translationTarget(trackId: string): Promise<{ sourceLanguage: string; targetLanguage: string } | null> {
+  async translationTarget(
+    trackId: string,
+  ): Promise<{ sourceLanguage: string; targetLanguage: string } | null> {
     const track = await db.track.findUnique({
       where: { id: trackId },
-      select: { language: true, video: { select: { user: { select: { nativeLanguage: true } } } } },
+      select: {
+        language: true,
+        video: { select: { user: { select: { nativeLanguage: true } } } },
+      },
     });
-    return track && { sourceLanguage: track.language, targetLanguage: track.video.user.nativeLanguage };
+    return (
+      track && {
+        sourceLanguage: track.language,
+        targetLanguage: track.video.user.nativeLanguage,
+      }
+    );
   }
 
   async startTranslation(trackId: string, language: string): Promise<string> {
@@ -183,11 +241,19 @@ export class ProcessingRepository {
     return translation.id;
   }
 
-  async translationLines(trackId: string, translationId: string): Promise<SourceLine[]> {
+  async translationLines(
+    trackId: string,
+    translationId: string,
+  ): Promise<SourceLine[]> {
     const lines = await db.line.findMany({
       where: { trackId },
       orderBy: { index: "asc" },
-      select: { id: true, index: true, text: true, translations: { where: { translationId }, select: { lineId: true } } },
+      select: {
+        id: true,
+        index: true,
+        text: true,
+        translations: { where: { translationId }, select: { lineId: true } },
+      },
     });
     return lines.map((line) => ({
       lineId: line.id,
@@ -197,23 +263,36 @@ export class ProcessingRepository {
     }));
   }
 
-  async saveLineTranslations(translationId: string, lines: TranslatedLine[]): Promise<void> {
+  async saveLineTranslations(
+    translationId: string,
+    lines: TranslatedLine[],
+  ): Promise<void> {
     if (lines.length === 0) return;
     const ids = lines.map((line) => line.lineId);
     const texts = lines.map((line) => line.text);
     await db.$executeRaw(upsertLineTranslations(translationId, ids, texts));
   }
 
-  async finishTranslation(translationId: string, report: TranslationReport): Promise<void> {
+  async finishTranslation(
+    translationId: string,
+    report: TranslationReport,
+  ): Promise<void> {
     await db.trackTranslation.update({
       where: { id: translationId },
-      data: { status: report.status, errorCode: report.errorCode, progress: report.translatedLines },
+      data: {
+        status: report.status,
+        errorCode: report.errorCode,
+        progress: report.translatedLines,
+      },
     });
   }
 
   async pendingTranslationTrackIds(): Promise<string[]> {
     const translations = await db.trackTranslation.findMany({
-      where: { status: { in: ["pending", "processing"] }, track: { status: "ready" } },
+      where: {
+        status: { in: ["pending", "processing"] },
+        track: { status: "ready" },
+      },
       select: { trackId: true },
       distinct: ["trackId"],
     });
@@ -227,16 +306,27 @@ export class ProcessingRepository {
     });
   }
 
-  async saveTranslationProgress(translationId: string, done: number): Promise<void> {
-    await db.trackTranslation.update({ where: { id: translationId }, data: { progress: done } });
+  async saveTranslationProgress(
+    translationId: string,
+    done: number,
+  ): Promise<void> {
+    await db.trackTranslation.update({
+      where: { id: translationId },
+      data: { progress: done },
+    });
   }
 
   async openTranslations(userId: string): Promise<OpenTranslation[]> {
     const translations = await db.trackTranslation.findMany({
-      where: { status: { in: ["pending", "processing"] }, track: { status: "ready", video: { userId } } },
+      where: {
+        status: { in: ["pending", "processing"] },
+        track: { status: "ready", video: { userId } },
+      },
       select: {
         progress: true,
-        track: { select: { ...summarySelect, _count: { select: { lines: true } } } },
+        track: {
+          select: { ...summarySelect, _count: { select: { lines: true } } },
+        },
       },
     });
     return translations.map(({ progress, track }) => ({
@@ -246,8 +336,14 @@ export class ProcessingRepository {
     }));
   }
 
-  async replaceLemmaCounts(trackId: string, counts: LemmaCount[]): Promise<void> {
-    const { videoId } = await db.track.findUniqueOrThrow({ where: { id: trackId }, select: { videoId: true } });
+  async replaceLemmaCounts(
+    trackId: string,
+    counts: LemmaCount[],
+  ): Promise<void> {
+    const { videoId } = await db.track.findUniqueOrThrow({
+      where: { id: trackId },
+      select: { videoId: true },
+    });
     await db.$transaction([
       db.videoLemmaCount.deleteMany({ where: { videoId } }),
       db.$executeRaw(
@@ -267,7 +363,8 @@ export class ProcessingRepository {
       select: { id: true, videoId: true },
     });
     const newest = new Map<string, string>();
-    for (const track of tracks) if (!newest.has(track.videoId)) newest.set(track.videoId, track.id);
+    for (const track of tracks)
+      if (!newest.has(track.videoId)) newest.set(track.videoId, track.id);
     return [...newest.values()];
   }
 
@@ -280,7 +377,11 @@ export class ProcessingRepository {
     const libraries = new Map<string, OutdatedLibrary>();
     for (const { id, video } of tracks) {
       const key = `${video.userId}|${video.language}`;
-      const library = libraries.get(key) ?? { userId: video.userId, language: video.language, trackIds: [] };
+      const library = libraries.get(key) ?? {
+        userId: video.userId,
+        language: video.language,
+        trackIds: [],
+      };
       library.trackIds.push(id);
       libraries.set(key, library);
     }
@@ -295,7 +396,13 @@ export class ProcessingRepository {
     { dryRun = false } = {},
   ): Promise<LemmaMove[]> {
     try {
-      return await this.reanalysisTransaction(library, tracks, changes, version, dryRun);
+      return await this.reanalysisTransaction(
+        library,
+        tracks,
+        changes,
+        version,
+        dryRun,
+      );
     } catch (err) {
       if (err instanceof DryRun) return err.moves;
       throw err;
@@ -320,15 +427,24 @@ export class ProcessingRepository {
               lines.map((line) => JSON.stringify(line.lemmas)),
             ),
           );
-          await tx.track.update({ where: { id: trackId }, data: { analysisVersion: version } });
+          await tx.track.update({
+            where: { id: trackId },
+            data: { analysisVersion: version },
+          });
         }
         const used =
           changes.size === 0
             ? []
-            : await tx.$queryRaw<{ lemma: string }[]>(usedLemmas(userId, language, [...changes.keys()]));
+            : await tx.$queryRaw<{ lemma: string }[]>(
+                usedLemmas(userId, language, [...changes.keys()]),
+              );
         const moves = planMoves(changes, new Set(used.map((row) => row.lemma)));
         const rows = await tx.vocabularyWord.findMany({
-          where: { userId, language, lemma: { in: moves.flatMap((m) => [m.from, m.to]) } },
+          where: {
+            userId,
+            language,
+            lemma: { in: moves.flatMap((m) => [m.from, m.to]) },
+          },
           select: { lemma: true },
         });
         const has = new Set(rows.map((row) => row.lemma));
@@ -336,7 +452,9 @@ export class ProcessingRepository {
         for (const move of moves) {
           if (!has.has(move.from) || has.has(move.to)) continue;
           await tx.vocabularyWord.update({
-            where: { userId_language_lemma: { userId, language, lemma: move.from } },
+            where: {
+              userId_language_lemma: { userId, language, lemma: move.from },
+            },
             data: { lemma: move.to },
           });
           has.delete(move.from);

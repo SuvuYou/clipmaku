@@ -81,10 +81,15 @@ export class ProcessingWorker implements OnModuleInit, OnModuleDestroy {
         await this.processor.indexTrack(trackId);
         done++;
       } catch (err) {
-        this.logger.warn(`Word data for track ${trackId} failed: ${describeError(err)}`);
+        this.logger.warn(
+          `Word data for track ${trackId} failed: ${describeError(err)}`,
+        );
       }
     }
-    if (ids.length > 0) this.logger.log(`Word data checked for ${done} of ${ids.length} video(s)`);
+    if (ids.length > 0)
+      this.logger.log(
+        `Word data checked for ${done} of ${ids.length} video(s)`,
+      );
   }
 
   private async enqueuePending(): Promise<void> {

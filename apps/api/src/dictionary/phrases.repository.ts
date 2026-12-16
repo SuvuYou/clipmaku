@@ -21,6 +21,8 @@ export class PhrasesRepository {
         FROM dictionary_entries
        WHERE language = ${language} AND pos = 'verb' AND position(' ' in word) > 0
        ORDER BY word, id`;
-    return buildPhraseIndex(rows.map((row) => ({ text: row.word, gloss: row.gloss })));
+    return buildPhraseIndex(
+      rows.map((row) => ({ text: row.word, gloss: row.gloss })),
+    );
   }
 }

@@ -2,19 +2,31 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockLists, resetMockLists } from "@/mocks/fixtures/lists";
-import { useCreateList, useDeleteList, useLists, useUpdateList } from "./useLists";
+import {
+  useCreateList,
+  useDeleteList,
+  useLists,
+  useUpdateList,
+} from "./useLists";
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status });
 
 function setup() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const invalidate = vi.spyOn(client, "invalidateQueries");
-  const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  const wrapper = ({ children }: { children: React.ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
   return { invalidate, wrapper };
 }
 
 const refreshed = (invalidate: ReturnType<typeof setup>["invalidate"]) =>
-  invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+  invalidate.mock.calls.map(
+    ([filters]) => (filters as { queryKey: unknown[] }).queryKey,
+  );
 
 beforeEach(() => {
   resetMockLists();
@@ -24,8 +36,11 @@ beforeEach(() => {
       const url = new URL(String(input), "http://localhost");
       const list = mockLists().lists[0]!;
       if (init?.method === "DELETE") return json({ list_id: list.id });
-      if (init?.method !== "GET") return json({ ...list, ...JSON.parse(String(init?.body)) });
-      return url.pathname === "/api/lists" ? json(mockLists()) : json({ error: "not found" }, 404);
+      if (init?.method !== "GET")
+        return json({ ...list, ...JSON.parse(String(init?.body)) });
+      return url.pathname === "/api/lists"
+        ? json(mockLists())
+        : json({ error: "not found" }, 404);
     }),
   );
 });
@@ -47,9 +62,22 @@ describe("useLists", () => {
     const create = renderHook(() => useCreateList(), { wrapper });
     const update = renderHook(() => useUpdateList(), { wrapper });
     const remove = renderHook(() => useDeleteList(), { wrapper });
-    await act(() => create.result.current.mutateAsync({ name: "Berlin", color: "#83BAE7" }));
-    await act(() => update.result.current.mutateAsync({ listId: list.id, change: { name: "Hamburg" } }));
+    await act(() =>
+      create.result.current.mutateAsync({ name: "Berlin", color: "#83BAE7" }),
+    );
+    await act(() =>
+      update.result.current.mutateAsync({
+        listId: list.id,
+        change: { name: "Hamburg" },
+      }),
+    );
     await act(() => remove.result.current.mutateAsync(list));
-    expect(refreshed(invalidate)).toEqual(Array.from({ length: 3 }, () => [["lists"], ["notebook"], ["review-queue"]]).flat());
+    expect(refreshed(invalidate)).toEqual(
+      Array.from({ length: 3 }, () => [
+        ["lists"],
+        ["notebook"],
+        ["review-queue"],
+      ]).flat(),
+    );
   });
 });

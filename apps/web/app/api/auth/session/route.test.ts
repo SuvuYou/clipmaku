@@ -132,11 +132,15 @@ describe("DELETE api/auth/session", () => {
   });
 
   it("revokes the user's Firebase sessions, signing the extension out too", async () => {
-    mockedAdminAuth.verifySessionCookie.mockResolvedValue({ uid: "123" } as DecodedIdToken);
+    mockedAdminAuth.verifySessionCookie.mockResolvedValue({
+      uid: "123",
+    } as DecodedIdToken);
 
     const res = await logout("valid-cookie");
 
-    expect(mockedAdminAuth.verifySessionCookie).toHaveBeenCalledWith("valid-cookie");
+    expect(mockedAdminAuth.verifySessionCookie).toHaveBeenCalledWith(
+      "valid-cookie",
+    );
     expect(mockedAdminAuth.revokeRefreshTokens).toHaveBeenCalledWith("123");
     expect(res.cookies.get("session")?.value).toBe("");
   });

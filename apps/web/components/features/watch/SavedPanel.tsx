@@ -9,9 +9,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useSavedWords } from "@/hooks/useWords";
 import { cn } from "@/lib/utils";
 import { formatTime } from "@/lib/watch/lines";
-import { readTranslationsHidden, writeTranslationsHidden } from "@/lib/watch/saved-translations";
+import {
+  readTranslationsHidden,
+  writeTranslationsHidden,
+} from "@/lib/watch/saved-translations";
 
-function Sentence({ word, language }: { word: SavedVideoWord; language: string }) {
+function Sentence({
+  word,
+  language,
+}: {
+  word: SavedVideoWord;
+  language: string;
+}) {
   let cursor = 0;
   const parts: React.ReactNode[] = [];
   for (const mark of word.marks) {
@@ -57,7 +66,8 @@ function Row({
             data-hidden={hidden || undefined}
             className={cn(
               "min-w-0 truncate text-[13px] text-text-2 transition-[filter] motion-reduce:transition-none",
-              hidden && "blur-[5px] group-focus-within/saved:blur-none group-hover/saved:blur-none",
+              hidden &&
+                "blur-[5px] group-focus-within/saved:blur-none group-hover/saved:blur-none",
             )}
           >
             {translation}
@@ -108,10 +118,22 @@ export default function SavedPanel({
       {words && words.length > 0 && (
         <div className="flex items-center gap-2 px-5 pt-1 pb-1.5">
           <b className="text-sm">
-            {words.length === 1 ? "1 word saved from this video" : `${words.length} words saved from this video`}
+            {words.length === 1
+              ? "1 word saved from this video"
+              : `${words.length} words saved from this video`}
           </b>
-          <Button variant="outline" size="sm" aria-pressed={hidden} onClick={toggle} className="ml-auto whitespace-nowrap">
-            {hidden ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          <Button
+            variant="outline"
+            size="sm"
+            aria-pressed={hidden}
+            onClick={toggle}
+            className="ml-auto whitespace-nowrap"
+          >
+            {hidden ? (
+              <EyeOff aria-hidden="true" />
+            ) : (
+              <Eye aria-hidden="true" />
+            )}
             {hidden ? "Translations hidden" : "Translations shown"}
           </Button>
         </div>
@@ -120,7 +142,12 @@ export default function SavedPanel({
         {query.isError ? (
           <p className="px-2.5 py-3 text-sm text-text-2">
             Couldn&apos;t load your saved words.{" "}
-            <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void query.refetch()}>
+            <Button
+              variant="link"
+              size="sm"
+              className="h-auto p-0"
+              onClick={() => void query.refetch()}
+            >
               Try again
             </Button>
           </p>
@@ -131,7 +158,8 @@ export default function SavedPanel({
           </div>
         ) : words.length === 0 ? (
           <p className="px-2.5 py-3 text-sm text-text-2">
-            No words saved from this video yet. Save a word from its popup and it shows up here.
+            No words saved from this video yet. Save a word from its popup and
+            it shows up here.
           </p>
         ) : (
           <ul className="flex flex-col gap-1.5">
@@ -139,7 +167,12 @@ export default function SavedPanel({
               <Row
                 key={word.word_id}
                 word={word}
-                translation={word.own_translation ?? word.meaning_gloss ?? translations?.get(word.lemma) ?? null}
+                translation={
+                  word.own_translation ??
+                  word.meaning_gloss ??
+                  translations?.get(word.lemma) ??
+                  null
+                }
                 hidden={hidden}
                 language={language}
                 onSeek={onSeek}

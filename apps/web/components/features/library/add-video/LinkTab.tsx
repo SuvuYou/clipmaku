@@ -14,23 +14,28 @@ function ExtensionNote({ language }: { language: string }) {
   if (status.data === "outdated")
     return (
       <p className="text-sm text-text-2">
-        Your LinguaStream extension is out of date. Update it (or rebuild it and press reload on the extensions page), then
-        open this dialog again.
+        Your LinguaStream extension is out of date. Update it (or rebuild it and
+        press reload on the extensions page), then open this dialog again.
       </p>
     );
   if (!status.data)
     return (
       <p className="text-sm text-text-2">
-        Adding by link needs the LinguaStream extension in this browser. Without it, use <b>Paste transcript</b>.
+        Adding by link needs the LinguaStream extension in this browser. Without
+        it, use <b>Paste transcript</b>.
       </p>
     );
   if (!status.data.signed_in)
     return (
       <p className="text-sm text-text-2">
-        <Link href="/extension/connect" className="text-accent-text hover:underline">
+        <Link
+          href="/extension/connect"
+          className="text-accent-text hover:underline"
+        >
           Connect the extension
         </Link>{" "}
-        to add by link. The {languageName(language)} subtitles then come from the player above.
+        to add by link. The {languageName(language)} subtitles then come from
+        the player above.
       </p>
     );
   return null;
@@ -52,7 +57,8 @@ export default function LinkTab({
   const send = useSendFromEmbed();
   const extension = useExtensionStatus(true).data;
   const result = send.data && sendMessage(send.data.state, language);
-  const usable = typeof extension === "object" && extension !== null && extension.signed_in;
+  const usable =
+    typeof extension === "object" && extension !== null && extension.signed_in;
   const ready = youtubeVideoId !== null && info?.status === "ready" && usable;
 
   const add = (event: React.MouseEvent) => {
@@ -76,7 +82,8 @@ export default function LinkTab({
       <p className="flex items-start gap-2 rounded-xl bg-raised px-3 py-2.5 text-[13px] text-text-2">
         <Puzzle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         <span>
-          Faster with the extension: open the video on YouTube and press <b>Send to LinguaStream</b>.
+          Faster with the extension: open the video on YouTube and press{" "}
+          <b>Send to LinguaStream</b>.
         </span>
       </p>
       {result && !result.done && (
@@ -85,14 +92,21 @@ export default function LinkTab({
           {send.data?.state === "signed-out" && (
             <>
               {" "}
-              <Link href="/extension/connect" className="text-accent-text hover:underline">
+              <Link
+                href="/extension/connect"
+                className="text-accent-text hover:underline"
+              >
                 Connect it
               </Link>
             </>
           )}
         </p>
       )}
-      <Button className="self-end" disabled={!ready || send.isPending} onClick={add}>
+      <Button
+        className="self-end"
+        disabled={!ready || send.isPending}
+        onClick={add}
+      >
         {send.isPending ? "Adding…" : "Add and prepare"}
       </Button>
     </div>

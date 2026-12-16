@@ -8,12 +8,27 @@ let n = 0;
 async function setup(nativeLanguage = "uk") {
   n++;
   const user = await db.user.create({
-    data: { firebaseUid: `uid-${n}`, email: `learner-${n}@example.com`, nativeLanguage, learningLanguage: "de" },
+    data: {
+      firebaseUid: `uid-${n}`,
+      email: `learner-${n}@example.com`,
+      nativeLanguage,
+      learningLanguage: "de",
+    },
   });
   const video = await db.video.create({
-    data: { userId: user.id, youtubeVideoId: `yt-${n}`, title: "Ein Tag", durationMs: 1000, language: "de" },
+    data: {
+      userId: user.id,
+      youtubeVideoId: `yt-${n}`,
+      title: "Ein Tag",
+      durationMs: 1000,
+      language: "de",
+    },
   });
-  const track = async (status: "ready" | "failed", createdAt: Date, text: string) => {
+  const track = async (
+    status: "ready" | "failed",
+    createdAt: Date,
+    text: string,
+  ) => {
     const t = await db.track.create({
       data: {
         videoId: video.id,
@@ -35,7 +50,9 @@ async function setup(nativeLanguage = "uk") {
         endMs: 900,
         text,
         rawText: text,
-        words: [{ i: 0, text: "Hund", start_ms: 0, lemma: "Hund", pos: "NOUN" }],
+        words: [
+          { i: 0, text: "Hund", start_ms: 0, lemma: "Hund", pos: "NOUN" },
+        ],
       },
     });
     return { track: t, line };
@@ -46,10 +63,18 @@ async function setup(nativeLanguage = "uk") {
 describe("WordLookupRepository (Postgres)", () => {
   it("reads the line of the newest ready track with its translation in the user's native language", async () => {
     const { user, video, track } = await setup();
-    const { track: ready, line } = await track("ready", new Date("2026-11-01"), "Der Hund.");
+    const { track: ready, line } = await track(
+      "ready",
+      new Date("2026-11-01"),
+      "Der Hund.",
+    );
     await track("failed", new Date("2026-11-02"), "Kaputt.");
-    const uk = await db.trackTranslation.create({ data: { trackId: ready.id, language: "uk", status: "ready" } });
-    const en = await db.trackTranslation.create({ data: { trackId: ready.id, language: "en", status: "ready" } });
+    const uk = await db.trackTranslation.create({
+      data: { trackId: ready.id, language: "uk", status: "ready" },
+    });
+    const en = await db.trackTranslation.create({
+      data: { trackId: ready.id, language: "en", status: "ready" },
+    });
     await db.lineTranslation.createMany({
       data: [
         { translationId: en.id, lineId: line.id, text: "The dog." },
@@ -88,16 +113,33 @@ describe("WordLookupRepository (Postgres)", () => {
         words: words(index, `w${index}`),
       })),
     });
-    expect((await repo.line(user.id, video.id, 2))?.nearbyWords).toEqual([...words(1, "w1"), ...words(3, "w3")]);
-    expect((await repo.line(user.id, video.id, 0))?.nearbyWords).toEqual(words(1, "w1"));
-    expect((await repo.line(user.id, video.id, 2))?.nearbyLines.map((l) => l.index).sort()).toEqual([1, 3]);
+    expect((await repo.line(user.id, video.id, 2))?.nearbyWords).toEqual([
+      ...words(1, "w1"),
+      ...words(3, "w3"),
+    ]);
+    expect((await repo.line(user.id, video.id, 0))?.nearbyWords).toEqual(
+      words(1, "w1"),
+    );
+    expect(
+      (await repo.line(user.id, video.id, 2))?.nearbyLines
+        .map((l) => l.index)
+        .sort(),
+    ).toEqual([1, 3]);
   });
 
   it("leaves out an unfinished translation and finds nothing for others, missing lines or no ready track", async () => {
     const { user, video, track } = await setup();
-    const { track: ready, line } = await track("ready", new Date(), "Der Hund.");
-    const uk = await db.trackTranslation.create({ data: { trackId: ready.id, language: "uk", status: "processing" } });
-    await db.lineTranslation.create({ data: { translationId: uk.id, lineId: line.id, text: "Собака." } });
+    const { track: ready, line } = await track(
+      "ready",
+      new Date(),
+      "Der Hund.",
+    );
+    const uk = await db.trackTranslation.create({
+      data: { trackId: ready.id, language: "uk", status: "processing" },
+    });
+    await db.lineTranslation.create({
+      data: { translationId: uk.id, lineId: line.id, text: "Собака." },
+    });
 
     expect((await repo.line(user.id, video.id, 0))?.translation).toBeNull();
     expect(await repo.line(OTHER, video.id, 0)).toBeNull();
@@ -110,10 +152,26 @@ describe("WordLookupRepository (Postgres)", () => {
 
   it("lists the lines of the newest ready track that use a lemma, only for the owner", async () => {
     const { user, video, track } = await setup();
-    const { track: ready } = await track("ready", new Date("2026-11-01"), "Der Hund.");
-    await db.line.update({ where: { trackId_index: { trackId: ready.id, index: 0 } }, data: { lemmas: ["der", "Hund"] } });
+    const { track: ready } = await track(
+      "ready",
+      new Date("2026-11-01"),
+      "Der Hund.",
+    );
+    await db.line.update({
+      where: { trackId_index: { trackId: ready.id, index: 0 } },
+      data: { lemmas: ["der", "Hund"] },
+    });
     await db.line.create({
-      data: { trackId: ready.id, index: 1, startMs: 900, endMs: 1800, text: "Die Katze.", rawText: "Die Katze.", words: [], lemmas: ["Katze"] },
+      data: {
+        trackId: ready.id,
+        index: 1,
+        startMs: 900,
+        endMs: 1800,
+        text: "Die Katze.",
+        rawText: "Die Katze.",
+        words: [],
+        lemmas: ["Katze"],
+      },
     });
     await db.line.create({
       data: {
@@ -123,17 +181,35 @@ describe("WordLookupRepository (Postgres)", () => {
         endMs: 2700,
         text: "Hunde!",
         rawText: "Hunde!",
-        words: [{ i: 0, text: "Hunde!", start_ms: 1800, lemma: "Hund", pos: "NOUN" }],
+        words: [
+          { i: 0, text: "Hunde!", start_ms: 1800, lemma: "Hund", pos: "NOUN" },
+        ],
         lemmas: ["Hund"],
       },
     });
     const other = await setup();
 
     expect(await repo.linesWithLemma(user.id, video.id, "Hund")).toEqual([
-      { index: 0, startMs: 0, text: "Der Hund.", words: [{ i: 0, text: "Hund", start_ms: 0, lemma: "Hund", pos: "NOUN" }] },
-      { index: 2, startMs: 1800, text: "Hunde!", words: [{ i: 0, text: "Hunde!", start_ms: 1800, lemma: "Hund", pos: "NOUN" }] },
+      {
+        index: 0,
+        startMs: 0,
+        text: "Der Hund.",
+        words: [
+          { i: 0, text: "Hund", start_ms: 0, lemma: "Hund", pos: "NOUN" },
+        ],
+      },
+      {
+        index: 2,
+        startMs: 1800,
+        text: "Hunde!",
+        words: [
+          { i: 0, text: "Hunde!", start_ms: 1800, lemma: "Hund", pos: "NOUN" },
+        ],
+      },
     ]);
     expect(await repo.linesWithLemma(user.id, video.id, "Maus")).toEqual([]);
-    expect(await repo.linesWithLemma(other.user.id, video.id, "Hund")).toBeNull();
+    expect(
+      await repo.linesWithLemma(other.user.id, video.id, "Hund"),
+    ).toBeNull();
   });
 });

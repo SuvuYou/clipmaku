@@ -1,4 +1,10 @@
-import { Controller, HttpCode, Inject, Post, UnauthorizedException } from "@nestjs/common";
+import {
+  Controller,
+  HttpCode,
+  Inject,
+  Post,
+  UnauthorizedException,
+} from "@nestjs/common";
 import {
   exchangeExtensionCodeRoute,
   type ApiError,
@@ -8,7 +14,10 @@ import {
 } from "@linguastream/contracts";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
-import { FIREBASE_AUTH, type FirebaseAuth } from "../auth/firebase-auth.provider";
+import {
+  FIREBASE_AUTH,
+  type FirebaseAuth,
+} from "../auth/firebase-auth.provider";
 import { Public } from "../auth/public.decorator";
 import { AllowedOrigin } from "../http/origin.guard";
 import { RateLimit } from "../http/rate-limit";
@@ -35,10 +44,14 @@ export class ExtensionController {
   @AllowedOrigin("extension")
   @RateLimit(10)
   async exchange(
-    @ValidBody(exchangeExtensionCodeRoute) body: RequestBody<typeof exchangeExtensionCodeRoute>,
+    @ValidBody(exchangeExtensionCodeRoute)
+    body: RequestBody<typeof exchangeExtensionCodeRoute>,
   ): Promise<ExtensionToken> {
     const firebaseUid = this.codes.redeem(body.code);
-    if (!firebaseUid) throw new UnauthorizedException({ error: "Unauthorized" } satisfies ApiError);
+    if (!firebaseUid)
+      throw new UnauthorizedException({
+        error: "Unauthorized",
+      } satisfies ApiError);
     return { custom_token: await this.auth.createCustomToken(firebaseUid) };
   }
 }

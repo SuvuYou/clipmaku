@@ -15,7 +15,9 @@ describe("GET /api/health", () => {
   });
 
   it("returns a body that matches the shared contract, without credentials", async () => {
-    const res = await request(app.getHttpServer()).get("/api/health").expect(200);
+    const res = await request(app.getHttpServer())
+      .get("/api/health")
+      .expect(200);
     expect(HealthResponse.parse(res.body)).toEqual({ status: "ok" });
   });
 });

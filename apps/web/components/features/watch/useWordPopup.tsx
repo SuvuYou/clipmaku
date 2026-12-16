@@ -14,7 +14,12 @@ import {
   statusOf,
   type WordTarget,
 } from "@/lib/watch/words";
-import { DEFAULT_PREFERENCES, type VideoDetail, type WordGestures, type WordStatus } from "@linguastream/contracts";
+import {
+  DEFAULT_PREFERENCES,
+  type VideoDetail,
+  type WordGestures,
+  type WordStatus,
+} from "@linguastream/contracts";
 import type { Gesture } from "@/lib/watch/gestures";
 import WordDetails from "./WordDetails";
 import WordPopup from "./WordPopup";
@@ -116,7 +121,8 @@ export function useWordPopup(
     : null;
 
   const lemma = lookup.data?.lemma ?? target?.lemma ?? "";
-  const changeStatus = (next: WordStatus) => target && setStatus(target.lemma, next);
+  const changeStatus = (next: WordStatus) =>
+    target && setStatus(target.lemma, next);
   const save = () => target && saveWord.mutate(target);
   const saving = saveWord.isPending;
 
@@ -132,7 +138,11 @@ export function useWordPopup(
           onStatusChange={changeStatus}
           onSave={save}
           saving={saving}
-          sense={{ pick: senseState.pick, choosing: setSense.isPending, onChoose: (choice) => setSense.mutate(choice) }}
+          sense={{
+            pick: senseState.pick,
+            choosing: setSense.isPending,
+            onChoose: (choice) => setSense.mutate(choice),
+          }}
           videoId={video.id}
           onSeek={player.seek}
           onClose={() => close(true)}

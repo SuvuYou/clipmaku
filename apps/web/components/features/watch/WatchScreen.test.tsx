@@ -26,7 +26,11 @@ import type {
   VideoPlayerEvents,
   VideoPlayerFactory,
 } from "@/lib/watch/video-player";
-import { mockUpdateVocabularyWord, mockVocabularyWord, resetMockVocabulary } from "@/mocks/fixtures/vocabulary";
+import {
+  mockUpdateVocabularyWord,
+  mockVocabularyWord,
+  resetMockVocabulary,
+} from "@/mocks/fixtures/vocabulary";
 import { MOCK_VIDEO_IDS, mockVideos } from "@/mocks/fixtures/watch";
 import { mockLineGrammar } from "@/mocks/fixtures/grammar";
 import {
@@ -70,21 +74,35 @@ function wordsApi(url: URL, init?: RequestInit): Response | null {
     setMockWordStatus(change.lemma, change.status);
     return json(change);
   }
-  const save = /^\/api\/videos\/([^/]+)\/lines\/(\d+)\/words\/(\d+)\/save$/.exec(url.pathname);
+  const save =
+    /^\/api\/videos\/([^/]+)\/lines\/(\d+)\/words\/(\d+)\/save$/.exec(
+      url.pathname,
+    );
   if (save && init?.method === "POST") {
-    const line = mockVideos[save[1]!]!.lines.find((l) => l.index === Number(save[2]))!;
+    const line = mockVideos[save[1]!]!.lines.find(
+      (l) => l.index === Number(save[2]),
+    )!;
     return json(mockSaveWord(save[1]!, line, Number(save[3])));
   }
-  const sense = /^\/api\/videos\/([^/]+)\/lines\/(\d+)\/words\/(\d+)\/sense$/.exec(url.pathname);
+  const sense =
+    /^\/api\/videos\/([^/]+)\/lines\/(\d+)\/words\/(\d+)\/sense$/.exec(
+      url.pathname,
+    );
   if (sense) {
-    const line = mockVideos[sense[1]!]!.lines.find((l) => l.index === Number(sense[2]))!;
+    const line = mockVideos[sense[1]!]!.lines.find(
+      (l) => l.index === Number(sense[2]),
+    )!;
     if (init?.method === "PUT") {
       api.senseChoices.push(JSON.parse(String(init.body)));
-      return json(mockSetWordSense(line, Number(sense[3]), JSON.parse(String(init.body))));
+      return json(
+        mockSetWordSense(line, Number(sense[3]), JSON.parse(String(init.body))),
+      );
     }
     return json(mockWordSense(line, Number(sense[3])));
   }
-  const vocabularyWord = /^\/api\/vocabulary\/words\/([^/]+)$/.exec(url.pathname);
+  const vocabularyWord = /^\/api\/vocabulary\/words\/([^/]+)$/.exec(
+    url.pathname,
+  );
   if (vocabularyWord) {
     if (init?.method === "PATCH") {
       const body = JSON.parse(String(init.body));
@@ -93,16 +111,32 @@ function wordsApi(url: URL, init?: RequestInit): Response | null {
     }
     return json(mockVocabularyWord(vocabularyWord[1]!));
   }
-  const extras = /^\/api\/dictionary\/([^/]+)\/([^/]+)\/(related|etymology)$/.exec(url.pathname);
+  const extras =
+    /^\/api\/dictionary\/([^/]+)\/([^/]+)\/(related|etymology)$/.exec(
+      url.pathname,
+    );
   if (extras) {
     api.extrasCalls.push(extras[3]!);
     const lemma = decodeURIComponent(extras[2]!);
-    return json(extras[3] === "related" ? mockWordRelations(lemma) : mockWordEtymology(lemma));
+    return json(
+      extras[3] === "related"
+        ? mockWordRelations(lemma)
+        : mockWordEtymology(lemma),
+    );
   }
   if (/^\/api\/dictionary\/[^/]+\/[^/]+\/usage$/.test(url.pathname))
-    return json(mockWordUsage(getWordUsageRoute.query!.parse(Object.fromEntries(url.searchParams))));
-  const uses = /^\/api\/videos\/([^/]+)\/words\/([^/]+)\/uses$/.exec(url.pathname);
-  if (uses) return json(mockWordUses(mockVideos[uses[1]!]!.lines, decodeURIComponent(uses[2]!)));
+    return json(
+      mockWordUsage(
+        getWordUsageRoute.query!.parse(Object.fromEntries(url.searchParams)),
+      ),
+    );
+  const uses = /^\/api\/videos\/([^/]+)\/words\/([^/]+)\/uses$/.exec(
+    url.pathname,
+  );
+  if (uses)
+    return json(
+      mockWordUses(mockVideos[uses[1]!]!.lines, decodeURIComponent(uses[2]!)),
+    );
   const savedWords = /^\/api\/videos\/([^/]+)\/saved-words$/.exec(url.pathname);
   if (savedWords) {
     const entry = mockVideos[savedWords[1]!]!;
@@ -113,9 +147,13 @@ function wordsApi(url: URL, init?: RequestInit): Response | null {
     const entry = mockVideos[pack[1]!]!;
     return json(mockWordPack(entry.video.id, entry.lines));
   }
-  const lookup = /^\/api\/videos\/([^/]+)\/lines\/(\d+)\/words\/(\d+)$/.exec(url.pathname);
+  const lookup = /^\/api\/videos\/([^/]+)\/lines\/(\d+)\/words\/(\d+)$/.exec(
+    url.pathname,
+  );
   if (lookup) {
-    const line = mockVideos[lookup[1]!]!.lines.find((l) => l.index === Number(lookup[2]))!;
+    const line = mockVideos[lookup[1]!]!.lines.find(
+      (l) => l.index === Number(lookup[2]),
+    )!;
     return json(mockWordLookup(lookup[1]!, line, Number(lookup[3])));
   }
   return null;
@@ -127,7 +165,9 @@ function stubApi() {
       const url = new URL(String(input), "http://localhost");
       const words = wordsApi(url, init);
       if (words) return words;
-      const grammar = /^\/api\/videos\/([^/]+)\/lines\/(\d+)\/grammar$/.exec(url.pathname);
+      const grammar = /^\/api\/videos\/([^/]+)\/lines\/(\d+)\/grammar$/.exec(
+        url.pathname,
+      );
       if (grammar) return json(mockLineGrammar(Number(grammar[2])));
       if (url.pathname === "/api/preferences") {
         if (init?.method === "PATCH") {
@@ -135,15 +175,23 @@ function stubApi() {
             return new Response(JSON.stringify({ error: "boom" }), {
               status: 500,
             });
-          api.preferences = mergePreferences(api.preferences, JSON.parse(String(init.body)));
+          api.preferences = mergePreferences(
+            api.preferences,
+            JSON.parse(String(init.body)),
+          );
         }
         return new Response(JSON.stringify(api.preferences), { status: 200 });
       }
-      const translate = /^\/api\/videos\/([^/]+)\/translation$/.exec(url.pathname);
+      const translate = /^\/api\/videos\/([^/]+)\/translation$/.exec(
+        url.pathname,
+      );
       if (translate && init?.method === "POST") {
         api.translating.add(translate[1]!);
         return new Response(
-          JSON.stringify({ video_id: translate[1], translation: { language: "en", status: "pending" } }),
+          JSON.stringify({
+            video_id: translate[1],
+            translation: { language: "en", status: "pending" },
+          }),
           { status: 202 },
         );
       }
@@ -157,7 +205,12 @@ function stubApi() {
         const video = api.translating.has(match![1]!)
           ? {
               ...entry.video,
-              translation: { language: "en", status: "pending", error_code: null, progress: null },
+              translation: {
+                language: "en",
+                status: "pending",
+                error_code: null,
+                progress: null,
+              },
             }
           : entry.video;
         return new Response(JSON.stringify(video), { status: 200 });
@@ -201,7 +254,12 @@ function fakePlayer() {
   return { player, factory, state, events: () => events! };
 }
 
-function renderWatch(videoId: string, fake = fakePlayer(), startMs = 0, word: string | null = null) {
+function renderWatch(
+  videoId: string,
+  fake = fakePlayer(),
+  startMs = 0,
+  word: string | null = null,
+) {
   const Wrapper = createWrapper();
   render(
     <VideoPlayerFactoryContext.Provider value={fake.factory}>
@@ -296,27 +354,46 @@ describe("WatchScreen", () => {
   it("sets an A–B loop from the hover button on any line and clears it", async () => {
     renderWatch(MOCK_VIDEO_IDS.normal);
     const lines = mockVideos[MOCK_VIDEO_IDS.normal]!.lines;
-    await waitFor(() => expect(screen.getByRole("button", { name: "Play (Space)" })).toBeEnabled());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Play (Space)" }),
+      ).toBeEnabled(),
+    );
     const user = userEvent.setup();
     const panel = await transcript();
-    const row = async (index: number) => within((await firstLine(lines[index]!.text)).closest(".group\\/row") as HTMLElement);
+    const row = async (index: number) =>
+      within(
+        (await firstLine(lines[index]!.text)).closest(
+          ".group\\/row",
+        ) as HTMLElement,
+      );
 
     expect(panel.queryByRole("toolbar", { name: "Line actions" })).toBeNull();
     expect(panel.queryByRole("button", { name: "Play this line" })).toBeNull();
-    await user.click((await row(3)).getByRole("button", { name: "Loop from here" }));
-    expect(screen.getByText(/Loop from .* · pick the end line/)).toBeInTheDocument();
+    await user.click(
+      (await row(3)).getByRole("button", { name: "Loop from here" }),
+    );
+    expect(
+      screen.getByText(/Loop from .* · pick the end line/),
+    ).toBeInTheDocument();
     expect((await row(3)).getByText("Loop start")).toBeInTheDocument();
 
-    await user.click((await row(5)).getByRole("button", { name: "Loop to here" }));
+    await user.click(
+      (await row(5)).getByRole("button", { name: "Loop to here" }),
+    );
     expect(screen.getByText(/^Loop A–B /)).toBeInTheDocument();
     expect((await row(5)).getByText("Loop end")).toBeInTheDocument();
     expect(document.querySelectorAll("[data-in-loop]")).toHaveLength(3);
-    const [first, middle, last] = [...document.querySelectorAll("[data-in-loop]")];
+    const [first, middle, last] = [
+      ...document.querySelectorAll("[data-in-loop]"),
+    ];
     expect(first).toHaveClass("rounded-b-none");
     expect(middle).toHaveClass("rounded-none");
     expect(last).toHaveClass("rounded-t-none");
     expect(document.querySelector("[data-loop-band]")).toBeInTheDocument();
-    expect((await row(7)).getByRole("button", { name: "Start a new loop here" })).toBeInTheDocument();
+    expect(
+      (await row(7)).getByRole("button", { name: "Start a new loop here" }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Clear loop" }));
     expect(screen.queryByText(/^Loop A–B /)).toBeNull();
@@ -327,25 +404,45 @@ describe("WatchScreen", () => {
   it("collapses the sidebar into theater mode with the subtitles below the video", async () => {
     renderWatch(MOCK_VIDEO_IDS.normal);
     const lines = mockVideos[MOCK_VIDEO_IDS.normal]!.lines;
-    await waitFor(() => expect(screen.getByRole("button", { name: "Play (Space)" })).toBeEnabled());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Play (Space)" }),
+      ).toBeEnabled(),
+    );
     const user = userEvent.setup();
     await user.click((await firstLine(lines[0]!.text)).closest("button")!);
-    expect(document.querySelector('[data-placement="overlay"]')).toBeInTheDocument();
-    const normalControls = document.querySelector("[data-controls]") as HTMLElement;
+    expect(
+      document.querySelector('[data-placement="overlay"]'),
+    ).toBeInTheDocument();
+    const normalControls = document.querySelector(
+      "[data-controls]",
+    ) as HTMLElement;
     expect(normalControls).not.toHaveClass("@min-[960px]:mt-auto");
     expect(normalControls).toHaveClass("mx-auto");
     expect(normalControls.style.maxWidth).toContain("11rem");
 
     await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
     expect(document.querySelector("[data-sidebar]")).toHaveAttribute("inert");
-    expect(document.querySelector("[data-sidebar]")).not.toHaveAttribute("aria-hidden");
-    expect(screen.getByRole("button", { name: "Open transcript" })).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Theater mode (T)" })).toHaveAttribute("aria-pressed", "true");
-    const below = document.querySelector('[data-placement="below"]') as HTMLElement;
+    expect(document.querySelector("[data-sidebar]")).not.toHaveAttribute(
+      "aria-hidden",
+    );
+    expect(
+      screen.getByRole("button", { name: "Open transcript" }),
+    ).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: "Theater mode (T)" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    const below = document.querySelector(
+      '[data-placement="below"]',
+    ) as HTMLElement;
     expect(below).toBeInTheDocument();
     expect(document.querySelector('[data-placement="overlay"]')).toBeNull();
-    expect(below.querySelector('p[lang="de"]')).toHaveTextContent(lines[0]!.text);
-    expect(within(below).getByRole("toolbar", { name: "Line actions" })).toBeInTheDocument();
+    expect(below.querySelector('p[lang="de"]')).toHaveTextContent(
+      lines[0]!.text,
+    );
+    expect(
+      within(below).getByRole("toolbar", { name: "Line actions" }),
+    ).toBeInTheDocument();
     const slot = document.querySelector("[data-subtitle-slot]") as HTMLElement;
     expect(slot.style.height).toBe("157px");
     const controls = document.querySelector("[data-controls]") as HTMLElement;
@@ -363,12 +460,21 @@ describe("WatchScreen", () => {
 
     async function playIdle(preferences: Partial<UserPreferences>) {
       api.preferences = { ...DEFAULT_PREFERENCES, ...preferences };
-      vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(hover: hover)" }));
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === "(hover: hover)",
+      }));
       window.localStorage.setItem("theater-mode", "on");
       const fake = renderWatch(MOCK_VIDEO_IDS.normal);
-      await waitFor(() => expect(screen.getByRole("button", { name: "Play (Space)" })).toBeEnabled());
+      await waitFor(() =>
+        expect(
+          screen.getByRole("button", { name: "Play (Space)" }),
+        ).toBeEnabled(),
+      );
       const controls = document.querySelector("[data-controls]") as HTMLElement;
-      Object.defineProperty(controls, "offsetHeight", { configurable: true, value: 64 });
+      Object.defineProperty(controls, "offsetHeight", {
+        configurable: true,
+        value: 64,
+      });
       vi.useFakeTimers({ shouldAdvanceTime: true });
       act(() => fake.events().onPlayingChange(true));
       act(() => vi.advanceTimersByTime(3000));
@@ -379,7 +485,9 @@ describe("WatchScreen", () => {
       const controls = await playIdle({ hide_controls_when_idle: true });
       await waitFor(() => expect(controls).toHaveAttribute("data-idle"));
       expect(controls).toHaveClass("opacity-0");
-      const slot = document.querySelector("[data-subtitle-slot]") as HTMLElement;
+      const slot = document.querySelector(
+        "[data-subtitle-slot]",
+      ) as HTMLElement;
       expect(slot.style.transform).toBe("translateY(64px)");
 
       fireEvent.pointerMove(window);
@@ -398,16 +506,30 @@ describe("WatchScreen", () => {
     window.localStorage.setItem("theater-mode", "on");
     renderWatch(MOCK_VIDEO_IDS.normal);
     const user = userEvent.setup();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Open transcript" })).toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Open transcript" }),
+      ).toBeInTheDocument(),
+    );
     await user.click(screen.getByRole("button", { name: "Open transcript" }));
-    expect(await screen.findByRole("complementary", { name: "Transcript" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toHaveFocus();
-    expect(screen.queryByRole("button", { name: "Open transcript" })).toBeNull();
+    expect(
+      await screen.findByRole("complementary", { name: "Transcript" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Collapse sidebar" }),
+    ).toHaveFocus();
+    expect(
+      screen.queryByRole("button", { name: "Open transcript" }),
+    ).toBeNull();
 
     await user.keyboard("t");
-    expect(screen.getByRole("button", { name: "Theater mode (T)" })).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: "Theater mode (T)" }),
+    ).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name: "Theater mode (T)" }));
-    expect(screen.getByRole("button", { name: "Theater mode (T)" })).toHaveAttribute("aria-pressed", "false");
+    expect(
+      screen.getByRole("button", { name: "Theater mode (T)" }),
+    ).toHaveAttribute("aria-pressed", "false");
     expect(window.localStorage.getItem("theater-mode")).toBe("off");
     window.localStorage.clear();
   });
@@ -513,7 +635,8 @@ describe("WatchScreen", () => {
     expect(panel.getAllByText(/Fischmarkt/).length).toBeGreaterThan(0);
     expect(panel.queryByText(lineText("Guten Morgen aus Hamburg!"))).toBeNull();
     const marks = panel.getAllByText(
-      (_, element) => element?.tagName === "MARK" && element.textContent === "Fischmarkt",
+      (_, element) =>
+        element?.tagName === "MARK" && element.textContent === "Fischmarkt",
     );
     expect(marks.length).toBeGreaterThan(0);
     expect(marks[0]!.closest("[lang]")).toHaveAttribute("lang", "de");
@@ -560,7 +683,9 @@ describe("WatchScreen", () => {
   it("offers to translate a video without a translation and shows it's on the way", async () => {
     const fetchMock = stubApi();
     renderWatch(MOCK_VIDEO_IDS.noTranslation);
-    await userEvent.click(await screen.findByRole("button", { name: "Translate into English" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Translate into English" }),
+    );
 
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/videos/${MOCK_VIDEO_IDS.noTranslation}/translation`,
@@ -588,17 +713,37 @@ describe("WatchScreen", () => {
   it("says why a translation failed and offers to try again", async () => {
     const entry = mockVideos[MOCK_VIDEO_IDS.noTranslation]!;
     const original = entry.video.translation;
-    entry.video.translation = { language: "en", status: "failed", error_code: "provider_unavailable", progress: { done: 3, total: 9 } };
+    entry.video.translation = {
+      language: "en",
+      status: "failed",
+      error_code: "provider_unavailable",
+      progress: { done: 3, total: 9 },
+    };
     try {
       renderWatch(MOCK_VIDEO_IDS.noTranslation);
-      expect(await screen.findByText(/Translation failed\. The translation service \(Gemini\) didn't answer/)).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Translate again" })).toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          /Translation failed\. The translation service \(Gemini\) didn't answer/,
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Translate again" }),
+      ).toBeInTheDocument();
 
-      entry.video.translation = { language: "en", status: "failed", error_code: "spend_cap", progress: null };
+      entry.video.translation = {
+        language: "en",
+        status: "failed",
+        error_code: "spend_cap",
+        progress: null,
+      };
       cleanup();
       renderWatch(MOCK_VIDEO_IDS.noTranslation);
-      expect(await screen.findByText(/AI budget is used up/)).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Translate again" })).toBeNull();
+      expect(
+        await screen.findByText(/AI budget is used up/),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Translate again" }),
+      ).toBeNull();
     } finally {
       entry.video.translation = original;
     }
@@ -615,20 +760,41 @@ describe("WatchScreen", () => {
     renderWatch(MOCK_VIDEO_IDS.noTranslation);
     await firstLine("Guten Morgen aus Hamburg!");
     const videoCalls = () =>
-      fetchMock.mock.calls.filter(([url]) => String(url) === `/api/videos/${MOCK_VIDEO_IDS.noTranslation}`).length;
+      fetchMock.mock.calls.filter(
+        ([url]) =>
+          String(url) === `/api/videos/${MOCK_VIDEO_IDS.noTranslation}`,
+      ).length;
     const before = videoCalls();
-    const ids = { track_id: "0190f3c2-7d1a-7c00-8b00-000000000009", title: "x" };
+    const ids = {
+      track_id: "0190f3c2-7d1a-7c00-8b00-000000000009",
+      title: "x",
+    };
 
     act(() =>
-      FakeEventSource.latest().emit(PROCESSING_EVENT_NAME, { type: "ready", video_id: "0190f3c2-7d1a-7c00-8b00-00000000ffff", ...ids }),
+      FakeEventSource.latest().emit(PROCESSING_EVENT_NAME, {
+        type: "ready",
+        video_id: "0190f3c2-7d1a-7c00-8b00-00000000ffff",
+        ...ids,
+      }),
     );
     act(() =>
-      FakeEventSource.latest().emit(PROCESSING_EVENT_NAME, { type: "step", video_id: MOCK_VIDEO_IDS.noTranslation, step: "translate", step_index: 3, step_count: 5, ...ids }),
+      FakeEventSource.latest().emit(PROCESSING_EVENT_NAME, {
+        type: "step",
+        video_id: MOCK_VIDEO_IDS.noTranslation,
+        step: "translate",
+        step_index: 3,
+        step_count: 5,
+        ...ids,
+      }),
     );
     expect(videoCalls()).toBe(before);
 
     act(() =>
-      FakeEventSource.latest().emit(PROCESSING_EVENT_NAME, { type: "ready", video_id: MOCK_VIDEO_IDS.noTranslation, ...ids }),
+      FakeEventSource.latest().emit(PROCESSING_EVENT_NAME, {
+        type: "ready",
+        video_id: MOCK_VIDEO_IDS.noTranslation,
+        ...ids,
+      }),
     );
     await waitFor(() => expect(videoCalls()).toBe(before + 1));
   });
@@ -944,9 +1110,13 @@ describe("WatchScreen", () => {
       fake.state.seconds = (line.start_ms + 100) / 1000;
       renderWatch(MOCK_VIDEO_IDS.normal, fake, line.start_ms + 100);
       await waitFor(() =>
-        expect(screen.getByRole("button", { name: "Play (Space)" })).toBeEnabled(),
+        expect(
+          screen.getByRole("button", { name: "Play (Space)" }),
+        ).toBeEnabled(),
       );
-      await waitFor(async () => expect((await word("Hafen")).className).toContain("bg-unknown"));
+      await waitFor(async () =>
+        expect((await word("Hafen")).className).toContain("bg-unknown"),
+      );
       return fake;
     }
 
@@ -955,8 +1125,14 @@ describe("WatchScreen", () => {
 
       beforeEach(() => {
         fullscreenElement = null;
-        Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => true });
-        Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => fullscreenElement });
+        Object.defineProperty(document, "fullscreenEnabled", {
+          configurable: true,
+          get: () => true,
+        });
+        Object.defineProperty(document, "fullscreenElement", {
+          configurable: true,
+          get: () => fullscreenElement,
+        });
         document.documentElement.requestFullscreen = vi.fn(async () => {
           fullscreenElement = document.documentElement;
           document.dispatchEvent(new Event("fullscreenchange"));
@@ -975,43 +1151,83 @@ describe("WatchScreen", () => {
       it("puts the page in fullscreen with the video filling it, keeps the word popup, and leaves with F", async () => {
         await renderLine();
         const user = userEvent.setup();
-        await user.click(screen.getByRole("button", { name: "Fullscreen (F)" }));
+        await user.click(
+          screen.getByRole("button", { name: "Fullscreen (F)" }),
+        );
 
         expect(document.documentElement.requestFullscreen).toHaveBeenCalled();
-        await waitFor(() => expect(document.querySelector("[data-fullscreen]")).toBeInTheDocument());
-        expect(screen.getByRole("button", { name: "Exit fullscreen (F)" })).toHaveAttribute("aria-pressed", "true");
-        expect(screen.queryByRole("link", { name: /Back to library/ })).toBeNull();
-        expect(screen.queryByRole("button", { name: "Theater mode (T)" })).toBeNull();
-        expect(document.querySelector("[data-sidebar]")).toHaveAttribute("inert");
-        expect(document.querySelector("[data-controls]")).toHaveClass("absolute", "bottom-0");
+        await waitFor(() =>
+          expect(
+            document.querySelector("[data-fullscreen]"),
+          ).toBeInTheDocument(),
+        );
+        expect(
+          screen.getByRole("button", { name: "Exit fullscreen (F)" }),
+        ).toHaveAttribute("aria-pressed", "true");
+        expect(
+          screen.queryByRole("link", { name: /Back to library/ }),
+        ).toBeNull();
+        expect(
+          screen.queryByRole("button", { name: "Theater mode (T)" }),
+        ).toBeNull();
+        expect(document.querySelector("[data-sidebar]")).toHaveAttribute(
+          "inert",
+        );
+        expect(document.querySelector("[data-controls]")).toHaveClass(
+          "absolute",
+          "bottom-0",
+        );
         expect(document.querySelector("[data-subtitle-lift]")).toHaveStyle({
           transform: "translateY(calc(-1 * var(--controls-h, 0px)))",
         });
 
         await user.click(await word("Hafen"));
-        expect(await screen.findByRole("dialog", { name: "Word: Hafen" })).toBeInTheDocument();
+        expect(
+          await screen.findByRole("dialog", { name: "Word: Hafen" }),
+        ).toBeInTheDocument();
         await user.keyboard("{Escape}");
-        await waitFor(() => expect(screen.queryByRole("dialog", { name: "Word: Hafen" })).toBeNull());
+        await waitFor(() =>
+          expect(
+            screen.queryByRole("dialog", { name: "Word: Hafen" }),
+          ).toBeNull(),
+        );
 
         await user.keyboard("f");
         expect(document.exitFullscreen).toHaveBeenCalled();
-        await waitFor(() => expect(document.querySelector("[data-fullscreen]")).toBeNull());
-        expect(screen.getByRole("link", { name: /Back to library/ })).toBeInTheDocument();
-        expect((document.querySelector("[data-subtitle-lift]") as HTMLElement).style.transform).toBe("");
+        await waitFor(() =>
+          expect(document.querySelector("[data-fullscreen]")).toBeNull(),
+        );
+        expect(
+          screen.getByRole("link", { name: /Back to library/ }),
+        ).toBeInTheDocument();
+        expect(
+          (document.querySelector("[data-subtitle-lift]") as HTMLElement).style
+            .transform,
+        ).toBe("");
       });
 
       it("has no fullscreen button where the page can't go fullscreen", async () => {
-        Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => false });
+        Object.defineProperty(document, "fullscreenEnabled", {
+          configurable: true,
+          get: () => false,
+        });
         await renderLine();
-        expect(screen.queryByRole("button", { name: "Fullscreen (F)" })).toBeNull();
+        expect(
+          screen.queryByRole("button", { name: "Fullscreen (F)" }),
+        ).toBeNull();
       });
     });
 
     describe("gestures", () => {
-      const gestures = (word_gestures: Partial<UserPreferences["word_gestures"]>) => {
+      const gestures = (
+        word_gestures: Partial<UserPreferences["word_gestures"]>,
+      ) => {
         api.preferences = {
           ...DEFAULT_PREFERENCES,
-          word_gestures: { ...DEFAULT_PREFERENCES.word_gestures, ...word_gestures },
+          word_gestures: {
+            ...DEFAULT_PREFERENCES.word_gestures,
+            ...word_gestures,
+          },
         };
       };
 
@@ -1022,16 +1238,26 @@ describe("WatchScreen", () => {
         await user.click(await word("Hafen"));
         await user.keyboard("{/Shift}");
         expect(await screen.findByText('Saved "Hafen"')).toBeInTheDocument();
-        expect(screen.queryByRole("dialog", { name: "Word: Hafen" })).toBeNull();
+        expect(
+          screen.queryByRole("dialog", { name: "Word: Hafen" }),
+        ).toBeNull();
 
         fireEvent.contextMenu(await word("ruhig"));
-        await waitFor(() => expect(api.statusChanges.at(-1)).toMatchObject({ lemma: "ruhig" }));
+        await waitFor(() =>
+          expect(api.statusChanges.at(-1)).toMatchObject({ lemma: "ruhig" }),
+        );
         await user.click(await word("Hafen"));
-        expect(await screen.findByRole("dialog", { name: "Word: Hafen" })).toBeInTheDocument();
+        expect(
+          await screen.findByRole("dialog", { name: "Word: Hafen" }),
+        ).toBeInTheDocument();
       });
 
       it("follows the chosen actions, from the mouse and the keyboard", async () => {
-        gestures({ click: "details", right_click: "off", shift_click: "known" });
+        gestures({
+          click: "details",
+          right_click: "off",
+          shift_click: "known",
+        });
         await renderLine();
         const user = userEvent.setup();
 
@@ -1040,12 +1266,22 @@ describe("WatchScreen", () => {
 
         (await word("Hafen")).focus();
         await user.keyboard("{Shift>}{Enter}{/Shift}");
-        await waitFor(() => expect(api.statusChanges).toEqual([{ language: "de", lemma: "Hafen", status: "known" }]));
+        await waitFor(() =>
+          expect(api.statusChanges).toEqual([
+            { language: "de", lemma: "Hafen", status: "known" },
+          ]),
+        );
 
         await user.click(await word("ruhig"));
-        const details = within(await screen.findByRole("complementary", { name: "Word details" }));
-        expect(details.getByRole("heading", { level: 2, name: "ruhig" })).toBeInTheDocument();
-        expect(screen.queryByRole("dialog", { name: "Word: ruhig" })).toBeNull();
+        const details = within(
+          await screen.findByRole("complementary", { name: "Word details" }),
+        );
+        expect(
+          details.getByRole("heading", { level: 2, name: "ruhig" }),
+        ).toBeInTheDocument();
+        expect(
+          screen.queryByRole("dialog", { name: "Word: ruhig" }),
+        ).toBeNull();
       });
 
       it("does nothing on a click set to Off, and cycles the status when click is set to it", async () => {
@@ -1053,11 +1289,17 @@ describe("WatchScreen", () => {
         await renderLine();
         const user = userEvent.setup();
         await user.click(await word("Hafen"));
-        expect(screen.queryByRole("dialog", { name: "Word: Hafen" })).toBeNull();
+        expect(
+          screen.queryByRole("dialog", { name: "Word: Hafen" }),
+        ).toBeNull();
         await user.keyboard("{Shift>}");
         await user.click(await word("Hafen"));
         await user.keyboard("{/Shift}");
-        await waitFor(() => expect(api.statusChanges).toEqual([{ language: "de", lemma: "Hafen", status: "learning" }]));
+        await waitFor(() =>
+          expect(api.statusChanges).toEqual([
+            { language: "de", lemma: "Hafen", status: "learning" },
+          ]),
+        );
       });
 
       it("opens the quick popup on hover without pausing, and hides the hover translation", async () => {
@@ -1067,7 +1309,13 @@ describe("WatchScreen", () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole("button", { name: "Play (Space)" }));
         await user.hover(await word("Hafen"));
-        expect(await screen.findByRole("dialog", { name: "Word: Hafen" }, { timeout: 2000 })).toBeInTheDocument();
+        expect(
+          await screen.findByRole(
+            "dialog",
+            { name: "Word: Hafen" },
+            { timeout: 2000 },
+          ),
+        ).toBeInTheDocument();
         expect(fake.player.pause).not.toHaveBeenCalled();
         expect(screen.queryByRole("tooltip")).toBeNull();
       });
@@ -1092,13 +1340,20 @@ describe("WatchScreen", () => {
       const panel = await transcript();
       const user = userEvent.setup();
       await user.click(panel.getByRole("button", { name: "Filter lines" }));
-      await user.type(panel.getByRole("searchbox", { name: "Filter lines" }), "hafen");
-      const marks = await panel.findAllByText("Hafen", { selector: "mark span" });
+      await user.type(
+        panel.getByRole("searchbox", { name: "Filter lines" }),
+        "hafen",
+      );
+      const marks = await panel.findAllByText("Hafen", {
+        selector: "mark span",
+      });
       expect(marks[0]).toHaveClass("text-unknown-text");
       const box = panel.getByRole("searchbox", { name: "Filter lines" });
       await user.clear(box);
       await user.type(box, "harbour");
-      const inTranslation = await panel.findAllByText("harbour", { selector: "mark" });
+      const inTranslation = await panel.findAllByText("harbour", {
+        selector: "mark",
+      });
       expect(inTranslation[0]!.closest("[lang]")).toHaveAttribute("lang", "en");
     });
 
@@ -1106,9 +1361,14 @@ describe("WatchScreen", () => {
       await renderLine();
       expect((await word("Hafen")).className).toContain("bg-unknown");
       expect((await word("ruhig")).className).toContain("bg-learning");
-      expect((await word("weil")).className).not.toMatch(/bg-(unknown|learning)/);
+      expect((await word("weil")).className).not.toMatch(
+        /bg-(unknown|learning)/,
+      );
       const row = (await transcript()).getAllByText(
-        (_, element) => element?.tagName === "SPAN" && element.getAttribute("lang") === "de" && element.textContent === line.text,
+        (_, element) =>
+          element?.tagName === "SPAN" &&
+          element.getAttribute("lang") === "de" &&
+          element.textContent === line.text,
       )[0]!;
       expect(within(row).getByText("Hafen")).toHaveClass("text-unknown-text");
       expect(within(row).getByText("ruhig")).toHaveClass("text-learning-text");
@@ -1121,25 +1381,41 @@ describe("WatchScreen", () => {
       expect(fake.player.play).toHaveBeenCalledTimes(1);
 
       await user.click(await word("Hafen"));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: Hafen" }));
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: Hafen" }),
+      );
       expect(fake.player.pause).toHaveBeenCalled();
       expect(video().getByText("Paused while you read")).toBeInTheDocument();
       expect(await popup.findByText("harbour")).toBeInTheDocument();
       expect(popup.getByText("in this sentence")).toBeInTheDocument();
       expect(popup.getByText("noun")).toBeInTheDocument();
-      expect(popup.getByTitle("Worth learning: common, not known yet")).toHaveTextContent("#2810");
-      expect(popup.getByRole("button", { name: "Unknown" })).toHaveAttribute("aria-pressed", "true");
+      expect(
+        popup.getByTitle("Worth learning: common, not known yet"),
+      ).toHaveTextContent("#2810");
+      expect(popup.getByRole("button", { name: "Unknown" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
       expect(popup.getByRole("button", { name: "Save word" })).toBeEnabled();
       expect(await word("Hafen")).toHaveAttribute("aria-expanded", "true");
 
       await user.click(popup.getByRole("button", { name: "Known" }));
-      expect(popup.getByRole("button", { name: "Known" })).toHaveAttribute("aria-pressed", "true");
+      expect(popup.getByRole("button", { name: "Known" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
       await waitFor(() =>
-        expect(api.statusChanges).toEqual([{ language: "de", lemma: "Hafen", status: "known" }]),
+        expect(api.statusChanges).toEqual([
+          { language: "de", lemma: "Hafen", status: "known" },
+        ]),
       );
 
       await user.click(popup.getByRole("button", { name: "Close" }));
-      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Word: Hafen" })).toBeNull());
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("dialog", { name: "Word: Hafen" }),
+        ).toBeNull(),
+      );
       expect(fake.player.play).toHaveBeenCalledTimes(2);
       expect((await word("Hafen")).className).not.toContain("bg-unknown");
     });
@@ -1150,8 +1426,12 @@ describe("WatchScreen", () => {
       await user.click(await word("Hafen"));
       await screen.findByRole("dialog", { name: "Word: Hafen" });
       await user.click(await word("da"));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: da" }));
-      expect(await popup.findByText("No dictionary entry for this word yet.")).toBeInTheDocument();
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: da" }),
+      );
+      expect(
+        await popup.findByText("No dictionary entry for this word yet."),
+      ).toBeInTheDocument();
       expect(fake.player.play).not.toHaveBeenCalled();
       expect(video().queryByText("Paused while you read")).toBeNull();
     });
@@ -1163,52 +1443,93 @@ describe("WatchScreen", () => {
       expect(screen.queryByRole("dialog")).toBeNull();
       expect(screen.getByRole("status")).toHaveTextContent("ruhig: Known");
       await waitFor(() =>
-        expect(api.statusChanges).toEqual([{ language: "de", lemma: "ruhig", status: "known" }]),
+        expect(api.statusChanges).toEqual([
+          { language: "de", lemma: "ruhig", status: "known" },
+        ]),
       );
       fireEvent.contextMenu(await word("ruhig"));
       expect(screen.getByRole("status")).toHaveTextContent("ruhig: Unknown");
-      await waitFor(() => expect(api.statusChanges.at(-1)).toEqual({ language: "de", lemma: "ruhig", status: "unknown" }));
+      await waitFor(() =>
+        expect(api.statusChanges.at(-1)).toEqual({
+          language: "de",
+          lemma: "ruhig",
+          status: "unknown",
+        }),
+      );
     });
 
     it("puts the colour back when saving a status fails", async () => {
       await renderLine();
       api.failStatus = true;
       fireEvent.contextMenu(await word("Hafen"));
-      expect(await screen.findByText("Couldn't save the word's status")).toBeInTheDocument();
-      await waitFor(async () => expect((await word("Hafen")).className).toContain("bg-unknown"));
+      expect(
+        await screen.findByText("Couldn't save the word's status"),
+      ).toBeInTheDocument();
+      await waitFor(async () =>
+        expect((await word("Hafen")).className).toContain("bg-unknown"),
+      );
     });
 
     it("shows syllables and IPA, and loads phrases & related and etymology when their tabs open", async () => {
       await renderLine();
       const user = userEvent.setup();
       await user.click(await word("fangen"));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: anfangen" }));
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: anfangen" }),
+      );
       await user.click(await popup.findByRole("button", { name: "Details" }));
-      const details = within(await screen.findByRole("complementary", { name: "Word details" }));
+      const details = within(
+        await screen.findByRole("complementary", { name: "Word details" }),
+      );
 
-      const heading = details.getByRole("heading", { level: 2, name: "anfangen" });
+      const heading = details.getByRole("heading", {
+        level: 2,
+        name: "anfangen",
+      });
       expect(heading).toHaveTextContent("an·fan·gen");
       expect(details.getByText("/ˈanˌfaŋən/")).toBeInTheDocument();
       expect(api.extrasCalls).toEqual([]);
 
       await user.click(details.getByRole("tab", { name: "Phrases & related" }));
-      const phrases = within(await details.findByRole("region", { name: "Phrases" }));
-      expect(phrases.getByRole("button", { name: "Search your library for von vorn anfangen" })).toHaveTextContent(
-        "von vorn anfangento start overAI",
+      const phrases = within(
+        await details.findByRole("region", { name: "Phrases" }),
       );
-      expect(details.getByRole("region", { name: "Synonyms" })).toHaveTextContent("startento start· less formal");
-      expect(details.getByRole("region", { name: "Antonyms" })).toHaveTextContent("aufhörento stop");
-      expect(details.getByRole("region", { name: "Related words" })).toHaveTextContent("Anfang · masculinestart, beginning#312");
-      expect(details.getByText(/Sources: Wiktionary, OpenThesaurus \(CC BY-SA\)/)).toBeInTheDocument();
+      expect(
+        phrases.getByRole("button", {
+          name: "Search your library for von vorn anfangen",
+        }),
+      ).toHaveTextContent("von vorn anfangento start overAI");
+      expect(
+        details.getByRole("region", { name: "Synonyms" }),
+      ).toHaveTextContent("startento start· less formal");
+      expect(
+        details.getByRole("region", { name: "Antonyms" }),
+      ).toHaveTextContent("aufhörento stop");
+      expect(
+        details.getByRole("region", { name: "Related words" }),
+      ).toHaveTextContent("Anfang · masculinestart, beginning#312");
+      expect(
+        details.getByText(/Sources: Wiktionary, OpenThesaurus \(CC BY-SA\)/),
+      ).toBeInTheDocument();
       expect(api.extrasCalls).toEqual(["related"]);
 
       await user.click(details.getByRole("tab", { name: "Etymology" }));
-      expect(await details.findByRole("group", { name: "an- + fangen = anfangen" })).toHaveTextContent("prefixan-on, at");
+      expect(
+        await details.findByRole("group", { name: "an- + fangen = anfangen" }),
+      ).toHaveTextContent("prefixan-on, at");
       expect(api.extrasCalls).toEqual(["related", "etymology"]);
 
       await user.click(details.getByRole("tab", { name: "Phrases & related" }));
-      await user.click(await details.findByRole("button", { name: "Search your library for beginnen" }));
-      expect(useSearchOverlay.getState()).toMatchObject({ open: true, query: "beginnen", scope: "original" });
+      await user.click(
+        await details.findByRole("button", {
+          name: "Search your library for beginnen",
+        }),
+      );
+      expect(useSearchOverlay.getState()).toMatchObject({
+        open: true,
+        query: "beginnen",
+        scope: "original",
+      });
       useSearchOverlay.setState({ open: false, query: "" });
     });
 
@@ -1217,48 +1538,83 @@ describe("WatchScreen", () => {
       const user = userEvent.setup();
       await user.click(screen.getByRole("button", { name: "Play (Space)" }));
       await user.click(await word("fangen"));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: anfangen" }));
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: anfangen" }),
+      );
       await user.click(await popup.findByRole("button", { name: "Details" }));
 
-      const details = within(await screen.findByRole("complementary", { name: "Word details" }));
-      expect(screen.queryByRole("dialog", { name: "Word: anfangen" })).toBeNull();
-      expect(screen.queryByRole("complementary", { name: "Transcript" })).toBeNull();
-      expect(details.getByRole("heading", { level: 2, name: "anfangen" })).toBeInTheDocument();
+      const details = within(
+        await screen.findByRole("complementary", { name: "Word details" }),
+      );
+      expect(
+        screen.queryByRole("dialog", { name: "Word: anfangen" }),
+      ).toBeNull();
+      expect(
+        screen.queryByRole("complementary", { name: "Transcript" }),
+      ).toBeNull();
+      expect(
+        details.getByRole("heading", { level: 2, name: "anfangen" }),
+      ).toBeInTheDocument();
       expect(details.getByText("separable")).toBeInTheDocument();
-      expect(details.getByText("here: 1st person · plural · present · indicative")).toBeInTheDocument();
-      expect(details.getByText("Found as one verb:").parentElement).toHaveTextContent(
+      expect(
+        details.getByText("here: 1st person · plural · present · indicative"),
+      ).toBeInTheDocument();
+      expect(
+        details.getByText("Found as one verb:").parentElement,
+      ).toHaveTextContent(
         "Found as one verb:fangen…an=fangen (verb) + an (prefix)",
       );
       expect(details.getByText("to begin, to start")).toBeInTheDocument();
-      expect(details.getByText("Der Film fängt um acht an.")).toHaveAttribute("lang", "de");
+      expect(details.getByText("Der Film fängt um acht an.")).toHaveAttribute(
+        "lang",
+        "de",
+      );
 
       await user.click(details.getByRole("tab", { name: "Forms" }));
       const present = within(details.getByRole("region", { name: "Present" }));
-      expect(present.getByText("wir").parentElement).toHaveTextContent("wirfangen anIn this sentence");
+      expect(present.getByText("wir").parentElement).toHaveTextContent(
+        "wirfangen anIn this sentence",
+      );
       expect(details.getByText("hat angefangen")).toBeInTheDocument();
       expect(details.queryByText("ist angefangen")).toBeNull();
       expect(details.queryByText("anfange")).toBeNull();
       await user.click(details.getByRole("button", { name: /More forms/ }));
-      expect(details.getByRole("region", { name: "Subjunctive I" })).toBeInTheDocument();
-      expect(details.getByText("Source: Wiktionary (CC BY-SA)")).toBeInTheDocument();
+      expect(
+        details.getByRole("region", { name: "Subjunctive I" }),
+      ).toBeInTheDocument();
+      expect(
+        details.getByText("Source: Wiktionary (CC BY-SA)"),
+      ).toBeInTheDocument();
 
       await user.click(details.getByRole("button", { name: "Known" }));
       await waitFor(() =>
-        expect(api.statusChanges).toEqual([{ language: "de", lemma: "anfangen", status: "known" }]),
+        expect(api.statusChanges).toEqual([
+          { language: "de", lemma: "anfangen", status: "known" },
+        ]),
       );
 
       await user.click(await word("Hafen"));
-      const next = within(await screen.findByRole("complementary", { name: "Word details" }));
-      expect(await next.findByRole("heading", { level: 2, name: "Hafen" })).toBeInTheDocument();
+      const next = within(
+        await screen.findByRole("complementary", { name: "Word details" }),
+      );
+      expect(
+        await next.findByRole("heading", { level: 2, name: "Hafen" }),
+      ).toBeInTheDocument();
       expect(next.queryByText("Found as one verb:")).toBeNull();
       await user.click(next.getByRole("tab", { name: "Forms" }));
-      const declension = within(next.getByRole("region", { name: "Declension" }));
-      expect(declension.getByText("In this sentence").parentElement).toHaveTextContent("dem HafenIn this sentence");
+      const declension = within(
+        next.getByRole("region", { name: "Declension" }),
+      );
+      expect(
+        declension.getByText("In this sentence").parentElement,
+      ).toHaveTextContent("dem HafenIn this sentence");
       expect(next.getByText("das Häfchen")).toBeInTheDocument();
       expect(screen.queryByRole("dialog")).toBeNull();
 
       await user.click(next.getByRole("button", { name: "Transcript" }));
-      expect(await screen.findByRole("complementary", { name: "Transcript" })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("complementary", { name: "Transcript" }),
+      ).toBeInTheDocument();
       expect(fake.player.play).toHaveBeenCalledTimes(2);
     });
 
@@ -1267,13 +1623,27 @@ describe("WatchScreen", () => {
       const user = userEvent.setup();
       await user.click(screen.getByRole("button", { name: "Play (Space)" }));
       await user.click(await word("ruhig"));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: ruhig" }));
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: ruhig" }),
+      );
       await user.click(await popup.findByRole("button", { name: "Details" }));
-      const details = within(await screen.findByRole("complementary", { name: "Word details" }));
-      expect(details.getByText("Part of the phrase").parentElement).toHaveTextContent("Part of the phraseruhig sein— to be quiet");
-      expect(details.getByText("Here:").parentElement).toHaveTextContent("Here:ruhig…ist");
-      await user.click(details.getByRole("button", { name: "Find in your library" }));
-      expect(useSearchOverlay.getState()).toMatchObject({ open: true, query: "ruhig sein", scope: "original" });
+      const details = within(
+        await screen.findByRole("complementary", { name: "Word details" }),
+      );
+      expect(
+        details.getByText("Part of the phrase").parentElement,
+      ).toHaveTextContent("Part of the phraseruhig sein— to be quiet");
+      expect(details.getByText("Here:").parentElement).toHaveTextContent(
+        "Here:ruhig…ist",
+      );
+      await user.click(
+        details.getByRole("button", { name: "Find in your library" }),
+      );
+      expect(useSearchOverlay.getState()).toMatchObject({
+        open: true,
+        query: "ruhig sein",
+        scope: "original",
+      });
       act(() => useSearchOverlay.getState().setOpen(false));
     });
 
@@ -1281,67 +1651,119 @@ describe("WatchScreen", () => {
       const fake = await renderLine();
       const user = userEvent.setup();
       await user.click(screen.getByRole("tab", { name: "Words" }));
-      const words = within(await screen.findByRole("complementary", { name: "Words" }));
-      expect(screen.queryByRole("complementary", { name: "Transcript" })).toBeNull();
-      expect(words.getByText("of the words in this video you know")).toBeInTheDocument();
+      const words = within(
+        await screen.findByRole("complementary", { name: "Words" }),
+      );
+      expect(
+        screen.queryByRole("complementary", { name: "Transcript" }),
+      ).toBeNull();
+      expect(
+        words.getByText("of the words in this video you know"),
+      ).toBeInTheDocument();
 
-      for (const band of words.getAllByRole("button", { expanded: false })) await user.click(band);
+      for (const band of words.getAllByRole("button", { expanded: false }))
+        await user.click(band);
       await user.click(words.getByRole("button", { name: "Hafen" }));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: Hafen" }));
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: Hafen" }),
+      );
       await user.click(await popup.findByRole("button", { name: "Details" }));
 
-      const details = within(await screen.findByRole("complementary", { name: "Word details" }));
-      expect(await details.findByRole("heading", { level: 2, name: "Hafen" })).toBeInTheDocument();
-      const uses = within(await details.findByRole("region", { name: "In this video" }));
+      const details = within(
+        await screen.findByRole("complementary", { name: "Word details" }),
+      );
+      expect(
+        await details.findByRole("heading", { level: 2, name: "Hafen" }),
+      ).toBeInTheDocument();
+      const uses = within(
+        await details.findByRole("region", { name: "In this video" }),
+      );
       const first = uses.getAllByRole("button")[0]!;
-      expect(within(first).getByText("Hafen")).toHaveProperty("tagName", "MARK");
+      expect(within(first).getByText("Hafen")).toHaveProperty(
+        "tagName",
+        "MARK",
+      );
       await user.click(first);
-      const firstUse = mockWordUses(mockVideos[MOCK_VIDEO_IDS.normal]!.lines, "Hafen").uses[0]!;
-      expect(fake.player.seekTo).toHaveBeenLastCalledWith(firstUse.start_ms / 1000);
+      const firstUse = mockWordUses(
+        mockVideos[MOCK_VIDEO_IDS.normal]!.lines,
+        "Hafen",
+      ).uses[0]!;
+      expect(fake.player.seekTo).toHaveBeenLastCalledWith(
+        firstUse.start_ms / 1000,
+      );
 
       await user.click(details.getByRole("button", { name: "Words" }));
-      expect(await screen.findByRole("complementary", { name: "Words" })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("complementary", { name: "Words" }),
+      ).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: "Transcript" }));
-      expect(await screen.findByRole("complementary", { name: "Transcript" })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("complementary", { name: "Transcript" }),
+      ).toBeInTheDocument();
     });
 
     it("opens a word's details from the link a search sends, at its first use from the start time", async () => {
       const lines = mockVideos[MOCK_VIDEO_IDS.normal]!.lines;
       const use = mockWordUses(lines, "Hafen").uses[0]!;
       renderWatch(MOCK_VIDEO_IDS.normal, fakePlayer(), use.start_ms, "Hafen");
-      const details = within(await screen.findByRole("complementary", { name: "Word details" }));
-      expect(await details.findByRole("heading", { level: 2, name: "Hafen" })).toBeInTheDocument();
+      const details = within(
+        await screen.findByRole("complementary", { name: "Word details" }),
+      );
+      expect(
+        await details.findByRole("heading", { level: 2, name: "Hafen" }),
+      ).toBeInTheDocument();
     });
 
     it("saves a word from the popup once per line and shows it in the details", async () => {
       await renderLine();
       const user = userEvent.setup();
       await user.click(await word("Hafen"));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: Hafen" }));
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: Hafen" }),
+      );
       await user.click(await popup.findByRole("button", { name: "Save word" }));
       expect(await screen.findByText('Saved "Hafen"')).toBeInTheDocument();
-      expect(await popup.findByRole("button", { name: "Saved from this line" })).toBeDisabled();
-      expect(popup.getByRole("button", { name: "Learning" })).toHaveAttribute("aria-pressed", "true");
+      expect(
+        await popup.findByRole("button", { name: "Saved from this line" }),
+      ).toBeDisabled();
+      expect(popup.getByRole("button", { name: "Learning" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
       expect((await word("Hafen")).className).toContain("bg-primary");
 
       await user.click(popup.getByRole("button", { name: "Details" }));
-      const details = within(await screen.findByRole("complementary", { name: "Word details" }));
+      const details = within(
+        await screen.findByRole("complementary", { name: "Word details" }),
+      );
       expect(details.getByText("Saved from 1 place")).toBeInTheDocument();
-      expect(details.getByRole("button", { name: "Saved from this line" })).toBeDisabled();
+      expect(
+        details.getByRole("button", { name: "Saved from this line" }),
+      ).toBeDisabled();
     });
 
     it("lists a saved word in the Saved tab and plays its moment", async () => {
       const fake = await renderLine();
       const user = userEvent.setup();
       await user.click(screen.getByRole("tab", { name: "Saved" }));
-      expect(await screen.findByText(/No words saved from this video yet/)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/No words saved from this video yet/),
+      ).toBeInTheDocument();
       await user.click(await word("Hafen"));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: Hafen" }));
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: Hafen" }),
+      );
       await user.click(await popup.findByRole("button", { name: "Save word" }));
-      const saved = within(await screen.findByRole("complementary", { name: "Saved" }));
-      expect(await saved.findByText("1 word saved from this video")).toBeInTheDocument();
+      const saved = within(
+        await screen.findByRole("complementary", { name: "Saved" }),
+      );
+      expect(
+        await saved.findByText("1 word saved from this video"),
+      ).toBeInTheDocument();
       await user.keyboard("{Escape}");
-      await user.click(saved.getByRole("button", { name: /^Play this moment/ }));
+      await user.click(
+        saved.getByRole("button", { name: /^Play this moment/ }),
+      );
       expect(fake.player.seekTo).toHaveBeenLastCalledWith(line.start_ms / 1000);
     });
 
@@ -1349,22 +1771,38 @@ describe("WatchScreen", () => {
       const fake = await renderLine();
       const user = userEvent.setup();
       await user.click(await word("Hafen"));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: Hafen" }));
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: Hafen" }),
+      );
       await user.click(await popup.findByRole("button", { name: "Save word" }));
       await popup.findByRole("button", { name: "Saved from this line" });
       await user.click(popup.getByRole("button", { name: "Details" }));
 
-      const details = within(await screen.findByRole("complementary", { name: "Word details" }));
-      const saved = within(await details.findByRole("region", { name: "Saved from" }));
+      const details = within(
+        await screen.findByRole("complementary", { name: "Word details" }),
+      );
+      const saved = within(
+        await details.findByRole("region", { name: "Saved from" }),
+      );
       expect(saved.getByText("Hafen").tagName).toBe("MARK");
       await user.click(saved.getByRole("button"));
       expect(fake.player.seekTo).toHaveBeenLastCalledWith(line.start_ms / 1000);
 
-      await user.click(await details.findByRole("button", { name: "Edit your translation and note" }));
+      await user.click(
+        await details.findByRole("button", {
+          name: "Edit your translation and note",
+        }),
+      );
       const form = within(details.getByRole("form", { name: "Edit word" }));
       expect(form.getByText("Dictionary: harbour, port")).toBeInTheDocument();
-      await user.type(form.getByRole("textbox", { name: /Your translation/ }), "port of Hamburg");
-      await user.type(form.getByRole("textbox", { name: /Note/ }), "Hamburger Hafen");
+      await user.type(
+        form.getByRole("textbox", { name: /Your translation/ }),
+        "port of Hamburg",
+      );
+      await user.type(
+        form.getByRole("textbox", { name: /Note/ }),
+        "Hamburger Hafen",
+      );
       await user.click(form.getByRole("button", { name: /Save/ }));
 
       await waitFor(() =>
@@ -1390,13 +1828,24 @@ describe("WatchScreen", () => {
       await renderLine();
       const user = userEvent.setup();
       await user.click(await word("Hafen"));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: Hafen" }));
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: Hafen" }),
+      );
       await user.click(await popup.findByRole("button", { name: "Save word" }));
       await popup.findByRole("button", { name: "Saved from this line" });
       await user.click(popup.getByRole("button", { name: "Details" }));
-      const details = within(await screen.findByRole("complementary", { name: "Word details" }));
-      await user.click(await details.findByRole("button", { name: "Edit your translation and note" }));
-      await user.type(details.getByRole("textbox", { name: /Your translation/ }), "x{Escape}");
+      const details = within(
+        await screen.findByRole("complementary", { name: "Word details" }),
+      );
+      await user.click(
+        await details.findByRole("button", {
+          name: "Edit your translation and note",
+        }),
+      );
+      await user.type(
+        details.getByRole("textbox", { name: /Your translation/ }),
+        "x{Escape}",
+      );
       expect(details.queryByRole("form", { name: "Edit word" })).toBeNull();
       expect(api.wordEdits).toEqual([]);
     });
@@ -1405,21 +1854,35 @@ describe("WatchScreen", () => {
       await renderLine();
       const user = userEvent.setup();
       await user.click(await word("ruhig"));
-      const popup = within(await screen.findByRole("dialog", { name: "Word: ruhig" }));
+      const popup = within(
+        await screen.findByRole("dialog", { name: "Word: ruhig" }),
+      );
       expect(await popup.findByText("in this sentence")).toBeInTheDocument();
       expect(popup.getByText("quiet")).toBeInTheDocument();
 
       await user.click(popup.getByRole("button", { name: "Details" }));
-      const details = within(await screen.findByRole("complementary", { name: "Word details" }));
+      const details = within(
+        await screen.findByRole("complementary", { name: "Word details" }),
+      );
       expect(details.getByText("In this sentence")).toBeInTheDocument();
-      expect(details.queryByRole("complementary", { name: "Usage" })).toBeNull();
+      expect(
+        details.queryByRole("complementary", { name: "Usage" }),
+      ).toBeNull();
       await user.click(details.getByRole("button", { name: "This one" }));
       await waitFor(() =>
-        expect(api.senseChoices).toEqual([{ entry_word: "ruhig", entry_pos: "adjective", sense_index: 1 }]),
+        expect(api.senseChoices).toEqual([
+          { entry_word: "ruhig", entry_pos: "adjective", sense_index: 1 },
+        ]),
       );
-      const picked = (await details.findByText("In this sentence")).closest("li")!;
-      expect(within(picked).getByText("feel free to (as a particle)")).toBeInTheDocument();
-      const usage = within(await within(picked).findByRole("complementary", { name: "Usage" }));
+      const picked = (await details.findByText("In this sentence")).closest(
+        "li",
+      )!;
+      expect(
+        within(picked).getByText("feel free to (as a particle)"),
+      ).toBeInTheDocument();
+      const usage = within(
+        await within(picked).findByRole("complementary", { name: "Usage" }),
+      );
       expect(usage.getByText("colloquial")).toBeInTheDocument();
       expect(within(picked).getAllByText("colloquial")).toHaveLength(1);
     });
@@ -1428,10 +1891,15 @@ describe("WatchScreen", () => {
   describe("when a line ends", () => {
     const lines = mockVideos[MOCK_VIDEO_IDS.normal]!.lines;
     const first = lines[0]!;
-    const tick = () => act(() => new Promise((resolve) => setTimeout(resolve, 40)));
+    const tick = () =>
+      act(() => new Promise((resolve) => setTimeout(resolve, 40)));
 
     async function playFromFirstLine() {
-      const fake = renderWatch(MOCK_VIDEO_IDS.normal, fakePlayer(), first.start_ms + 100);
+      const fake = renderWatch(
+        MOCK_VIDEO_IDS.normal,
+        fakePlayer(),
+        first.start_ms + 100,
+      );
       const play = await screen.findByRole("button", { name: "Play (Space)" });
       await waitFor(() => expect(play).toBeEnabled());
       await firstLine(first.text);
@@ -1445,21 +1913,35 @@ describe("WatchScreen", () => {
     it("picks Normal, Pause or Repeat in the player settings and saves it", async () => {
       renderWatch(MOCK_VIDEO_IDS.normal);
       const user = userEvent.setup();
-      const gear = await screen.findByRole("button", { name: "Player settings" });
+      const gear = await screen.findByRole("button", {
+        name: "Player settings",
+      });
       await waitFor(() => expect(gear).toBeEnabled());
       await user.click(gear);
-      const modes = await screen.findByRole("radiogroup", { name: "When a line ends" });
-      expect(within(modes).getByRole("radio", { name: "Normal" })).toBeChecked();
+      const modes = await screen.findByRole("radiogroup", {
+        name: "When a line ends",
+      });
+      expect(
+        within(modes).getByRole("radio", { name: "Normal" }),
+      ).toBeChecked();
       await user.click(within(modes).getByRole("radio", { name: "Repeat" }));
       await waitFor(() => expect(api.preferences.line_end).toBe("repeat"));
-      expect(within(modes).getByRole("radio", { name: "Repeat" })).toBeChecked();
+      expect(
+        within(modes).getByRole("radio", { name: "Repeat" }),
+      ).toBeChecked();
     });
 
     it("cycles the mode with R and names it", async () => {
       renderWatch(MOCK_VIDEO_IDS.normal);
-      await waitFor(() => expect(screen.getByRole("button", { name: "Play (Space)" })).toBeEnabled());
+      await waitFor(() =>
+        expect(
+          screen.getByRole("button", { name: "Play (Space)" }),
+        ).toBeEnabled(),
+      );
       fireEvent.keyDown(document.body, { code: "KeyR", key: "r" });
-      expect(await screen.findByText("When a line ends: Pause")).toBeInTheDocument();
+      expect(
+        await screen.findByText("When a line ends: Pause"),
+      ).toBeInTheDocument();
       await waitFor(() => expect(api.preferences.line_end).toBe("pause"));
       fireEvent.keyDown(document.body, { code: "KeyR", key: "r" });
       await waitFor(() => expect(api.preferences.line_end).toBe("repeat"));
@@ -1475,7 +1957,11 @@ describe("WatchScreen", () => {
     it("goes back to the start of the line in Repeat", async () => {
       api.preferences = { ...DEFAULT_PREFERENCES, line_end: "repeat" };
       const fake = await playFromFirstLine();
-      await waitFor(() => expect(fake.player.seekTo).toHaveBeenLastCalledWith(first.start_ms / 1000));
+      await waitFor(() =>
+        expect(fake.player.seekTo).toHaveBeenLastCalledWith(
+          first.start_ms / 1000,
+        ),
+      );
       expect(fake.player.pause).not.toHaveBeenCalled();
     });
 
@@ -1502,28 +1988,65 @@ describe("WatchScreen", () => {
       const toggle = await screen.findByRole("button", { name: "Breakdown" });
       await user.click(toggle);
       expect(fake.player.pause).toHaveBeenCalledTimes(1);
-      const line = within(await screen.findByRole("group", { name: "Grammar of this line" }));
-      expect(line.getByRole("button", { name: /^mich: Accusative: “mich” only fits the accusative/ })).toHaveAttribute("data-solid");
-      expect(line.getByRole("button", { name: /^Dieser Geruch: Nominative \(probably\)/ })).not.toHaveAttribute("data-solid");
-      expect(line.getByText("t", { selector: "[data-ending]" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Breakdown" })).toHaveAttribute("aria-pressed", "true");
-      const bar = within(screen.getByRole("region", { name: "Grammar in this line" }));
-      expect(await bar.findByText("erinnert · 3rd ps. sg. · 2nd place · 4 phrases")).toBeInTheDocument();
+      const line = within(
+        await screen.findByRole("group", { name: "Grammar of this line" }),
+      );
+      expect(
+        line.getByRole("button", {
+          name: /^mich: Accusative: “mich” only fits the accusative/,
+        }),
+      ).toHaveAttribute("data-solid");
+      expect(
+        line.getByRole("button", {
+          name: /^Dieser Geruch: Nominative \(probably\)/,
+        }),
+      ).not.toHaveAttribute("data-solid");
+      expect(
+        line.getByText("t", { selector: "[data-ending]" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Breakdown" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      const bar = within(
+        screen.getByRole("region", { name: "Grammar in this line" }),
+      );
+      expect(
+        await bar.findByText("erinnert · 3rd ps. sg. · 2nd place · 4 phrases"),
+      ).toBeInTheDocument();
       expect(bar.getByRole("list", { name: "Cases" })).toBeInTheDocument();
 
       act(() => (document.activeElement as HTMLElement | null)?.blur());
       fireEvent.keyDown(document.body, { code: "Escape", key: "Escape" });
-      await waitFor(() => expect(screen.queryByRole("group", { name: "Grammar of this line" })).toBeNull());
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("group", { name: "Grammar of this line" }),
+        ).toBeNull(),
+      );
 
       fireEvent.keyDown(document.body, { code: "KeyG", key: "g" });
-      expect(await screen.findByRole("group", { name: "Grammar of this line" })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("group", { name: "Grammar of this line" }),
+      ).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Breakdown" }));
-      await waitFor(() => expect(screen.queryByRole("group", { name: "Grammar of this line" })).toBeNull());
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("group", { name: "Grammar of this line" }),
+        ).toBeNull(),
+      );
 
-      await user.click(bar.getByRole("button", { name: /Grammar in this line/ }));
-      expect(await screen.findByRole("group", { name: "Grammar of this line" })).toBeInTheDocument();
+      await user.click(
+        bar.getByRole("button", { name: /Grammar in this line/ }),
+      );
+      expect(
+        await screen.findByRole("group", { name: "Grammar of this line" }),
+      ).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Play (Space)" }));
-      await waitFor(() => expect(screen.queryByRole("group", { name: "Grammar of this line" })).toBeNull());
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("group", { name: "Grammar of this line" }),
+        ).toBeNull(),
+      );
     });
 
     it("shows the article table with the phrase's cell marked", async () => {
@@ -1533,14 +2056,22 @@ describe("WatchScreen", () => {
       await waitFor(() => expect(play).toBeEnabled());
       await screen.findByRole("button", { name: "Breakdown" });
       fireEvent.keyDown(document.body, { code: "KeyG", key: "g" });
-      const line = within(await screen.findByRole("group", { name: "Grammar of this line" }));
+      const line = within(
+        await screen.findByRole("group", { name: "Grammar of this line" }),
+      );
       await user.click(line.getByRole("button", { name: /^auf dem Land\./ }));
       const table = within(await screen.findByRole("table", { name: "the" }));
-      const marked = table.getAllByRole("cell").filter((cell) => cell.getAttribute("aria-current") === "true");
+      const marked = table
+        .getAllByRole("cell")
+        .filter((cell) => cell.getAttribute("aria-current") === "true");
       expect(marked.map((cell) => cell.textContent)).toEqual(["dem"]);
       const indefinite = within(screen.getByRole("table", { name: "a" }));
-      expect(indefinite.getAllByRole("cell").filter((cell) => cell.getAttribute("aria-current") === "true").map((c) => c.textContent)).toEqual(["einem"]);
+      expect(
+        indefinite
+          .getAllByRole("cell")
+          .filter((cell) => cell.getAttribute("aria-current") === "true")
+          .map((c) => c.textContent),
+      ).toEqual(["einem"]);
     });
   });
 });
-

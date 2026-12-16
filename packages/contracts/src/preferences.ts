@@ -14,26 +14,69 @@ export const SubtitleVisibility = z.object({
 export type SubtitleVisibility = z.infer<typeof SubtitleVisibility>;
 
 export const DARK_WORD_SWATCHES = [
-  "brick", "rust", "ochre", "olive", "forest",
-  "deepsea", "indigo", "plum", "wine", "graphite",
+  "brick",
+  "rust",
+  "ochre",
+  "olive",
+  "forest",
+  "deepsea",
+  "indigo",
+  "plum",
+  "wine",
+  "graphite",
 ] as const;
 
 export const WORD_SWATCHES = [
-  "coral", "salmon", "tomato", "brick",
-  "peach", "apricot", "tangerine", "rust",
-  "butter", "sunflower", "gold", "ochre",
-  "lime", "chartreuse", "leaf", "olive",
-  "mint", "jade", "emerald", "forest",
-  "seafoam", "aqua", "teal", "deepsea",
-  "lavender", "iris", "violet", "indigo",
-  "orchid", "mauve", "amethyst", "plum",
-  "rose", "pink", "fuchsia", "wine",
-  "stone", "silver", "slate", "graphite",
+  "coral",
+  "salmon",
+  "tomato",
+  "brick",
+  "peach",
+  "apricot",
+  "tangerine",
+  "rust",
+  "butter",
+  "sunflower",
+  "gold",
+  "ochre",
+  "lime",
+  "chartreuse",
+  "leaf",
+  "olive",
+  "mint",
+  "jade",
+  "emerald",
+  "forest",
+  "seafoam",
+  "aqua",
+  "teal",
+  "deepsea",
+  "lavender",
+  "iris",
+  "violet",
+  "indigo",
+  "orchid",
+  "mauve",
+  "amethyst",
+  "plum",
+  "rose",
+  "pink",
+  "fuchsia",
+  "wine",
+  "stone",
+  "silver",
+  "slate",
+  "graphite",
 ] as const;
 
-type LightWordSwatch = Exclude<(typeof WORD_SWATCHES)[number], (typeof DARK_WORD_SWATCHES)[number]>;
+type LightWordSwatch = Exclude<
+  (typeof WORD_SWATCHES)[number],
+  (typeof DARK_WORD_SWATCHES)[number]
+>;
 
-const isLightWordSwatch = (swatch: (typeof WORD_SWATCHES)[number]): swatch is LightWordSwatch =>
+const isLightWordSwatch = (
+  swatch: (typeof WORD_SWATCHES)[number],
+): swatch is LightWordSwatch =>
   !(DARK_WORD_SWATCHES as readonly string[]).includes(swatch);
 
 export const WordSwatch = z.enum(WORD_SWATCHES);
@@ -44,7 +87,14 @@ export const SpokenWordColour = z.enum(["accent", ...WORD_SWATCHES]);
 
 export type SpokenWordColour = z.infer<typeof SpokenWordColour>;
 
-export const WORD_ACTIONS = ["off", "popup", "details", "cycle", "save", "known"] as const;
+export const WORD_ACTIONS = [
+  "off",
+  "popup",
+  "details",
+  "cycle",
+  "save",
+  "known",
+] as const;
 
 export const WordAction = z.enum(WORD_ACTIONS);
 
@@ -65,7 +115,12 @@ export const WordGestures = z.object({
 
 export type WordGestures = z.infer<typeof WordGestures>;
 
-export const ReadAlongStyle = z.enum(["underline", "highlighter", "fill", "focus"]);
+export const ReadAlongStyle = z.enum([
+  "underline",
+  "highlighter",
+  "fill",
+  "focus",
+]);
 
 export type ReadAlongStyle = z.infer<typeof ReadAlongStyle>;
 
@@ -111,8 +166,14 @@ export type SubtitleOutline = z.infer<typeof SubtitleOutline>;
 export const SUBTITLE_SIZE = { min: 12, max: 64 } as const;
 
 export const SUBTITLE_SWATCHES = [
-  "white", "ivory", "mist", "smoke",
-  "black", "charcoal", "navy", "cocoa",
+  "white",
+  "ivory",
+  "mist",
+  "smoke",
+  "black",
+  "charcoal",
+  "navy",
+  "cocoa",
   ...WORD_SWATCHES,
 ] as const;
 
@@ -121,12 +182,18 @@ export const SubtitleSwatch = z.enum(SUBTITLE_SWATCHES);
 export type SubtitleSwatch = z.infer<typeof SubtitleSwatch>;
 
 export const LIGHT_INK_SWATCHES = [
-  "white", "ivory", "mist", "smoke",
+  "white",
+  "ivory",
+  "mist",
+  "smoke",
   ...WORD_SWATCHES.filter(isLightWordSwatch),
 ] as const;
 
 export const DARK_INK_SWATCHES = [
-  "black", "charcoal", "navy", "cocoa",
+  "black",
+  "charcoal",
+  "navy",
+  "cocoa",
   ...DARK_WORD_SWATCHES,
 ] as const;
 
@@ -134,7 +201,11 @@ export const LightInk = z.enum(LIGHT_INK_SWATCHES);
 
 export const DarkInk = z.enum(DARK_INK_SWATCHES);
 
-const SubtitleSize = z.number().int().min(SUBTITLE_SIZE.min).max(SUBTITLE_SIZE.max);
+const SubtitleSize = z
+  .number()
+  .int()
+  .min(SUBTITLE_SIZE.min)
+  .max(SUBTITLE_SIZE.max);
 
 const Opacity = z.number().int().min(0).max(100);
 
@@ -229,7 +300,12 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   pause_while_reading: true,
   resume_on_leave: true,
   hide_controls_when_idle: false,
-  word_gestures: { hover: "off", click: "popup", right_click: "cycle", shift_click: "save" },
+  word_gestures: {
+    hover: "off",
+    click: "popup",
+    right_click: "cycle",
+    shift_click: "save",
+  },
   card_layout: DEFAULT_CARD_LAYOUT,
 };
 
@@ -260,7 +336,11 @@ const TrackStyleChange = z
 export type TrackStyleChange = z.infer<typeof TrackStyleChange>;
 
 const OriginalTrackStyleChange = z
-  .strictObject({ ...trackStyleChange, word_ink_light: LightInk.optional(), word_ink_dark: DarkInk.optional() })
+  .strictObject({
+    ...trackStyleChange,
+    word_ink_light: LightInk.optional(),
+    word_ink_dark: DarkInk.optional(),
+  })
   .refine(nonEmpty, { message: "Change at least one style field" });
 
 export type OriginalTrackStyleChange = z.infer<typeof OriginalTrackStyleChange>;
@@ -328,15 +408,25 @@ export const updatePreferencesRoute = defineRoute({
 
 const COLOURED = ["unknown", "learning", "known", "ignored"] as const;
 
-export function mergePreferences(current: UserPreferences, change: PreferencesChange): UserPreferences {
+export function mergePreferences(
+  current: UserPreferences,
+  change: PreferencesChange,
+): UserPreferences {
   const colours = change.word_colours ?? {};
-  const word_colours = { ...current.word_colours, ...(colours.mode && { mode: colours.mode }) };
+  const word_colours = {
+    ...current.word_colours,
+    ...(colours.mode && { mode: colours.mode }),
+  };
   for (const status of COLOURED) {
     const next = colours[status];
-    if (next) word_colours[status] = { ...current.word_colours[status], ...next };
+    if (next)
+      word_colours[status] = { ...current.word_colours[status], ...next };
   }
   return {
-    subtitle_visibility: { ...current.subtitle_visibility, ...change.subtitle_visibility },
+    subtitle_visibility: {
+      ...current.subtitle_visibility,
+      ...change.subtitle_visibility,
+    },
     word_colours,
     mark_spoken_word: change.mark_spoken_word ?? current.mark_spoken_word,
     hover_translation: change.hover_translation ?? current.hover_translation,
@@ -344,13 +434,21 @@ export function mergePreferences(current: UserPreferences, change: PreferencesCh
     read_along_style: change.read_along_style ?? current.read_along_style,
     line_end: change.line_end ?? current.line_end,
     subtitle_style: {
-      original: { ...current.subtitle_style.original, ...change.subtitle_style?.original },
-      translation: { ...current.subtitle_style.translation, ...change.subtitle_style?.translation },
+      original: {
+        ...current.subtitle_style.original,
+        ...change.subtitle_style?.original,
+      },
+      translation: {
+        ...current.subtitle_style.translation,
+        ...change.subtitle_style?.translation,
+      },
     },
     transcript_size: change.transcript_size ?? current.transcript_size,
-    pause_while_reading: change.pause_while_reading ?? current.pause_while_reading,
+    pause_while_reading:
+      change.pause_while_reading ?? current.pause_while_reading,
     resume_on_leave: change.resume_on_leave ?? current.resume_on_leave,
-    hide_controls_when_idle: change.hide_controls_when_idle ?? current.hide_controls_when_idle,
+    hide_controls_when_idle:
+      change.hide_controls_when_idle ?? current.hide_controls_when_idle,
     word_gestures: { ...current.word_gestures, ...change.word_gestures },
     card_layout: change.card_layout ?? current.card_layout,
   };

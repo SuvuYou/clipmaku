@@ -1,6 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import type pg from "pg";
-import { casePhrases, type AnalysedWord, type CasePhrase } from "./case-phrases.js";
+import {
+  casePhrases,
+  type AnalysedWord,
+  type CasePhrase,
+} from "./case-phrases.js";
 
 export const SAMPLE_SIZE = 150;
 
@@ -24,7 +28,12 @@ export function renderSample(lines: readonly SampleLine[]): string {
   lines.forEach((line, k) => {
     const phrases = casePhrases(line.words);
     if (phrases.length === 0) return;
-    out.push(`## ${k + 1}. ${line.text}`, "", ...phrases.map((p) => `- [ ] ${describe(p)}`), "");
+    out.push(
+      `## ${k + 1}. ${line.text}`,
+      "",
+      ...phrases.map((p) => `- [ ] ${describe(p)}`),
+      "",
+    );
   });
   return out.join("\n");
 }
@@ -39,9 +48,15 @@ export function scoreSample(markdown: string): SampleScore {
   const score: SampleScore = {
     phrases: 0,
     wrong: 0,
-    byReason: { preposition: { phrases: 0, wrong: 0 }, form: { phrases: 0, wrong: 0 }, parser: { phrases: 0, wrong: 0 } },
+    byReason: {
+      preposition: { phrases: 0, wrong: 0 },
+      form: { phrases: 0, wrong: 0 },
+      parser: { phrases: 0, wrong: 0 },
+    },
   };
-  for (const match of markdown.matchAll(/^- \[( |x|X)\] \w+ \w+ \((preposition|form|parser)\):/gm)) {
+  for (const match of markdown.matchAll(
+    /^- \[( |x|X)\] \w+ \w+ \((preposition|form|parser)\):/gm,
+  )) {
     const wrong = match[1] !== " ";
     const reason = match[2] as CasePhrase["reason"];
     score.phrases += 1;
@@ -52,7 +67,11 @@ export function scoreSample(markdown: string): SampleScore {
   return score;
 }
 
-export async function sampleLines(client: pg.Client, email: string, size = SAMPLE_SIZE): Promise<SampleLine[]> {
+export async function sampleLines(
+  client: pg.Client,
+  email: string,
+  size = SAMPLE_SIZE,
+): Promise<SampleLine[]> {
   const { rows } = await client.query<{ text: string; words: AnalysedWord[] }>(
     `SELECT l.text, l.words
        FROM lines l
@@ -67,7 +86,11 @@ export async function sampleLines(client: pg.Client, email: string, size = SAMPL
   return rows;
 }
 
-export async function writeSample(client: pg.Client, email: string, file: string): Promise<number> {
+export async function writeSample(
+  client: pg.Client,
+  email: string,
+  file: string,
+): Promise<number> {
   const lines = await sampleLines(client, email);
   await writeFile(file, renderSample(lines));
   return lines.length;

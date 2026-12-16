@@ -11,7 +11,9 @@ const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("firebase/auth", () => ({ signOut: vi.fn(async () => undefined) }));
-vi.mock("@/lib/initializations/firebase/firebase", () => ({ auth: { name: "auth" } }));
+vi.mock("@/lib/initializations/firebase/firebase", () => ({
+  auth: { name: "auth" },
+}));
 vi.mock("@/hooks/useUser", () => ({ useUser: vi.fn() }));
 
 const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
@@ -52,25 +54,37 @@ describe("AccountMenu", () => {
     expect(trigger).toHaveTextContent("LS");
 
     await userEvent.click(trigger);
-    expect(await screen.findByText("lena.schmidt@example.com")).toBeInTheDocument();
+    expect(
+      await screen.findByText("lena.schmidt@example.com"),
+    ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
 
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/auth/signin"));
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledWith("/auth/signin"),
+    );
     expect(signOut).toHaveBeenCalledWith({ name: "auth" });
-    expect(fetchMock).toHaveBeenCalledWith("/api/auth/session", { method: "DELETE" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/session", {
+      method: "DELETE",
+    });
     expect(router.refresh).toHaveBeenCalled();
   });
 
   it("links to the Account page", async () => {
     render(<AccountMenu />);
     await userEvent.click(screen.getByRole("button", { name: /^Account/ }));
-    expect(await screen.findByRole("menuitem", { name: "Account" })).toHaveAttribute("href", "/account");
+    expect(
+      await screen.findByRole("menuitem", { name: "Account" }),
+    ).toHaveAttribute("href", "/account");
   });
 
   it("still offers sign out while the account is loading", async () => {
-    vi.mocked(useUser).mockReturnValue({ data: undefined } as UseQueryResult<CurrentUser>);
+    vi.mocked(useUser).mockReturnValue({
+      data: undefined,
+    } as UseQueryResult<CurrentUser>);
     render(<AccountMenu />);
     await userEvent.click(screen.getByRole("button", { name: /^Account/ }));
-    expect(await screen.findByRole("menuitem", { name: "Sign out" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("menuitem", { name: "Sign out" }),
+    ).toBeInTheDocument();
   });
 });

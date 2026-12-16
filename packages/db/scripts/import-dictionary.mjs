@@ -7,7 +7,9 @@ import { importDictionary } from "../dist/dictionary/import.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(here, "../../../.env"), quiet: true });
 
-const [dictionary, frequencies] = process.argv.slice(2).filter((a) => a !== "--");
+const [dictionary, frequencies] = process.argv
+  .slice(2)
+  .filter((a) => a !== "--");
 if (!dictionary) {
   console.error(
     "Usage: pnpm db:import-dictionary <kaikki German .jsonl or .jsonl.gz> [de_50k.txt]\n" +
@@ -25,7 +27,9 @@ await client.connect();
 try {
   const stats = await importDictionary(client, {
     dictionary: path.resolve(process.env.INIT_CWD ?? process.cwd(), dictionary),
-    frequencies: frequencies && path.resolve(process.env.INIT_CWD ?? process.cwd(), frequencies),
+    frequencies:
+      frequencies &&
+      path.resolve(process.env.INIT_CWD ?? process.cwd(), frequencies),
     log: (message) => console.log(message),
   });
   console.log(

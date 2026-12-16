@@ -6,8 +6,7 @@ import {
 
 type Subscriber = (event: ProcessingEvent) => void;
 
-let shared: { source: EventSource; subscribers: Set<Subscriber> } | null =
-  null;
+let shared: { source: EventSource; subscribers: Set<Subscriber> } | null = null;
 
 function open() {
   const source = new EventSource(processingEventsRoute.path, {

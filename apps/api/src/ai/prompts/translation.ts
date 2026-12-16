@@ -1,4 +1,7 @@
-import { TranslationAnswerError, type TranslationRequest } from "../../processing/translate/translate";
+import {
+  TranslationAnswerError,
+  type TranslationRequest,
+} from "../../processing/translate/translate";
 import { languageName } from "./language-name";
 
 export function translationInstruction(source: string, target: string): string {
@@ -15,11 +18,13 @@ Answer with a JSON array of strings: exactly one string per numbered line, in th
 
 export function translationMessage(request: TranslationRequest): string {
   const parts: string[] = [];
-  if (request.before.length) parts.push(`Context before:\n${request.before.join("\n")}`);
+  if (request.before.length)
+    parts.push(`Context before:\n${request.before.join("\n")}`);
   parts.push(
     `Lines to translate (${request.lines.length}):\n${request.lines.map((line, i) => `${i + 1}. ${line}`).join("\n")}`,
   );
-  if (request.after.length) parts.push(`Context after:\n${request.after.join("\n")}`);
+  if (request.after.length)
+    parts.push(`Context after:\n${request.after.join("\n")}`);
   if (request.wrongAnswer)
     parts.push(
       `Your last answer had ${request.wrongAnswer.received ?? "no"} items. Return exactly ${request.lines.length} strings, one per numbered line.`,
@@ -40,6 +45,9 @@ export function parseTranslations(answer: string, expected: number): string[] {
   }
   if (!Array.isArray(data) || !data.every((item) => typeof item === "string"))
     throw new TranslationAnswerError(expected, null);
-  if (data.length !== expected) throw new TranslationAnswerError(expected, data.length);
-  return data.map((item, i) => item.replace(new RegExp(`^${i + 1}\\.\\s+`), ""));
+  if (data.length !== expected)
+    throw new TranslationAnswerError(expected, data.length);
+  return data.map((item, i) =>
+    item.replace(new RegExp(`^${i + 1}\\.\\s+`), ""),
+  );
 }

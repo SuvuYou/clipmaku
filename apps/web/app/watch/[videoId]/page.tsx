@@ -13,5 +13,11 @@ export default async function Watch({
   const { t, word } = await searchParams;
   const startMs = Math.max(0, Number(t) || 0);
 
-  return <WatchScreen videoId={videoId} startMs={startMs} word={word?.trim() || null} />;
+  return (
+    <WatchScreen
+      videoId={videoId}
+      startMs={startMs}
+      word={word?.trim() || null}
+    />
+  );
 }

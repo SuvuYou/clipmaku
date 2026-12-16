@@ -1,11 +1,15 @@
 import { expect, openWatch, test } from "./fixtures";
 
-test("the watch page plays, jumps between lines and opens the grammar breakdown from the keyboard", async ({ page }) => {
+test("the watch page plays, jumps between lines and opens the grammar breakdown from the keyboard", async ({
+  page,
+}) => {
   const play = await openWatch(page);
   await page.locator("body").click({ position: { x: 5, y: 5 } });
 
   await page.keyboard.press("Space");
-  await expect(page.getByRole("button", { name: "Pause (Space)" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Pause (Space)" }),
+  ).toBeVisible();
   await page.keyboard.press("Space");
   await expect(play).toBeVisible();
 
@@ -22,19 +26,27 @@ test("the watch page plays, jumps between lines and opens the grammar breakdown 
   await expect(current).toHaveText(first ?? "");
 
   await page.keyboard.press("KeyG");
-  await expect(page.getByRole("group", { name: "Grammar of this line" })).toBeVisible();
+  await expect(
+    page.getByRole("group", { name: "Grammar of this line" }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("group", { name: "Grammar of this line" })).toHaveCount(0);
+  await expect(
+    page.getByRole("group", { name: "Grammar of this line" }),
+  ).toHaveCount(0);
 });
 
-test("search opens with Ctrl K, finds clips and opens one with the keyboard", async ({ page }) => {
+test("search opens with Ctrl K, finds clips and opens one with the keyboard", async ({
+  page,
+}) => {
   await page.goto("/dashboard/personal");
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   await page.keyboard.press("Control+KeyK");
   const dialog = page.getByRole("dialog", { name: "Search your videos" });
   await expect(dialog).toBeVisible();
   await page.keyboard.type("Hafen");
-  await expect(dialog.getByRole("listbox", { name: "Clips" }).getByRole("option").first()).toBeVisible();
+  await expect(
+    dialog.getByRole("listbox", { name: "Clips" }).getByRole("option").first(),
+  ).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/watch\//);

@@ -17,12 +17,22 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { usePreferences, useUpdatePreferences } from "@/hooks/usePreferences";
-import { COLOURED_STATUSES, SWATCH_COLOURS, textColour } from "@/lib/watch/colours";
+import {
+  COLOURED_STATUSES,
+  SWATCH_COLOURS,
+  textColour,
+} from "@/lib/watch/colours";
 import SwatchPicker from "./SwatchPicker";
 import { cn } from "@/lib/utils";
 import { dimmed, spokenClass } from "@/lib/watch/read-along";
 import { GESTURE_ROWS, WORD_ACTION_LABELS } from "@/lib/watch/gestures";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type Status = (typeof COLOURED_STATUSES)[number];
 
@@ -65,10 +75,19 @@ const PREVIEW = ["ist", "hier", "fast"];
 
 function ReadAlongPreview({ style }: { style: ReadAlongStyle }) {
   return (
-    <span aria-hidden="true" lang="de" className="text-base font-semibold text-foreground">
+    <span
+      aria-hidden="true"
+      lang="de"
+      className="text-base font-semibold text-foreground"
+    >
       {PREVIEW.map((word, n) => (
         <span key={word}>
-          <span className={cn(n === 1 && spokenClass(style, "transcript"), dimmed(style, 1, n) && "opacity-40")}>
+          <span
+            className={cn(
+              n === 1 && spokenClass(style, "transcript"),
+              dimmed(style, 1, n) && "opacity-40",
+            )}
+          >
             {word}
           </span>
           {n < PREVIEW.length - 1 && " "}
@@ -214,7 +233,9 @@ export default function WordColoursSettings() {
           <SwatchPicker
             label="the spoken word"
             value={preferences.spoken_word_colour}
-            onChange={(colour: SpokenWordColour) => save({ spoken_word_colour: colour })}
+            onChange={(colour: SpokenWordColour) =>
+              save({ spoken_word_colour: colour })
+            }
             withAccent
           />
           <Switch
@@ -231,7 +252,9 @@ export default function WordColoursSettings() {
           variant="option"
           aria-label="Highlight style"
           value={preferences.read_along_style}
-          onValueChange={(style) => style && save({ read_along_style: style as ReadAlongStyle })}
+          onValueChange={(style) =>
+            style && save({ read_along_style: style as ReadAlongStyle })
+          }
           className="grid w-full grid-cols-2 sm:grid-cols-4"
           style={
             {
@@ -257,7 +280,8 @@ export default function WordColoursSettings() {
             Translation on hover
           </b>
           <span className="text-[13px] text-text-3">
-            Pointing at a word in the subtitles, the transcript or the Words tab shows its translation.
+            Pointing at a word in the subtitles, the transcript or the Words tab
+            shows its translation.
           </span>
         </div>
         <Switch
@@ -292,7 +316,10 @@ export default function WordColoursSettings() {
       </div>
 
       <section aria-labelledby="gestures-title" className="flex flex-col gap-2">
-        <h3 id="gestures-title" className="text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">
+        <h3
+          id="gestures-title"
+          className="text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase"
+        >
           Gestures
         </h3>
         <div className="rounded-xl bg-raised">
@@ -307,17 +334,21 @@ export default function WordColoursSettings() {
               </div>
               <Select
                 value={preferences.word_gestures[gesture]}
-                onValueChange={(action) => save({ word_gestures: { [gesture]: action as WordAction } })}
+                onValueChange={(action) =>
+                  save({ word_gestures: { [gesture]: action as WordAction } })
+                }
               >
                 <SelectTrigger aria-label={label} className="w-40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {(gesture === "hover" ? HOVER_ACTIONS : WORD_ACTIONS).map((action) => (
-                    <SelectItem key={action} value={action}>
-                      {WORD_ACTION_LABELS[action]}
-                    </SelectItem>
-                  ))}
+                  {(gesture === "hover" ? HOVER_ACTIONS : WORD_ACTIONS).map(
+                    (action) => (
+                      <SelectItem key={action} value={action}>
+                        {WORD_ACTION_LABELS[action]}
+                      </SelectItem>
+                    ),
+                  )}
                 </SelectContent>
               </Select>
             </div>

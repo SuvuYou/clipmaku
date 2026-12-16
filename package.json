@@ -10,6 +10,8 @@
     "dev": "turbo run dev dev:worker",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage",
     "test:integration": "turbo run test:integration --concurrency=1",
@@ -24,6 +26,7 @@
     "e2e": "pnpm --filter @linguastream/web e2e"
   },
   "devDependencies": {
+    "prettier": "^3.10.3",
     "turbo": "^2.11.13"
   }
 }

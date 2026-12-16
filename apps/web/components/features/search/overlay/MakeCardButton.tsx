@@ -3,7 +3,9 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const savedWord = (clip: SearchClip) => clip.word_i !== null && clip.words.some((w) => w.i === clip.word_i && w.saved);
+export const savedWord = (clip: SearchClip) =>
+  clip.word_i !== null &&
+  clip.words.some((w) => w.i === clip.word_i && w.saved);
 
 export default function MakeCardButton({
   clip,
@@ -36,7 +38,11 @@ export default function MakeCardButton({
       tabIndex={selected ? 0 : -1}
       className={cn(!selected && !saving && "invisible")}
     >
-      {direct && saving ? "Saving…" : direct && failed ? "Couldn't save" : "Make card"}
+      {direct && saving
+        ? "Saving…"
+        : direct && failed
+          ? "Couldn't save"
+          : "Make card"}
     </Button>
   );
 }

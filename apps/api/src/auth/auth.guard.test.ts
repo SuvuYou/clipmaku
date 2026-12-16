@@ -1,4 +1,8 @@
-import { Logger, UnauthorizedException, type ExecutionContext } from "@nestjs/common";
+import {
+  Logger,
+  UnauthorizedException,
+  type ExecutionContext,
+} from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import {
   NOW_SEC,
@@ -41,7 +45,9 @@ describe("AuthGuard", () => {
       new RevocationCache(auth),
       users as unknown as UsersRepository,
     );
-    debug = vi.spyOn(Logger.prototype, "debug").mockImplementation(() => undefined);
+    debug = vi
+      .spyOn(Logger.prototype, "debug")
+      .mockImplementation(() => undefined);
   });
 
   afterEach(() => {
@@ -58,19 +64,28 @@ describe("AuthGuard", () => {
   }
 
   it("lets a public route through without credentials", async () => {
-    await expect(guard.canActivate(contextFor({ headers: {} }, true))).resolves.toBe(true);
+    await expect(
+      guard.canActivate(contextFor({ headers: {} }, true)),
+    ).resolves.toBe(true);
     expect(auth.verifySessionCookie).not.toHaveBeenCalled();
   });
 
   it("accepts a valid session cookie and attaches the user", async () => {
-    const req: FakeRequest = { headers: { cookie: "theme=dark; session=valid-session-cookie" } };
+    const req: FakeRequest = {
+      headers: { cookie: "theme=dark; session=valid-session-cookie" },
+    };
     await expect(guard.canActivate(contextFor(req))).resolves.toBe(true);
     expect(req.user).toEqual({ id: "user-1", firebaseUid: "firebase-uid-1" });
-    expect(auth.verifySessionCookie).toHaveBeenCalledWith("valid-session-cookie", false);
+    expect(auth.verifySessionCookie).toHaveBeenCalledWith(
+      "valid-session-cookie",
+      false,
+    );
   });
 
   it("accepts a valid bearer ID token and attaches the user", async () => {
-    const req: FakeRequest = { headers: { authorization: "Bearer valid-id-token" } };
+    const req: FakeRequest = {
+      headers: { authorization: "Bearer valid-id-token" },
+    };
     await expect(guard.canActivate(contextFor(req))).resolves.toBe(true);
     expect(req.user).toEqual({ id: "user-1", firebaseUid: "firebase-uid-1" });
     expect(auth.verifyIdToken).toHaveBeenCalledWith("valid-id-token", false);
@@ -97,7 +112,10 @@ describe("AuthGuard", () => {
 
   it("uses the bearer token when both are sent", async () => {
     const req: FakeRequest = {
-      headers: { authorization: "Bearer valid-id-token", cookie: "session=valid-session-cookie" },
+      headers: {
+        authorization: "Bearer valid-id-token",
+        cookie: "session=valid-session-cookie",
+      },
     };
     await expect(guard.canActivate(contextFor(req))).resolves.toBe(true);
     expect(auth.verifySessionCookie).not.toHaveBeenCalled();
@@ -105,14 +123,19 @@ describe("AuthGuard", () => {
 
   it("does not fall back to a valid cookie when the bearer token is invalid", async () => {
     await expect401({
-      headers: { authorization: "Bearer forged", cookie: "session=valid-session-cookie" },
+      headers: {
+        authorization: "Bearer forged",
+        cookie: "session=valid-session-cookie",
+      },
     });
     expect(auth.verifySessionCookie).not.toHaveBeenCalled();
   });
 
   it("rejects a token issued before the user's sessions were revoked", async () => {
     auth.getUser.mockResolvedValue(
-      userRecord({ tokensValidAfterTime: new Date((NOW_SEC + 60) * 1000).toUTCString() }),
+      userRecord({
+        tokensValidAfterTime: new Date((NOW_SEC + 60) * 1000).toUTCString(),
+      }),
     );
     await expect401({ headers: { cookie: "session=valid-session-cookie" } });
   });
@@ -130,12 +153,18 @@ describe("AuthGuard", () => {
 
   it("logs only the reason, never the token, cookie or user", async () => {
     await expect401({ headers: { cookie: "session=forged-secret-cookie" } });
-    await expect401({ headers: { authorization: "Bearer forged-secret-token" } });
+    await expect401({
+      headers: { authorization: "Bearer forged-secret-token" },
+    });
     auth.verifyIdToken.mockResolvedValue(decodedToken("stranger-uid"));
     await expect401({ headers: { authorization: "Bearer valid-id-token" } });
 
     const logged = JSON.stringify(debug.mock.calls);
-    expect(debug.mock.calls).toEqual([["401 invalid"], ["401 invalid"], ["401 unknown-user"]]);
+    expect(debug.mock.calls).toEqual([
+      ["401 invalid"],
+      ["401 invalid"],
+      ["401 unknown-user"],
+    ]);
     for (const secret of ["forged-secret", "valid-id-token", "stranger-uid"]) {
       expect(logged).not.toContain(secret);
     }

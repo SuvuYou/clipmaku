@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createCaptureRoute, lookupCaptureRoute, MAX_TRACK_CHARS, youtubeTrackId } from "./captures.js";
+import {
+  createCaptureRoute,
+  lookupCaptureRoute,
+  MAX_TRACK_CHARS,
+  youtubeTrackId,
+} from "./captures.js";
 
 const body = createCaptureRoute.body!;
 const valid = {
@@ -16,17 +21,35 @@ describe("youtubeTrackId", () => {
 
 describe("createCaptureRoute", () => {
   it("is POST /api/captures and accepts a capture", () => {
-    expect([createCaptureRoute.method, createCaptureRoute.path]).toEqual(["POST", "/api/captures"]);
+    expect([createCaptureRoute.method, createCaptureRoute.path]).toEqual([
+      "POST",
+      "/api/captures",
+    ]);
     expect(body.safeParse(valid).success).toBe(true);
   });
 
   it("caps the track and the title", () => {
-    expect(body.safeParse({ ...valid, track: { ...valid.track, raw_json3: "x".repeat(MAX_TRACK_CHARS + 1) } }).success).toBe(false);
-    expect(body.safeParse({ ...valid, video: { ...valid.video, title: "x".repeat(301) } }).success).toBe(false);
+    expect(
+      body.safeParse({
+        ...valid,
+        track: { ...valid.track, raw_json3: "x".repeat(MAX_TRACK_CHARS + 1) },
+      }).success,
+    ).toBe(false);
+    expect(
+      body.safeParse({
+        ...valid,
+        video: { ...valid.video, title: "x".repeat(301) },
+      }).success,
+    ).toBe(false);
   });
 
   it("rejects an unknown track kind", () => {
-    expect(body.safeParse({ ...valid, track: { ...valid.track, kind: "translated" } }).success).toBe(false);
+    expect(
+      body.safeParse({
+        ...valid,
+        track: { ...valid.track, kind: "translated" },
+      }).success,
+    ).toBe(false);
   });
 });
 

@@ -21,7 +21,9 @@ describe("/api/vocabulary/words", () => {
 
   beforeEach(async () => {
     notebook = { list: vi.fn(async () => EMPTY) };
-    app = await createTestApp({ providers: [{ token: NotebookService, value: notebook }] });
+    app = await createTestApp({
+      providers: [{ token: NotebookService, value: notebook }],
+    });
   });
 
   afterEach(async () => {
@@ -35,7 +37,9 @@ describe("/api/vocabulary/words", () => {
       .set("Origin", TEST_WEB_ORIGIN);
 
   it("lists the user's words with the parsed filters", async () => {
-    const res = await get("?status=known&saved=no&q=%20hafen%20&from=2026-11-01&to=2026-11-30&sort=az&page=1").expect(200);
+    const res = await get(
+      "?status=known&saved=no&q=%20hafen%20&from=2026-11-01&to=2026-11-30&sort=az&page=1",
+    ).expect(200);
     expect(NotebookPage.parse(res.body)).toEqual(EMPTY);
     expect(notebook.list).toHaveBeenCalledWith("user-1", {
       status: "known",

@@ -15,16 +15,29 @@ export interface Shortcut {
   run: () => void;
 }
 
-const TYPING_INPUTS = new Set(["text", "search", "email", "number", "password", "url", "tel"]);
+const TYPING_INPUTS = new Set([
+  "text",
+  "search",
+  "email",
+  "number",
+  "password",
+  "url",
+  "tel",
+]);
 
 export function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
   if (!el) return false;
   if (el instanceof HTMLInputElement) return TYPING_INPUTS.has(el.type);
-  return el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || el.isContentEditable;
+  return (
+    el instanceof HTMLTextAreaElement ||
+    el instanceof HTMLSelectElement ||
+    el.isContentEditable
+  );
 }
 
-const comboOf = (shortcut: Shortcut) => `${shortcut.mod ? "Mod+" : ""}${shortcut.code}`;
+const comboOf = (shortcut: Shortcut) =>
+  `${shortcut.mod ? "Mod+" : ""}${shortcut.code}`;
 
 /** The first combo used by more than one shortcut, or null. */
 export function findClash(shortcuts: Shortcut[]): string | null {
@@ -37,13 +50,20 @@ export function findClash(shortcuts: Shortcut[]): string | null {
   return null;
 }
 
-export function matchShortcut(shortcuts: Shortcut[], event: KeyboardEvent): Shortcut | null {
+export function matchShortcut(
+  shortcuts: Shortcut[],
+  event: KeyboardEvent,
+): Shortcut | null {
   if (event.repeat || isTyping(event.target)) return null;
   const mod = event.ctrlKey || event.metaKey;
   for (const shortcut of shortcuts) {
     if (shortcut.enabled === false || shortcut.code !== event.code) continue;
     if (shortcut.mod ? !mod : mod || event.altKey) continue;
-    if (shortcut.ignoreWithin && event.target instanceof Element && event.target.closest(shortcut.ignoreWithin)) {
+    if (
+      shortcut.ignoreWithin &&
+      event.target instanceof Element &&
+      event.target.closest(shortcut.ignoreWithin)
+    ) {
       continue;
     }
     return shortcut;

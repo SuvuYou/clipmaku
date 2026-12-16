@@ -9,5 +9,9 @@ export function apiDocsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
 }
 
 export function mountApiDocs(app: NestExpressApplication): void {
-  app.use(API_DOCS_PATH, swaggerUi.serve, swaggerUi.setup(buildOpenApiDocument()));
+  app.use(
+    API_DOCS_PATH,
+    swaggerUi.serve,
+    swaggerUi.setup(buildOpenApiDocument()),
+  );
 }

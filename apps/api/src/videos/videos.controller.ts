@@ -1,4 +1,12 @@
-import { Controller, Delete, Get, HttpCode, Inject, NotFoundException, Post } from "@nestjs/common";
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  NotFoundException,
+  Post,
+} from "@nestjs/common";
 import {
   deleteVideoRoute,
   getWordPackRoute,
@@ -51,21 +59,34 @@ export class VideosController {
   @Get(":videoId/lines")
   async lines(
     @CurrentUser() user: AuthUser,
-    @ValidParams(getLineWindowRoute) params: RequestParams<typeof getLineWindowRoute>,
-    @ValidQuery(getLineWindowRoute) query: RequestQuery<typeof getLineWindowRoute>,
+    @ValidParams(getLineWindowRoute)
+    params: RequestParams<typeof getLineWindowRoute>,
+    @ValidQuery(getLineWindowRoute)
+    query: RequestQuery<typeof getLineWindowRoute>,
   ): Promise<LineWindow> {
     const { trackId, translationId } = await this.find(user.id, params.videoId);
-    const lines = trackId ? await this.videos.linesInWindow(trackId, translationId, query.from_ms, query.to_ms) : [];
+    const lines = trackId
+      ? await this.videos.linesInWindow(
+          trackId,
+          translationId,
+          query.from_ms,
+          query.to_ms,
+        )
+      : [];
     return { from_ms: query.from_ms, to_ms: query.to_ms, lines };
   }
 
   @Get(":videoId/words")
   async wordPack(
     @CurrentUser() user: AuthUser,
-    @ValidParams(getWordPackRoute) params: RequestParams<typeof getWordPackRoute>,
+    @ValidParams(getWordPackRoute)
+    params: RequestParams<typeof getWordPackRoute>,
   ): Promise<WordPack> {
     const pack = await this.words.build(user.id, params.videoId);
-    if (!pack) throw new NotFoundException({ error: "Video not found" } satisfies ApiError);
+    if (!pack)
+      throw new NotFoundException({
+        error: "Video not found",
+      } satisfies ApiError);
     return pack;
   }
 
@@ -74,7 +95,8 @@ export class VideosController {
   @RateLimit(10)
   translate(
     @CurrentUser() user: AuthUser,
-    @ValidParams(translateVideoRoute) params: RequestParams<typeof translateVideoRoute>,
+    @ValidParams(translateVideoRoute)
+    params: RequestParams<typeof translateVideoRoute>,
   ): Promise<TranslationRequested> {
     return this.service.requestTranslation(user.id, params.videoId);
   }
@@ -83,14 +105,18 @@ export class VideosController {
   @RateLimit(30)
   remove(
     @CurrentUser() user: AuthUser,
-    @ValidParams(deleteVideoRoute) params: RequestParams<typeof deleteVideoRoute>,
+    @ValidParams(deleteVideoRoute)
+    params: RequestParams<typeof deleteVideoRoute>,
   ): Promise<VideoDeleted> {
     return this.service.delete(user.id, params.videoId);
   }
 
   private async find(userId: string, videoId: string): Promise<VideoView> {
     const view = await this.videos.findVideo(userId, videoId);
-    if (!view) throw new NotFoundException({ error: "Video not found" } satisfies ApiError);
+    if (!view)
+      throw new NotFoundException({
+        error: "Video not found",
+      } satisfies ApiError);
     return view;
   }
 }

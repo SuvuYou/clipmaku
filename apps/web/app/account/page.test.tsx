@@ -9,6 +9,8 @@ vi.mock("@/components/features/account/AccountScreen", () => ({
 describe("account page", () => {
   it("renders the account screen", () => {
     render(<Account />);
-    expect(screen.getByRole("heading", { name: "Account" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Account" }),
+    ).toBeInTheDocument();
   });
 });

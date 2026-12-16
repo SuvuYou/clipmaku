@@ -40,7 +40,11 @@ export default function VideoStage({
         className="absolute inset-0 [&_iframe]:pointer-events-none [&_iframe]:size-full"
       />
       {status !== "error" && (
-        <PlayerCover youtubeVideoId={youtubeVideoId} started={started} buffering={status === "ready" && buffering} />
+        <PlayerCover
+          youtubeVideoId={youtubeVideoId}
+          started={started}
+          buffering={status === "ready" && buffering}
+        />
       )}
       {status === "error" && (
         <div

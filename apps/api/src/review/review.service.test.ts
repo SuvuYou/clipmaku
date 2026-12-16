@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { DictionaryEntry } from "@linguastream/contracts";
-import { glossKey, type DictionaryRepository } from "../dictionary/dictionary.repository";
+import {
+  glossKey,
+  type DictionaryRepository,
+} from "../dictionary/dictionary.repository";
 import type { DueCard, ReviewRepository } from "./review.repository";
 import { ReviewService } from "./review.service";
 import { ReviewScheduler, type Schedule } from "./scheduler";
@@ -30,7 +33,16 @@ const connection = (n: number) => ({
   sentence: `Der Hund ${n}.`,
   translation: null,
   pos: "NOUN",
-  meaning: n === 2 ? { entry_word: "Hund", entry_pos: "noun", sense_index: 0, gloss: "пес", source: "user" } : null,
+  meaning:
+    n === 2
+      ? {
+          entry_word: "Hund",
+          entry_pos: "noun",
+          sense_index: 0,
+          gloss: "пес",
+          source: "user",
+        }
+      : null,
   line: {
     words: [
       { i: 0, text: "Der", start_ms: 0, lemma: "der", pos: "DET" },
@@ -40,7 +52,11 @@ const connection = (n: number) => ({
   },
 });
 
-const card = (lemma: string, connections = [connection(1), connection(2)], front: DueCard["frontConnection"] = null): DueCard => ({
+const card = (
+  lemma: string,
+  connections = [connection(1), connection(2)],
+  front: DueCard["frontConnection"] = null,
+): DueCard => ({
   id: ID(1),
   ...schedule,
   knownHintAfter: null,
@@ -51,7 +67,16 @@ const card = (lemma: string, connections = [connection(1), connection(2)], front
     lemma,
     status: "learning",
     ownTranslation: null,
-    senseTranslations: [{ entry_word: "Hund", entry_pos: "noun", sense_index: 0, gloss: "dog (animal)", text: "пес" }, { bad: 1 }],
+    senseTranslations: [
+      {
+        entry_word: "Hund",
+        entry_pos: "noun",
+        sense_index: 0,
+        gloss: "dog (animal)",
+        text: "пес",
+      },
+      { bad: 1 },
+    ],
     note: "my note",
     nativeLanguage: "uk",
     connectionCount: connections.length,
@@ -65,32 +90,76 @@ const hund: DictionaryEntry = {
   gender: "m",
   plural: "Hunde",
   flags: [],
-  senses: [{ gloss: "dog (animal)", glosses: ["dog"], tags: [], example: null, example_en: null }],
+  senses: [
+    {
+      gloss: "dog (animal)",
+      glosses: ["dog"],
+      tags: [],
+      example: null,
+      example_en: null,
+    },
+  ],
   ipa: [],
   syllables: [],
 };
 
 function setup(due: DueCard[] = [card("Hund")], streak = 0) {
   const reviews = {
-    streaks: vi.fn(async (_u: string, ids: readonly string[]) => new Map(ids.map((id) => [id, streak]))),
+    streaks: vi.fn(
+      async (_u: string, ids: readonly string[]) =>
+        new Map(ids.map((id) => [id, streak])),
+    ),
     hintState: vi.fn(async (_u: string, id: string) =>
-      id === ID(1) ? { status: "learning" as const, scheduledDays: 30, knownHintAfter: null } : null,
+      id === ID(1)
+        ? {
+            status: "learning" as const,
+            scheduledDays: 30,
+            knownHintAfter: null,
+          }
+        : null,
     ),
     snoozeKnownHint: vi.fn(async () => {}),
     dueCards: vi.fn(async () => due),
     dueCount: vi.fn(async () => 7),
     ownsList: vi.fn(async (_u: string, listId: string) => listId === "list-1"),
-    cardForUser: vi.fn(async (_u: string, id: string) => (id === ID(1) ? schedule : null)),
+    cardForUser: vi.fn(async (_u: string, id: string) =>
+      id === ID(1) ? schedule : null,
+    ),
     grade: vi.fn(async () => {}),
     lastLog: vi.fn(async (_u: string, cardId: string) =>
-      cardId === ID(1) ? { id: "log-1", before: { ...schedule, state: "review" as const, scheduledDays: 4 } } : null,
+      cardId === ID(1)
+        ? {
+            id: "log-1",
+            before: { ...schedule, state: "review" as const, scheduledDays: 4 },
+          }
+        : null,
     ),
     undo: vi.fn(async () => {}),
   };
   const dictionary = {
-    fullEntries: vi.fn(async (_l: string, lemma: string) => (lemma === "Hund" ? [hund] : [])),
-    glossTranslations: vi.fn(async () => new Map([[glossKey({ word: "Hund", pos: "noun", gloss: "dog" }), "собака"]])),
-    aiWords: vi.fn(async () => new Map([["Schulterblick", { pos: "noun", gender: "m", gloss: "погляд", parts: ["Schulter", "Blick"] }]])),
+    fullEntries: vi.fn(async (_l: string, lemma: string) =>
+      lemma === "Hund" ? [hund] : [],
+    ),
+    glossTranslations: vi.fn(
+      async () =>
+        new Map([
+          [glossKey({ word: "Hund", pos: "noun", gloss: "dog" }), "собака"],
+        ]),
+    ),
+    aiWords: vi.fn(
+      async () =>
+        new Map([
+          [
+            "Schulterblick",
+            {
+              pos: "noun",
+              gender: "m",
+              gloss: "погляд",
+              parts: ["Schulter", "Blick"],
+            },
+          ],
+        ]),
+    ),
   };
   const service = new ReviewService(
     reviews as unknown as ReviewRepository,
@@ -116,10 +185,16 @@ describe("ReviewService", () => {
     const until = new Date("2026-12-02T22:59:59Z");
     expect(await service.upcoming("u1", until)).toEqual({ due_count: 7 });
     expect(reviews.dueCount).toHaveBeenCalledWith("u1", until, undefined);
-    expect(await service.upcoming("u1", until, "list-1")).toEqual({ due_count: 7 });
+    expect(await service.upcoming("u1", until, "list-1")).toEqual({
+      due_count: 7,
+    });
     expect(await service.upcoming("u1", until, "list-2")).toBeNull();
-    expect(await service.upcoming("u1", new Date("2026-12-01T09:00:00Z"))).toBe("out-of-range");
-    expect(await service.upcoming("u1", new Date("2026-12-09T10:00:01Z"))).toBe("out-of-range");
+    expect(await service.upcoming("u1", new Date("2026-12-01T09:00:00Z"))).toBe(
+      "out-of-range",
+    );
+    expect(await service.upcoming("u1", new Date("2026-12-09T10:00:01Z"))).toBe(
+      "out-of-range",
+    );
   });
 
   it("builds due cards with a random connection, the native gloss, meanings and next due dates", async () => {
@@ -146,12 +221,20 @@ describe("ReviewService", () => {
     });
     expect(queue.cards[0]!.next.good).toBe("2026-12-01T10:10:00.000Z");
     expect(queue.cards[0]!.word.sense_translations).toEqual([
-      { entry_word: "Hund", entry_pos: "noun", sense_index: 0, gloss: "dog (animal)", text: "пес" },
+      {
+        entry_word: "Hund",
+        entry_pos: "noun",
+        sense_index: 0,
+        gloss: "dog (animal)",
+        text: "пес",
+      },
     ]);
   });
 
   it("shows the pinned place on the front instead of a random one", async () => {
-    const { service } = setup([card("Hund", [connection(1), connection(2)], connection(1))]);
+    const { service } = setup([
+      card("Hund", [connection(1), connection(2)], connection(1)),
+    ]);
     const [only] = (await service.queue("u1", 20))!.cards;
     expect(only!.front).toMatchObject({ id: ID(1), sentence: "Der Hund 1." });
   });
@@ -159,12 +242,20 @@ describe("ReviewService", () => {
   it("uses the AI entry for a word missing from the dictionary, and no front without connections", async () => {
     const { service } = setup([card("Schulterblick", [])]);
     const [only] = (await service.queue("u1", 20))!.cards;
-    expect(only).toMatchObject({ front: null, connections: 0, gloss: "погляд", entries: [], ai: { parts: ["Schulter", "Blick"] } });
+    expect(only).toMatchObject({
+      front: null,
+      connections: 0,
+      gloss: "погляд",
+      entries: [],
+      ai: { parts: ["Schulter", "Blick"] },
+    });
   });
 
   it("grades a card, logs the state before and answers the new schedule", async () => {
     const { service, reviews } = setup();
-    expect(await service.grade("u1", ID(1), { rating: 3, duration_ms: 4000 })).toEqual({
+    expect(
+      await service.grade("u1", ID(1), { rating: 3, duration_ms: 4000 }),
+    ).toEqual({
       card_id: ID(1),
       state: "learning",
       due: "2026-12-01T10:10:00.000Z",
@@ -172,7 +263,13 @@ describe("ReviewService", () => {
       due_count: 7,
     });
     expect(reviews.grade).toHaveBeenCalledWith(
-      expect.objectContaining({ cardId: ID(1), before: schedule, rating: 3, durationMs: 4000, reviewedAt: NOW }),
+      expect.objectContaining({
+        cardId: ID(1),
+        before: schedule,
+        rating: 3,
+        durationMs: 4000,
+        reviewedAt: NOW,
+      }),
     );
     expect(await service.grade("u1", ID(3), { rating: 3 })).toBeNull();
   });
@@ -186,22 +283,39 @@ describe("ReviewService", () => {
       scheduled_days: 4,
       due_count: 7,
     });
-    expect(reviews.undo).toHaveBeenCalledWith(ID(1), "log-1", expect.objectContaining({ state: "review" }));
+    expect(reviews.undo).toHaveBeenCalledWith(
+      ID(1),
+      "log-1",
+      expect.objectContaining({ state: "review" }),
+    );
     expect(await service.undo("u1", ID(3))).toBeNull();
   });
 
   it("adds the known hint to a mature card only", async () => {
-    const mature = { ...card("Hund"), state: "review" as const, scheduledDays: 30 };
+    const mature = {
+      ...card("Hund"),
+      state: "review" as const,
+      scheduledDays: 30,
+    };
     const { service, reviews } = setup([mature], 5);
-    expect((await service.queue("u1", 20))!.cards[0]!.known_hint).toEqual({ streak: 5 });
+    expect((await service.queue("u1", 20))!.cards[0]!.known_hint).toEqual({
+      streak: 5,
+    });
     expect(reviews.streaks).toHaveBeenCalledWith("u1", [ID(1)]);
-    expect((await setup([mature], 3).service.queue("u1", 20))!.cards[0]!.known_hint).toBeNull();
-    expect((await setup([card("Hund")], 9).service.queue("u1", 20))!.cards[0]!.known_hint).toBeNull();
+    expect(
+      (await setup([mature], 3).service.queue("u1", 20))!.cards[0]!.known_hint,
+    ).toBeNull();
+    expect(
+      (await setup([card("Hund")], 9).service.queue("u1", 20))!.cards[0]!
+        .known_hint,
+    ).toBeNull();
   });
 
   it("snoozes the hint for 3 more right answers, or answers null when there is no hint", async () => {
     const { service, reviews } = setup([], 6);
-    expect(await service.snoozeKnownHint("u1", ID(1))).toEqual({ known_hint_after: 9 });
+    expect(await service.snoozeKnownHint("u1", ID(1))).toEqual({
+      known_hint_after: 9,
+    });
     expect(reviews.snoozeKnownHint).toHaveBeenCalledWith("u1", ID(1), 9);
     expect(await service.snoozeKnownHint("u1", ID(3))).toBeNull();
     expect(await setup([], 2).service.snoozeKnownHint("u1", ID(1))).toBeNull();

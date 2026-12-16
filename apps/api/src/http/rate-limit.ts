@@ -6,8 +6,10 @@ import type { AuthUser } from "../auth/auth-user";
 export const DEFAULT_RATE_LIMIT = { limit: 300, ttl: 60_000 };
 export const STRICT_RATE_LIMIT = { limit: 20, ttl: 60_000 };
 
-export const RateLimit = (limit = STRICT_RATE_LIMIT.limit, ttlMs = STRICT_RATE_LIMIT.ttl) =>
-  Throttle({ default: { limit, ttl: ttlMs } });
+export const RateLimit = (
+  limit = STRICT_RATE_LIMIT.limit,
+  ttlMs = STRICT_RATE_LIMIT.ttl,
+) => Throttle({ default: { limit, ttl: ttlMs } });
 
 @Injectable()
 export class RateLimitGuard extends ThrottlerGuard {

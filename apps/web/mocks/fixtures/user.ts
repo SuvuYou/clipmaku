@@ -9,5 +9,4 @@ export const mockUser: CurrentUser = {
   ui_language: "en",
   placement_rank: 1000,
   onboarded: true,
-  is_admin: false,
 };

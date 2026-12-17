@@ -11,8 +11,8 @@
       "default": "./dist/index.js"
     },
     "./openapi": {
-      "types": "./dist/openapi.d.ts",
-      "default": "./dist/openapi.js"
+      "types": "./dist/core/openapi.d.ts",
+      "default": "./dist/core/openapi.js"
     }
   },
   "files": [

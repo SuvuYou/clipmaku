@@ -12,7 +12,6 @@ const createBaseUser = (): CurrentUser => ({
   ui_language: "",
   placement_rank: null,
   onboarded: true,
-  is_admin: false,
 });
 
 const createBaseUserResponse = () =>

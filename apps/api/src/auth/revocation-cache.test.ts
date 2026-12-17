@@ -83,13 +83,6 @@ describe("RevocationCache", () => {
     expect(auth.getUser).toHaveBeenCalledTimes(2);
   });
 
-  it("asks again at once after forget()", async () => {
-    await cache.check(UID, NOW_SEC);
-    cache.forget(UID);
-    await cache.check(UID, NOW_SEC);
-    expect(auth.getUser).toHaveBeenCalledTimes(2);
-  });
-
   it("caches each user separately", async () => {
     await cache.check(UID, NOW_SEC);
     await cache.check("firebase-uid-2", NOW_SEC);

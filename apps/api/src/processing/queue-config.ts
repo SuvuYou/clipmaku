@@ -1,4 +1,5 @@
 import type { ConnectionOptions, JobsOptions } from "bullmq";
+import { redisUrl } from "../redis/redis.config";
 
 export const PROCESSING_QUEUE = "processing";
 export const PROCESS_TRACK_JOB = "process-track";
@@ -16,10 +17,6 @@ export const PROCESS_TRACK_OPTIONS = {
   removeOnComplete: true,
   removeOnFail: { age: 7 * 24 * 60 * 60 },
 } satisfies JobsOptions;
-
-function redisUrl(): string {
-  return process.env.REDIS_URL ?? "redis://localhost:6379";
-}
 
 export function producerConnection(): ConnectionOptions {
   return { url: redisUrl(), enableOfflineQueue: false };

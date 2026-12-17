@@ -10,7 +10,7 @@ import {
   MONTH_KEY_TTL_SECONDS,
   berlinDay,
   berlinMonth,
-  usageKeys,
+  userUsageKeys,
 } from "./usage-config";
 import { UsageStore } from "./usage-store";
 
@@ -34,16 +34,18 @@ export class UsageCounter {
     amount = 1,
   ): Promise<void> {
     if (amount <= 0) return;
+
     const now = this.now();
+
     try {
       await Promise.all([
         this.store.add(
-          usageKeys.feature(userId, feature, berlinDay(now)),
+          userUsageKeys.feature(userId, feature, berlinDay(now)),
           amount,
           DAY_KEY_TTL_SECONDS,
         ),
         this.store.add(
-          usageKeys.feature(userId, feature, berlinMonth(now)),
+          userUsageKeys.feature(userId, feature, berlinMonth(now)),
           amount,
           MONTH_KEY_TTL_SECONDS,
         ),
@@ -61,10 +63,11 @@ export class UsageCounter {
     const month = berlinMonth(now);
     const values = await this.store.getMany(
       USAGE_FEATURES.flatMap((feature) => [
-        usageKeys.feature(userId, feature, day),
-        usageKeys.feature(userId, feature, month),
+        userUsageKeys.feature(userId, feature, day),
+        userUsageKeys.feature(userId, feature, month),
       ]),
     );
+
     return USAGE_FEATURES.map((feature, i) => ({
       feature,
       today: values[2 * i]!,

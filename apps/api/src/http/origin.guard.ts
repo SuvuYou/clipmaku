@@ -2,7 +2,6 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
-  SetMetadata,
   type CanActivate,
   type ExecutionContext,
   type Provider,

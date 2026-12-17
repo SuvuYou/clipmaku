@@ -2,6 +2,7 @@ import { Logger } from "@nestjs/common";
 import { db } from "@linguastream/db";
 import { Redis } from "ioredis";
 import { errorReason } from "../processing/processing-error";
+import { redisUrl } from "../redis/redis.config";
 
 export interface Service {
   name: string;
@@ -14,8 +15,6 @@ export const RETRY_MS = 3_000;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function defaultServices(): Service[] {
-  const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379";
-
   return [
     {
       name: "Postgres",
@@ -28,7 +27,7 @@ export function defaultServices(): Service[] {
       name: "Redis",
       hint: "start it with `docker compose up -d` and check REDIS_URL",
       check: async () => {
-        const redis = new Redis(redisUrl, {
+        const redis = new Redis(redisUrl(), {
           lazyConnect: true,
           maxRetriesPerRequest: 0,
           retryStrategy: () => null,

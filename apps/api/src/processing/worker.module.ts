@@ -7,7 +7,8 @@ import { WordPackService } from "../dictionary/word-pack.service";
 import { VocabularyRepository } from "../vocabulary/vocabulary.repository";
 import { SpendLimiter, clockProvider } from "../usage/spend-limiter";
 import { UsageCounter } from "../usage/usage-counter";
-import { UsageStore, redisClientProvider } from "../usage/usage-store";
+import { UsageStore } from "../usage/usage-store";
+import { RedisModule } from "../redis/redis.module";
 import { ProcessingRepository } from "./processing.repository";
 import { ProcessingWorker } from "./processing-worker";
 import {
@@ -17,6 +18,7 @@ import {
 import { TrackProcessor, stepHandlersProvider } from "./track-processor";
 
 @Module({
+  imports: [RedisModule],
   providers: [
     ProcessingRepository,
     TrackProcessor,
@@ -24,7 +26,6 @@ import { TrackProcessor, stepHandlersProvider } from "./track-processor";
     ProcessingWorker,
     ReanalyseService,
     lineAnalyserProvider,
-    redisClientProvider,
     UsageStore,
     clockProvider,
     SpendLimiter,

@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import {
   MONTH_KEY_TTL_SECONDS,
-  usageKeys,
+  globalUsageKeys,
   usageLimits,
   utcMonth,
 } from "./usage-config";
@@ -24,31 +24,36 @@ export class SpendLimiter {
   ) {}
 
   async monthSpendMicroUsd(): Promise<number> {
-    return this.store.get(usageKeys.spend(utcMonth(this.now())));
+    return this.store.get(globalUsageKeys.spend(utcMonth(this.now())));
   }
 
   async canSpend(): Promise<boolean> {
     const spent = await this.monthSpendMicroUsd();
     const allowed = spent < usageLimits().monthlySpendCapMicroUsd;
+
     if (!allowed) await this.logCapOnce();
+
     return allowed;
   }
 
   async record(microUsd: number): Promise<void> {
     if (microUsd <= 0) return;
+
     const total = await this.store.add(
-      usageKeys.spend(utcMonth(this.now())),
+      globalUsageKeys.spend(utcMonth(this.now())),
       Math.ceil(microUsd),
       MONTH_KEY_TTL_SECONDS,
     );
+
     if (total >= usageLimits().monthlySpendCapMicroUsd) await this.logCapOnce();
   }
 
   private async logCapOnce(): Promise<void> {
     const month = utcMonth(this.now());
+
     if (
       await this.store.setOnce(
-        usageKeys.capLogged(month),
+        globalUsageKeys.capLogged(month),
         MONTH_KEY_TTL_SECONDS,
       )
     ) {

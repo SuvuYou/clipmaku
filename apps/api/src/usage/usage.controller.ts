@@ -7,10 +7,7 @@ import { UsageService } from "./usage.service";
 
 @Controller("usage")
 export class UsageController {
-  constructor(
-    @Inject(UsageService) private readonly usage: UsageService,
-    @Inject(UsersRepository) private readonly users: UsersRepository,
-  ) {}
+  constructor(@Inject(UsageService) private readonly usage: UsageService) {}
 
   @Get()
   async summary(@CurrentUser() user: AuthUser): Promise<UsageSummary> {

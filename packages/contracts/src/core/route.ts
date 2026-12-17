@@ -6,13 +6,11 @@ export const ApiError = z.object({
 
 export type ApiError = z.infer<typeof ApiError>;
 
-type OptionalSchema = z.ZodType | undefined;
-
 export interface RouteContract<
   TResponse extends z.ZodType = z.ZodType,
-  TBody extends OptionalSchema = OptionalSchema,
-  TQuery extends OptionalSchema = OptionalSchema,
-  TParams extends OptionalSchema = OptionalSchema,
+  TBody extends z.ZodType | undefined = z.ZodType | undefined,
+  TQuery extends z.ZodType | undefined = z.ZodType | undefined,
+  TParams extends z.ZodType | undefined = z.ZodType | undefined,
 > {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
@@ -24,9 +22,9 @@ export interface RouteContract<
 
 export function defineRoute<
   TResponse extends z.ZodType,
-  TBody extends OptionalSchema = undefined,
-  TQuery extends OptionalSchema = undefined,
-  TParams extends OptionalSchema = undefined,
+  TBody extends z.ZodType | undefined = undefined,
+  TQuery extends z.ZodType | undefined = undefined,
+  TParams extends z.ZodType | undefined = undefined,
 >(
   route: RouteContract<TResponse, TBody, TQuery, TParams>,
 ): RouteContract<TResponse, TBody, TQuery, TParams> {

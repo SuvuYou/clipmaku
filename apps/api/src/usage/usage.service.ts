@@ -18,7 +18,7 @@ import {
   berlinDay,
   berlinMonth,
   firstOfNextMonth,
-  usageKeys,
+  userUsageKeys,
   usageLimits,
 } from "./usage-config";
 import { UsageCounter } from "./usage-counter";
@@ -55,9 +55,10 @@ export class UsageService {
     userId: string,
     characters: number,
   ): Promise<() => Promise<void>> {
-    const key = usageKeys.transfer(userId, berlinDay(this.now()));
+    const key = userUsageKeys.transfer(userId, berlinDay(this.now()));
     const limit = usageLimits().transferCharactersPerDay;
     let total: number | null;
+
     try {
       total = await this.store.addWithin(
         key,
@@ -69,16 +70,20 @@ export class UsageService {
       this.logger.warn(
         `Transfer quota not checked, usage store unavailable: ${errorName(err)}`,
       );
+
       return async () => {};
     }
+
     if (total === null) {
       const left = minutes(
         limit - (await this.store.get(key).catch(() => limit)),
       );
+
       throw tooMany(
         `Daily transfer limit reached. About ${left} minutes of video left today; the limit resets at midnight.`,
       );
     }
+
     return async () => {
       await this.store
         .add(key, -characters, DAY_KEY_TTL_SECONDS)
@@ -89,11 +94,13 @@ export class UsageService {
   async startAiCall(userId: string, feature: AiFeature): Promise<void> {
     let allowed: boolean;
     let total: number | null;
+
     try {
       allowed = await this.spend.canSpend();
+
       total = allowed
         ? await this.store.addWithin(
-            usageKeys.aiCalls(userId, berlinDay(this.now())),
+            userUsageKeys.aiCalls(userId, berlinDay(this.now())),
             1,
             usageLimits().aiCallsPerDay,
             DAY_KEY_TTL_SECONDS,
@@ -103,17 +110,21 @@ export class UsageService {
       this.logger.warn(
         `AI call refused, usage store unavailable: ${errorName(err)}`,
       );
+
       throw new ServiceUnavailableException({
         error: "AI is unavailable right now. Try again later.",
       } satisfies ApiError);
     }
+
     if (!allowed) {
       throw new ServiceUnavailableException({
         error: "AI limit reached for this month",
       } satisfies ApiError);
     }
+
     if (total === null)
       throw tooMany("Daily AI limit reached. It resets at midnight.");
+
     await this.counter.count(userId, feature);
   }
 
@@ -131,11 +142,12 @@ export class UsageService {
     const month = berlinMonth(now);
     const limits = usageLimits();
     const [transfer, aiCalls, spent, features] = await Promise.all([
-      this.store.get(usageKeys.transfer(userId, day)),
-      this.store.get(usageKeys.aiCalls(userId, day)),
+      this.store.get(userUsageKeys.transfer(userId, day)),
+      this.store.get(userUsageKeys.aiCalls(userId, day)),
       this.spend.monthSpendMicroUsd(),
       this.counter.read(userId),
     ]);
+
     return {
       day,
       month,

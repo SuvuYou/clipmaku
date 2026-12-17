@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineRoute } from "../core/route.js";
+
 /** v1 language values (D-057, change 042): German is the only learning language, so it never equals the native one; the interface is English. */
 export const LearningLanguage = z.enum(["de"]);
 export const NativeLanguage = z.enum(["en", "uk"]);

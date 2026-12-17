@@ -9,6 +9,7 @@ export function headlineMarks(headline: string): TextRange[] {
   const marks: TextRange[] = [];
   let plain = 0;
   let start: number | null = null;
+
   for (const char of headline) {
     if (char === MARK_START) start = plain;
     else if (char === MARK_END) {
@@ -16,6 +17,7 @@ export function headlineMarks(headline: string): TextRange[] {
       start = null;
     } else plain += char.length;
   }
+
   return marks;
 }
 
@@ -26,18 +28,23 @@ export function wordMarks(
 ): TextRange[] {
   const marks: TextRange[] = [];
   let cursor = 0;
+
   for (const word of words) {
     const at = text.indexOf(word.text, cursor);
     if (at < 0) continue;
+
     cursor = at + word.text.length;
     if (!word.lemma || !lemmas.has(word.lemma)) continue;
+
     const [, before = "", core = ""] = EDGES.exec(word.text) ?? [];
+
     if (core)
       marks.push({
         start: at + before.length,
         end: at + before.length + core.length,
       });
   }
+
   return marks;
 }
 

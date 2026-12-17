@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineRoute } from "../core/route.js";
+
 export const USAGE_FEATURES = [
   "videos",
   "translations",
@@ -9,6 +10,7 @@ export const USAGE_FEATURES = [
   "ai_related",
   "ai_usage_tip",
 ] as const;
+
 export const UsageFeature = z.enum(USAGE_FEATURES);
 export type UsageFeature = z.infer<typeof UsageFeature>;
 export type AiFeature = Extract<UsageFeature, `ai_${string}`>;
@@ -18,6 +20,7 @@ export const FeatureUsage = z.object({
   today: z.int().min(0),
   month: z.int().min(0),
 });
+
 export type FeatureUsage = z.infer<typeof FeatureUsage>;
 
 export const UsageSummary = z.object({

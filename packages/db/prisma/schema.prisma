@@ -239,6 +239,7 @@ model Connection {
   nextLine Line?          @relation("ConnectionNextLine", fields: [nextLineId], references: [id], onDelete: SetNull)
   frontOf  Card[]
 
+  @@unique([wordId, lineId])
   @@index([wordId])
   @@index([videoId])
   @@index([lineId])

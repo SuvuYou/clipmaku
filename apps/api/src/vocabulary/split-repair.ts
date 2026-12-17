@@ -18,12 +18,16 @@ export function planSplitRepair(
 ): SplitRepair | null {
   const parts = line.words.filter((w) => vocabularyLemma(w) === lemma);
   if (parts.length === 0) return null;
+
   const partners = parts.map((w) => splitPartner(w, neighbours));
   if (partners.some((p) => p === null)) return null;
+
   const partner = partners[0]!;
   if (partners.some((p) => p!.lineId !== partner.lineId)) return null;
+
   const [first, second] =
     partner.index < line.index ? [partner, line] : [line, partner];
+
   return {
     lineId: first.lineId,
     nextLineId: second.lineId,

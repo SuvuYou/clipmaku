@@ -39,10 +39,12 @@ export class VocabularyRepository {
     lemmas: string[],
   ): Promise<Map<string, WordStatus>> {
     if (lemmas.length === 0) return new Map();
+
     const rows = await db.vocabularyWord.findMany({
       where: { userId, language, lemma: { in: lemmas } },
       select: { lemma: true, status: true },
     });
+
     return new Map(rows.map((r) => [r.lemma, r.status]));
   }
 
@@ -52,6 +54,7 @@ export class VocabularyRepository {
     lemmas: string[],
   ): Promise<Map<string, string>> {
     if (lemmas.length === 0) return new Map();
+
     const rows = await db.vocabularyWord.findMany({
       where: {
         userId,
@@ -61,6 +64,7 @@ export class VocabularyRepository {
       },
       select: { lemma: true, ownTranslation: true },
     });
+
     return new Map(rows.map((r) => [r.lemma, r.ownTranslation!]));
   }
 
@@ -73,6 +77,7 @@ export class VocabularyRepository {
       where: { userId_language_lemma: { userId, language, lemma } },
       select: { status: true },
     });
+
     return row?.status ?? "unknown";
   }
 
@@ -81,6 +86,7 @@ export class VocabularyRepository {
     { language, lemma, status }: SetWordStatus,
   ): Promise<void> {
     const now = new Date();
+
     await db.$transaction([
       db.vocabularyWord.upsert({
         where: { userId_language_lemma: { userId, language, lemma } },
@@ -94,6 +100,7 @@ export class VocabularyRepository {
         },
         update: { status, statusSource: "manual" },
       }),
+
       db.vocabularyWord.updateMany({
         where: { userId, language, lemma, addedAt: null },
         data: { addedAt: now },
@@ -122,10 +129,13 @@ export class VocabularyRepository {
         _count: { select: { connections: true } },
       },
     });
+
     if (!word) return { connections: 0, savedHere: false, personal: null };
+
     const here = await db.connection.count({
       where: { wordId: word.id, OR: [{ lineId }, { nextLineId: lineId }] },
     });
+
     return {
       connections: word._count.connections,
       savedHere: here > 0,
@@ -153,8 +163,10 @@ export class VocabularyRepository {
         },
       },
     });
+
     if (!row) return null;
     const { card, _count, connections, ...word } = row;
+
     return {
       ...word,
       frontConnectionId: card?.frontConnectionId ?? null,
@@ -172,8 +184,11 @@ export class VocabularyRepository {
         where: { id: wordId, userId },
         select: { language: true, lemma: true },
       });
+
       if (!word) return null;
+
       await tx.vocabularyWord.delete({ where: { id: wordId } });
+
       return word;
     });
   }
@@ -193,8 +208,10 @@ export class VocabularyRepository {
         ...fields,
         ...(senseTranslations ? { senseTranslations } : {}),
       };
+
       if (Object.keys(data).length > 0)
         await tx.vocabularyWord.update({ where: { id: wordId }, data });
+
       if (frontConnectionId !== undefined)
         await tx.card.upsert({
           where: { wordId },
@@ -206,58 +223,67 @@ export class VocabularyRepository {
 
   async save(userId: string, input: SaveInput): Promise<SavedWord> {
     const { language, lemma, connection } = input;
+
     return db.$transaction(async (tx) => {
       const now = new Date();
-      const found = await tx.vocabularyWord.upsert({
-        where: { userId_language_lemma: { userId, language, lemma } },
-        create: {
-          userId,
-          language,
-          lemma,
-          status: "learning",
-          statusSource: "save",
-          savedAt: now,
-          addedAt: now,
-        },
-        update: {},
+      const wordKey = { userId, language, lemma };
+      await tx.vocabularyWord.createMany({
+        data: [
+          {
+            ...wordKey,
+            status: "learning",
+            statusSource: "save",
+            savedAt: now,
+            addedAt: now,
+          },
+        ],
+        skipDuplicates: true,
+      });
+      const found = await tx.vocabularyWord.findUniqueOrThrow({
+        where: { userId_language_lemma: wordKey },
         select: { id: true, status: true, savedAt: true, addedAt: true },
       });
+
       const promote = found.status === "unknown" || found.status === "ignored";
-      const word = await tx.vocabularyWord.update({
-        where: { id: found.id },
-        data: {
-          ...(promote
-            ? { status: "learning" as const, statusSource: "save" as const }
-            : {}),
-          ...(found.savedAt ? {} : { savedAt: now }),
-          ...(found.addedAt ? {} : { addedAt: now }),
-        },
-        select: { id: true, status: true },
+
+      const changes = {
+        ...(promote
+          ? { status: "learning" as const, statusSource: "save" as const }
+          : {}),
+        ...(found.savedAt ? {} : { savedAt: now }),
+        ...(found.addedAt ? {} : { addedAt: now }),
+      };
+
+      const word =
+        Object.keys(changes).length > 0
+          ? await tx.vocabularyWord.update({
+              where: { id: found.id },
+              data: changes,
+              select: { id: true, status: true },
+            })
+          : found;
+
+      await tx.card.createMany({
+        data: [{ wordId: word.id }],
+        skipDuplicates: true,
       });
-      await tx.card.upsert({
-        where: { wordId: word.id },
-        create: { wordId: word.id },
-        update: {},
+
+      const { meaning, ...rest } = connection;
+      const added = await tx.connection.createMany({
+        data: [{ wordId: word.id, ...rest, ...(meaning ? { meaning } : {}) }],
+        skipDuplicates: true,
       });
-      const existing = await tx.connection.findFirst({
-        where: { wordId: word.id, lineId: connection.lineId },
-        select: { id: true },
-      });
-      if (!existing) {
-        const { meaning, ...rest } = connection;
-        await tx.connection.create({
-          data: { wordId: word.id, ...rest, ...(meaning ? { meaning } : {}) },
-        });
-      }
+
       const connections = await tx.connection.count({
         where: { wordId: word.id },
       });
+
       return {
         language,
         lemma,
         status: word.status,
         connections,
-        already_saved: existing !== null,
+        already_saved: added.count === 0,
       };
     });
   }

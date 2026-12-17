@@ -29,13 +29,16 @@ export class SavedWordsController {
       throw new NotFoundException({
         error: "Video not found",
       } satisfies ApiError);
+
     const rows = await this.saved.connections(user.id, params.videoId);
     const seen = new Set<string>();
+
     const words = rows.flatMap((row) => {
       if (seen.has(row.word.id)) return [];
       seen.add(row.word.id);
       const lineWords = connectionWords(row);
       const meaning = SensePick.safeParse(row.meaning);
+
       return [
         {
           word_id: row.word.id,
@@ -48,6 +51,7 @@ export class SavedWordsController {
         },
       ];
     });
+
     return { words };
   }
 }

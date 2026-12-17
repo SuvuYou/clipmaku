@@ -173,6 +173,60 @@ describe("VocabularyRepository (Postgres)", () => {
       };
     }
 
+    it("keeps one card and one connection when a word with only a status is saved twice at once", async () => {
+      const a = await user();
+      const first = await line(a.id, 0);
+      await repo.setStatus(a.id, {
+        language: "de",
+        lemma: "Hund",
+        status: "unknown",
+      });
+
+      const results = await Promise.all([
+        repo.save(a.id, { language: "de", lemma: "Hund", connection: first }),
+        repo.save(a.id, { language: "de", lemma: "Hund", connection: first }),
+      ]);
+
+      expect(results.map((r) => r.already_saved).sort()).toEqual([false, true]);
+      expect(await db.card.count()).toBe(1);
+      expect(
+        await db.connection.count({ where: { lineId: first.lineId } }),
+      ).toBe(1);
+    });
+
+    it("keeps one connection when a new word is saved twice at once", async () => {
+      const a = await user();
+      const first = await line(a.id, 0);
+
+      const results = await Promise.all([
+        repo.save(a.id, { language: "de", lemma: "Katze", connection: first }),
+        repo.save(a.id, { language: "de", lemma: "Katze", connection: first }),
+      ]);
+
+      expect(results.map((r) => r.already_saved).sort()).toEqual([false, true]);
+      expect(results.map((r) => r.connections)).toEqual([1, 1]);
+      expect(
+        await db.connection.count({ where: { lineId: first.lineId } }),
+      ).toBe(1);
+    });
+
+    it("refuses a second connection for the same word and line at the database", async () => {
+      const a = await user();
+      const first = await line(a.id, 0);
+      await repo.save(a.id, {
+        language: "de",
+        lemma: "Hund",
+        connection: first,
+      });
+      const word = await db.vocabularyWord.findFirstOrThrow({
+        where: { userId: a.id },
+      });
+
+      await expect(
+        db.connection.create({ data: { wordId: word.id, ...first } }),
+      ).rejects.toMatchObject({ code: "P2002" });
+    });
+
     it("creates the word, its card and a connection, and only one connection per line", async () => {
       const a = await user();
       const first = await line(a.id, 0);

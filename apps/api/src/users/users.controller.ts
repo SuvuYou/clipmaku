@@ -49,6 +49,7 @@ export class UsersController {
       nativeLanguage: body.native_language,
       uiLanguage: body.ui_language,
     });
+
     return toCurrentUser(profile);
   }
 }

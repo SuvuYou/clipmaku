@@ -18,5 +18,6 @@ export function connectionWords(
   { particles = false } = {},
 ): StoredWord[] {
   const words = [...wordsOf(row.line), ...wordsOf(row.nextLine)];
+
   return particles ? words : words.filter((w) => w.particle_of === undefined);
 }

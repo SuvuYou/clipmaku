@@ -22,18 +22,17 @@ export class RevocationCache {
     authTimeSec: number,
   ): Promise<SessionProblem | null> {
     const entry = await this.lookup(uid);
+
     if (!entry) return "unknown-user";
     if (entry.disabled) return "disabled";
     if (authTimeSec * 1000 < entry.validAfterMs) return "revoked";
-    return null;
-  }
 
-  forget(uid: string): void {
-    this.entries.delete(uid);
+    return null;
   }
 
   private async lookup(uid: string): Promise<Entry | null> {
     const cached = this.entries.get(uid);
+
     if (cached && Date.now() - cached.checkedAt < RevocationCache.TTL_MS)
       return cached;
 
@@ -47,12 +46,15 @@ export class RevocationCache {
         checkedAt: Date.now(),
       };
       this.entries.set(uid, entry);
+
       return entry;
     } catch (err) {
       if ((err as { code?: string }).code === "auth/user-not-found") {
         this.entries.delete(uid);
+
         return null;
       }
+
       throw err;
     }
   }

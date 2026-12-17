@@ -14,6 +14,7 @@ export class ZodValidationPipe implements PipeTransform {
 
     const problems = result.error.issues.map((issue) => {
       const field = [this.part, ...issue.path.map(String)].join(".");
+
       return `${field}: ${issue.message}`;
     });
 

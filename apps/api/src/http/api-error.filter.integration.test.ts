@@ -8,10 +8,10 @@ import {
 } from "@nestjs/common";
 import request from "supertest";
 import type { MockInstance } from "vitest";
-import { Public } from "../auth/public.decorator";
+import { PublicRoute } from "../auth/public.decorator";
 import { createTestApp } from "../test/auth-fakes";
 
-@Public()
+@PublicRoute(true)
 @Controller("test-errors")
 class ErrorsController {
   @Get("crash")

@@ -31,6 +31,7 @@ export class SavedLinesRepository {
       where: { userId, videoId },
       orderBy: [{ startMs: "asc" }, { createdAt: "asc" }],
     });
+
     return rows.map(toSavedLine);
   }
 

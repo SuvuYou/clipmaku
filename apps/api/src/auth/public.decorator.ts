@@ -1,5 +1,3 @@
-import { SetMetadata } from "@nestjs/common";
+import { Reflector } from "@nestjs/core";
 
-export const IS_PUBLIC = "isPublic";
-
-export const Public = () => SetMetadata(IS_PUBLIC, true);
+export const PublicRoute = Reflector.createDecorator<true>();

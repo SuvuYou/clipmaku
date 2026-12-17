@@ -25,6 +25,7 @@ export class UsersRepository {
       where: { firebaseUid },
       select: { id: true },
     });
+
     return user?.id ?? null;
   }
 

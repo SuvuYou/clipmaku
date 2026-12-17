@@ -4,6 +4,9 @@ import { useState, useTransition } from "react";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  setPersistence,
+  inMemoryPersistence,
+  signOut,
 } from "firebase/auth";
 import { auth } from "@/lib/initializations/firebase/firebase";
 import { useRouter } from "next/navigation";
@@ -34,17 +37,26 @@ export default function SignIn() {
     setError(null);
     startTransition(async () => {
       try {
+        await setPersistence(auth, inMemoryPersistence);
+
         const cred = isSignUp
           ? await createUserWithEmailAndPassword(auth, email, password)
           : await signInWithEmailAndPassword(auth, email, password);
 
         const idToken = await cred.user.getIdToken();
 
-        await fetch("/api/auth/session", {
+        const res = await fetch("/api/auth/session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ idToken }),
         });
+
+        await signOut(auth);
+
+        if (!res.ok) {
+          setError("Couldn't sign you in. Please try again.");
+          return;
+        }
 
         router.push(
           safeNextPath(new URLSearchParams(window.location.search).get("next")),

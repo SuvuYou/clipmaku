@@ -10,7 +10,7 @@ import request from "supertest";
 import { z } from "zod";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
-import { Public } from "../auth/public.decorator";
+import { PublicRoute } from "../auth/public.decorator";
 import {
   TEST_WEB_ORIGIN,
   createTestApp,
@@ -63,7 +63,7 @@ class HardeningController {
     return { userId: user.id };
   }
 
-  @Public()
+  @PublicRoute(true)
   @Get("public")
   @RateLimit(2)
   publicRoute() {

@@ -18,7 +18,7 @@ import {
   FIREBASE_AUTH,
   type FirebaseAuth,
 } from "../auth/firebase-auth.provider";
-import { Public } from "../auth/public.decorator";
+import { PublicRoute } from "../auth/public.decorator";
 import { AllowedOrigin } from "../http/origin.guard";
 import { RateLimit } from "../http/rate-limit";
 import { ValidBody } from "../http/valid-input.decorators";
@@ -40,7 +40,7 @@ export class ExtensionController {
 
   @Post("token")
   @HttpCode(200)
-  @Public()
+  @PublicRoute(true)
   @AllowedOrigin("extension")
   @RateLimit(10)
   async exchange(

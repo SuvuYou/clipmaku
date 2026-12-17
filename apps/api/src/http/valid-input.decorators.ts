@@ -4,11 +4,13 @@ import { ZodValidationPipe } from "./zod-validation.pipe";
 
 function schemaOf(route: RouteContract, part: "body" | "query" | "params") {
   const schema = route[part];
+
   if (!schema) {
     throw new Error(
       `${route.method} ${route.path} has no ${part} schema in its contract`,
     );
   }
+
   return schema;
 }
 

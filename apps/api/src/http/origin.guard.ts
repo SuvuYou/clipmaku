@@ -41,11 +41,7 @@ export const extensionOriginProvider: Provider = {
 
 export type AllowedOriginType = "extension";
 
-export const AllowedOriginTypeDecorator =
-  Reflector.createDecorator<AllowedOriginType>();
-
-export const AllowedOrigin = (origin: AllowedOriginType) =>
-  SetMetadata(AllowedOriginTypeDecorator, origin);
+export const AllowedOrigin = Reflector.createDecorator<AllowedOriginType>();
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -59,12 +55,14 @@ export class OriginGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest<Request>();
-    const allowed = this.reflector.getAllAndOverride(
-      AllowedOriginTypeDecorator,
-      [context.getHandler(), context.getClass()],
-    );
+    const allowed = this.reflector.getAllAndOverride(AllowedOrigin, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
 
-    const origins = { extension: this.extensionOrigin };
+    const origins: Record<AllowedOriginType, string> = {
+      extension: this.extensionOrigin,
+    };
 
     if (allowed) {
       if (req.headers.origin === origins[allowed]) return true;

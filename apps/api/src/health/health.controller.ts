@@ -1,8 +1,8 @@
 import { Controller, Get } from "@nestjs/common";
 import type { HealthResponse } from "@linguastream/contracts";
-import { Public } from "../auth/public.decorator";
+import { PublicRoute } from "../auth/public.decorator";
 
-@Public()
+@PublicRoute(true)
 @Controller("health")
 export class HealthController {
   @Get()

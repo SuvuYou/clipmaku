@@ -113,24 +113,35 @@ export class ProcessingWorker implements OnModuleInit, OnModuleDestroy {
   private async enqueuePending(): Promise<void> {
     const ids = await this.repository.pendingTrackIds();
     for (const trackId of ids) {
-      await this.queue!.add(
-        PROCESS_TRACK_JOB,
-        { trackId },
-        { ...PROCESS_TRACK_OPTIONS, jobId: trackId },
-      );
+      await this.addFresh(PROCESS_TRACK_JOB, trackId, trackId);
     }
     if (ids.length > 0)
       this.logger.log(`Queued ${ids.length} pending track(s)`);
 
     const translations = await this.repository.pendingTranslationTrackIds();
     for (const trackId of translations) {
-      await this.queue!.add(
+      await this.addFresh(
         TRANSLATE_TRACK_JOB,
-        { trackId },
-        { ...PROCESS_TRACK_OPTIONS, jobId: translateJobId(trackId) },
+        trackId,
+        translateJobId(trackId),
       );
     }
     if (translations.length > 0)
       this.logger.log(`Queued ${translations.length} pending translation(s)`);
+  }
+
+  private async addFresh(
+    name: string,
+    trackId: string,
+    jobId: string,
+  ): Promise<void> {
+    const previous = await this.queue!.getJob(jobId);
+    if (previous && (await previous.isFailed())) await previous.remove();
+
+    await this.queue!.add(
+      name,
+      { trackId },
+      { ...PROCESS_TRACK_OPTIONS, jobId },
+    );
   }
 }

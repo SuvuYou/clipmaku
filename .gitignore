@@ -18,8 +18,6 @@ dist-worker
 
 # testing
 coverage
-playwright-report
-test-results
 
 # next.js
 .next/

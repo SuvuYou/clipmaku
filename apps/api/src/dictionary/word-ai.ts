@@ -63,6 +63,7 @@ export class GeminiWordAi implements WordAi {
       temperature: 0,
       responseMimeType: "application/json",
     });
+
     return parseGlosses(answer, items.length);
   }
 
@@ -76,6 +77,7 @@ export class GeminiWordAi implements WordAi {
       temperature: 0,
       responseMimeType: "application/json",
     });
+
     return parseMissingWords(answer, items.length);
   }
 
@@ -85,6 +87,7 @@ export class GeminiWordAi implements WordAi {
       temperature: 0,
       responseMimeType: "application/json",
     });
+
     return parseSense(answer, question);
   }
 
@@ -94,6 +97,7 @@ export class GeminiWordAi implements WordAi {
       temperature: 0,
       responseMimeType: "application/json",
     });
+
     return parseUsage(answer);
   }
 }

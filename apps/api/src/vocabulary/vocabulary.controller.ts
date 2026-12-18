@@ -55,6 +55,7 @@ export class VocabularyController {
     @ValidBody(setWordStatusRoute) body: RequestBody<typeof setWordStatusRoute>,
   ): Promise<SetWordStatus> {
     await this.vocabulary.setStatus(user.id, body);
+
     return body;
   }
 
@@ -77,7 +78,9 @@ export class VocabularyController {
     params: RequestParams<typeof deleteVocabularyWordRoute>,
   ): Promise<WordDeleted> {
     const word = await this.vocabulary.deleteWord(user.id, params.wordId);
+
     if (!word) throw notFound();
+
     return { word_id: params.wordId, ...word };
   }
 
@@ -123,6 +126,7 @@ export class VocabularyController {
       params.wordId,
       params.connectionId,
     );
+
     return (
       deleted ??
       Promise.reject(

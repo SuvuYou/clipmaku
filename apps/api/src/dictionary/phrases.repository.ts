@@ -7,11 +7,13 @@ export class PhrasesRepository {
 
   index(language: string): Promise<PhraseIndex> {
     let index = this.indexes.get(language);
+
     if (!index) {
       index = this.load(language);
       index.catch(() => this.indexes.delete(language));
       this.indexes.set(language, index);
     }
+
     return index;
   }
 
@@ -21,6 +23,7 @@ export class PhrasesRepository {
         FROM dictionary_entries
        WHERE language = ${language} AND pos = 'verb' AND position(' ' in word) > 0
        ORDER BY word, id`;
+
     return buildPhraseIndex(
       rows.map((row) => ({ text: row.word, gloss: row.gloss })),
     );

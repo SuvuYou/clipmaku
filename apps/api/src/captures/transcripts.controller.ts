@@ -26,7 +26,9 @@ export class TranscriptsController {
       user.id,
       body,
     );
+
     if (!created) res.status(200);
+
     return {
       video_id: track.videoId,
       track_id: track.trackId,

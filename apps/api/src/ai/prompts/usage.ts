@@ -29,14 +29,18 @@ const Answer = z.object({ note: z.string().nullable() });
 
 export function parseUsage(answer: string): { note: string | null } | null {
   let data: unknown;
+
   try {
     data = JSON.parse(answer.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
   } catch {
     return null;
   }
+
   const parsed = Answer.safeParse(data);
   if (!parsed.success) return null;
+
   const note = parsed.data.note?.trim() || null;
   if (note && note.length > USAGE_NOTE_MAX) return null;
+
   return { note };
 }

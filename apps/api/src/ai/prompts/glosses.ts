@@ -11,6 +11,7 @@ export interface GlossItem {
 export function glossInstruction(source: string, target: string): string {
   const from = languageName(source);
   const to = languageName(target);
+
   return `You translate short English dictionary glosses of ${from} words into ${to}.
 Each item has the ${from} word, its part of speech, the English gloss and maybe an example sentence.
 Give the ${to} equivalent of the meaning the English gloss describes for this ${from} word, as a short dictionary-style gloss (one to four words), not a sentence and not a translation of the example.
@@ -31,10 +32,12 @@ function jsonArray(answer: string): unknown {
     const data: unknown = JSON.parse(
       answer.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""),
     );
+
     if (data && typeof data === "object" && !Array.isArray(data)) {
       const lists = Object.values(data).filter(Array.isArray);
       if (lists.length === 1) return lists[0];
     }
+
     return data;
   } catch {
     return null;
@@ -47,9 +50,12 @@ export function parseGlosses(
 ): Map<number, string> {
   const parsed = GlossAnswer.safeParse(jsonArray(answer));
   const out = new Map<number, string>();
+
   if (!parsed.success) return out;
+
   for (const { i, text } of parsed.data)
     if (i < count && text.trim()) out.set(i, text.trim());
+
   return out;
 }
 
@@ -78,6 +84,7 @@ export interface MissingWordAnswer {
 export function missingWordInstruction(source: string, target: string): string {
   const from = languageName(source);
   const to = languageName(target);
+
   return `You explain ${from} words that a dictionary doesn't have: compounds, new words, slang, English loanwords.
 Each item has the word as it appears in its dictionary form and maybe the subtitle line it came from.
 For each item give:
@@ -109,15 +116,20 @@ export function parseMissingWords(
 ): Map<number, MissingWordAnswer> {
   const parsed = MissingAnswer.safeParse(jsonArray(answer));
   const out = new Map<number, MissingWordAnswer>();
+
   if (!parsed.success) return out;
+
   for (const item of parsed.data) {
     if (item.i >= count) continue;
+
     const pos =
       item.pos && (MISSING_WORD_POS as readonly string[]).includes(item.pos)
         ? item.pos
         : null;
+
     const gender =
       item.gender && ["m", "f", "n"].includes(item.gender) ? item.gender : null;
+
     out.set(item.i, {
       gloss: item.gloss?.trim() || null,
       pos,
@@ -128,5 +140,6 @@ export function parseMissingWords(
         .slice(0, 6),
     });
   }
+
   return out;
 }

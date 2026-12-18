@@ -50,10 +50,12 @@ export class WordConnectionsService {
   ): Promise<WordConnections | null> {
     const word = await this.repository.word(userId, wordId);
     if (!word) return null;
+
     const rows = await this.repository.connections(userId, word.id);
     const videos = await this.repository.videos(userId, [
       ...new Set(rows.flatMap((r) => (r.videoId ? [r.videoId] : []))),
     ]);
+
     const known = new Set(videos.map((v) => v.id));
     const groups: WordConnectionVideo[] = videos.map((video) => ({
       video_id: video.id,
@@ -65,7 +67,9 @@ export class WordConnectionsService {
         .filter((r) => r.videoId === video.id)
         .map((r) => toConnection(r, word.lemma)),
     }));
+
     const removed = rows.filter((r) => !r.videoId || !known.has(r.videoId));
+    
     if (removed.length > 0)
       groups.push({
         video_id: null,
@@ -75,6 +79,7 @@ export class WordConnectionsService {
         removed: true,
         connections: removed.map((r) => toConnection(r, word.lemma)),
       });
+
     return {
       word_id: word.id,
       lemma: word.lemma,
@@ -99,6 +104,7 @@ export class WordConnectionsService {
       wordId,
       connectionId,
     );
+    
     return left === null ? null : { word_id: wordId, connections: left };
   }
 }

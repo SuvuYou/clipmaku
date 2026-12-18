@@ -21,6 +21,7 @@ function describeChange(change: Change): string {
 
 export function punctuationRetryNote(changes: Change[]): string {
   const shown = changes.slice(0, 5).map(describeChange).join(", ");
+
   return `Careful: your last answer changed words (${shown}). This time, don't change a single word.`;
 }
 

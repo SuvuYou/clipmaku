@@ -14,6 +14,7 @@ export function grammarOf(
   morph: string | null | undefined,
 ): Record<string, string> {
   if (!morph) return {};
+
   return Object.fromEntries(
     morph
       .split("|")
@@ -30,6 +31,7 @@ export function splitPartner(
   nearby: readonly NearbyLine[],
 ): NearbyLine | null {
   const verb = word.particle_of;
+
   return (
     nearby.find((line) =>
       line.words.some((w) =>
@@ -57,9 +59,12 @@ export class WordSaveService {
     i,
   }: LookupRequest): Promise<SavedWord | null> {
     const line = await this.lookups.line(userId, videoId, index);
+
     const word = line?.words.find((w) => w.i === i);
     const lemma = word ? vocabularyLemma(word) : null;
+
     if (!line || !word || !lemma) return null;
+
     const partner = splitPartner(word, line.nearbyLines);
     const [first, second] = !partner
       ? [line, null]
@@ -67,12 +72,14 @@ export class WordSaveService {
         ? [partner, line]
         : [line, partner];
     const sentence = second ? `${first.text} ${second.text}` : line.text;
+
     const meaning = await this.senses.pickFor(
       userId,
       line.language,
       lemma,
       sentence,
     );
+
     return this.vocabulary.save(userId, {
       language: line.language,
       lemma,

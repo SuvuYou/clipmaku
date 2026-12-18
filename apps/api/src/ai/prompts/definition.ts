@@ -31,11 +31,14 @@ export function definitionMessage(
 
 export function parseDefinition(answer: string): WordDefinition | null {
   let json: unknown;
+
   try {
     json = JSON.parse(answer);
   } catch {
     return null;
   }
+
   const parsed = WordDefinition.safeParse(json);
+
   return parsed.success ? parsed.data : null;
 }

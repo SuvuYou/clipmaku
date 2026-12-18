@@ -70,15 +70,12 @@ export class WordConnectionsRepository {
     connectionId: string,
   ): Promise<number | null> {
     return db.$transaction(async (tx) => {
-      const word = await tx.vocabularyWord.findFirst({
-        where: { id: wordId, userId },
-        select: { id: true },
-      });
-      if (!word) return null;
       const { count } = await tx.connection.deleteMany({
-        where: { id: connectionId, wordId },
+        where: { id: connectionId, wordId, word: { userId } },
       });
+
       if (count === 0) return null;
+
       return tx.connection.count({ where: { wordId } });
     });
   }

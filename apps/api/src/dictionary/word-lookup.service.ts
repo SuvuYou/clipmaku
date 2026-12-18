@@ -122,12 +122,15 @@ export class WordLookupService {
   }: LookupRequest): Promise<WordLookup | null> {
     const line = await this.lookups.line(userId, videoId, index);
     const word = line?.words.find((w) => w.i === i);
+
     if (!line || !word) return null;
+
     const { language, nativeLanguage } = line;
     const lemma = vocabularyLemma(word);
     const separable = separableSplit(word, line.words, line.nearbyWords);
     const described =
       separable && word.particle_of !== undefined ? separable.verb : word;
+
     const base = {
       video_id: videoId,
       line_index: index,
@@ -141,6 +144,7 @@ export class WordLookupService {
       language,
       native_language: nativeLanguage,
     };
+
     if (!lemma) {
       return {
         ...base,
@@ -168,11 +172,14 @@ export class WordLookupService {
       this.vocabulary.savedInfo(userId, language, lemma, line.lineId),
       this.phraseOf(line, index, i),
     ]);
+
     const entries = [
       ...found.filter((e) => e.word === lemma),
       ...found.filter((e) => e.word !== lemma),
     ];
+
     const entry = pickEntry(lemma, entries.map(summaryOf));
+
     const [translations, aiWords] = await Promise.all([
       entry && nativeLanguage !== "en"
         ? this.dictionary.glossTranslations(language, nativeLanguage, [
@@ -183,6 +190,7 @@ export class WordLookupService {
         ? new Map()
         : this.dictionary.aiWords(language, nativeLanguage, [lemma]),
     ]);
+
     const ai = aiWords.get(lemma) ?? null;
     const packed = packWord(
       {
@@ -198,6 +206,7 @@ export class WordLookupService {
       },
       nativeLanguage,
     );
+
     return {
       ...base,
       lemma,

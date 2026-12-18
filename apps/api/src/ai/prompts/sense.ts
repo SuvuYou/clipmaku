@@ -46,15 +46,20 @@ export function parseSense(
   question: SenseQuestion,
 ): SenseAnswer | null {
   let data: unknown;
+
   try {
     data = JSON.parse(answer.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
   } catch {
     return null;
   }
+
   const parsed = Answer.safeParse(data);
+
   if (!parsed.success || !question.senses.some((s) => s.n === parsed.data.n))
     return null;
+
   const gloss = parsed.data.gloss?.trim() || null;
+
   return {
     n: parsed.data.n,
     gloss: gloss && gloss.length <= 60 ? gloss : null,

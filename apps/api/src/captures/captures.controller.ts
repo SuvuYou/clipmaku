@@ -34,6 +34,7 @@ export class CapturesController {
     query: RequestQuery<typeof lookupCaptureRoute>,
   ): Promise<CaptureLookup> {
     assertSupportedVersion(version, this.minVersion);
+
     return this.captures.lookup(user.id, query);
   }
 
@@ -46,8 +47,10 @@ export class CapturesController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<CaptureCreated> {
     assertSupportedVersion(version, this.minVersion);
+
     const { track, created } = await this.captures.create(user.id, body);
     if (!created) res.status(200);
+
     return {
       video_id: track.videoId,
       track_id: track.trackId,

@@ -52,7 +52,9 @@ export class WordLookupRepository {
         },
       },
     });
+
     if (!track) return null;
+
     return track.lines.map((line) => ({
       index: line.index,
       startMs: line.startMs,
@@ -98,9 +100,12 @@ export class WordLookupRepository {
         },
       },
     });
+
     const line = track?.lines.find((l) => l.index === index);
     if (!track || !line) return null;
+
     const nativeLanguage = track.video.user.nativeLanguage;
+
     return {
       lineId: line.id,
       startMs: line.startMs,

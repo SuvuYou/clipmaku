@@ -37,6 +37,7 @@ function describeStatus(error: RawGeminiError): number | "timeout" | null {
     /timed? ?out|aborted/i.test(error?.message ?? "")
   )
     return "timeout";
+
   return null;
 }
 
@@ -86,6 +87,7 @@ export class GeminiClient {
     const output = Math.max(0, (usage.totalTokenCount ?? 0) - input);
     const cost = costMicroUsd(model, input, output);
     onCost?.(cost);
+
     await this.spend.record(cost).catch((err: unknown) => {
       this.logger.error(
         `Spend not recorded: ${err instanceof Error ? err.name : typeof err}`,
@@ -122,6 +124,7 @@ export class GeminiClient {
           },
           { timeout: GEMINI_TIMEOUT_MS },
         );
+
         const result = await model.generateContent({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: {
@@ -133,11 +136,13 @@ export class GeminiClient {
             }),
           },
         });
+
         await this.recordUsage(
           modelName,
           result.response.usageMetadata,
           options?.onCost,
         );
+
         return result.response.text();
       } catch (error) {
         const raw = error as RawGeminiError;

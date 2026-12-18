@@ -22,9 +22,11 @@ export function isSupportedVersion(
   const v = parse(version);
   const min = parse(minimum);
   if (!v || !min) return false;
+
   for (let i = 0; i < 3; i++) {
     if (v[i] !== min[i]) return v[i] > min[i];
   }
+
   return true;
 }
 
@@ -33,6 +35,7 @@ export function assertSupportedVersion(
   minimum: string,
 ): void {
   if (isSupportedVersion(version, minimum)) return;
+
   throw new HttpException(
     {
       error: `Update the extension to version ${minimum} or newer`,

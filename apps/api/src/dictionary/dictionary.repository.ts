@@ -45,11 +45,14 @@ export class DictionaryRepository {
 
   async isImported(language: string): Promise<boolean> {
     if (this.imported.has(language)) return true;
+
     const found = await db.dictionaryEntry.findFirst({
       where: { language },
       select: { id: true },
     });
+
     if (found) this.imported.add(language);
+
     return !!found;
   }
 
@@ -58,6 +61,7 @@ export class DictionaryRepository {
       where: { language, formLower: form.toLowerCase(), pos: { in: VERB_POS } },
       select: { id: true },
     });
+
     return !!found;
   }
 
@@ -79,6 +83,7 @@ export class DictionaryRepository {
         senseCount: true,
       },
     });
+
     const byLower = new Map<string, EntrySummary[]>();
     for (const row of rows) {
       const first = (row.senses as Sense[] | null)?.[0];
@@ -97,6 +102,7 @@ export class DictionaryRepository {
         summary,
       ]);
     }
+
     return byLower;
   }
 
@@ -118,6 +124,7 @@ export class DictionaryRepository {
         syllables: true,
       },
     });
+
     return rows.map((row) => ({
       ...row,
       senses: ((row.senses as Sense[] | null) ?? []).map(fullSense),
@@ -130,10 +137,12 @@ export class DictionaryRepository {
       orderBy: [{ senseCount: "desc" }, { id: "asc" }],
       select: { word: true, pos: true, relations: true },
     });
+
     return rows.map((row) => {
       const stored = (row.relations ?? {}) as Partial<
         Record<RelationKind, StoredTerm[]>
       >;
+
       return {
         word: row.word,
         pos: row.pos,
@@ -153,7 +162,9 @@ export class DictionaryRepository {
       where: { language, wordLower: lemma.toLowerCase() },
       select: { synset: true },
     });
+
     if (own.length === 0) return [];
+
     const rows = await db.thesaurusTerm.findMany({
       where: {
         language,
@@ -163,6 +174,7 @@ export class DictionaryRepository {
       orderBy: [{ synset: "asc" }, { id: "asc" }],
       select: { word: true, tags: true },
     });
+
     return rows.map((row) => ({ word: row.word, tags: row.tags, note: null }));
   }
 
@@ -176,6 +188,7 @@ export class DictionaryRepository {
       orderBy: [{ senseCount: "desc" }, { id: "asc" }],
       select: { word: true, pos: true, senses: true, construction: true },
     });
+
     const seen = new Set<string>();
     const built = rows.flatMap((row) => {
       const construction = row.construction as StoredConstruction | null;
@@ -185,6 +198,7 @@ export class DictionaryRepository {
       seen.add(key);
       return [{ row, construction }];
     });
+
     if (built.length === 0) return [];
 
     const words = [
@@ -194,10 +208,12 @@ export class DictionaryRepository {
         ),
       ),
     ];
+
     const candidates = await db.dictionaryEntry.findMany({
       where: { language, wordLower: { in: words.map((w) => w.toLowerCase()) } },
       select: { word: true, pos: true, senses: true, senseCount: true },
     });
+
     const match = (word: string) => {
       const tries = [
         (c: (typeof candidates)[number]) => c.word === word,
@@ -205,20 +221,24 @@ export class DictionaryRepository {
         (c: (typeof candidates)[number]) =>
           c.word.toLowerCase() === bare(word).toLowerCase(),
       ];
+
       for (const test of tries) {
         const found = candidates
           .filter(test)
           .sort((a, b) => b.senseCount - a.senseCount)[0];
         if (found) return found;
       }
+
       return null;
     };
+
     const keyOf = (entry: {
       word: string;
       pos: string;
       senses: unknown;
     }): GlossKey => {
       const first = firstGlossOf(entry.senses);
+
       return {
         word: entry.word,
         pos: entry.pos,
@@ -234,20 +254,24 @@ export class DictionaryRepository {
         entry: part.kind === "interfix" ? null : match(part.word),
       })),
     }));
+
     const keys = resolved.flatMap(({ row, parts }) => [
       keyOf(row),
       ...parts.flatMap(({ entry }) => (entry ? [keyOf(entry)] : [])),
     ]);
+
     const cached =
       nativeLanguage === "en"
         ? new Map<string, string>()
         : await this.glossTranslations(language, nativeLanguage, keys);
+
     const meaning = (
       entry: { word: string; pos: string; senses: unknown } | null,
       fallback: string | null,
     ) => {
       if (!entry) return fallback;
       const key = keyOf(entry);
+
       return cached.get(glossKey(key)) ?? fallback ?? (key.gloss || null);
     };
 
@@ -272,11 +296,14 @@ export class DictionaryRepository {
       select: { form: true, pos: true, tags: true },
       take: FORMS_LIMIT,
     });
+
     const seen = new Set<string>();
+
     return rows.filter((row) => {
       const key = `${row.pos}|${row.form}|${row.tags.join(",")}`;
       if (seen.has(key)) return false;
       seen.add(key);
+
       return true;
     });
   }
@@ -290,6 +317,7 @@ export class DictionaryRepository {
       where: { language, pos: "noun", form: { in: forms } },
       select: { form: true, lemma: true },
     });
+
     const entries = new Set(
       (
         await db.dictionaryEntry.findMany({
@@ -305,6 +333,7 @@ export class DictionaryRepository {
         })
       ).map((row) => row.word),
     );
+
     const out = new Map<string, NounForm>();
     const of = (form: string) =>
       out.get(form) ??
@@ -315,8 +344,10 @@ export class DictionaryRepository {
       const found = of(row.form);
       if (!found.lemmas.includes(row.lemma)) found.lemmas.push(row.lemma);
     }
+
     return out;
   }
+
   async entryWords(language: string, words: string[]): Promise<Set<string>> {
     if (words.length === 0) return new Set();
     const rows = await db.dictionaryEntry.findMany({
@@ -324,6 +355,7 @@ export class DictionaryRepository {
       select: { word: true },
       distinct: ["word"],
     });
+
     return new Set(rows.map((row) => row.word));
   }
 
@@ -333,6 +365,7 @@ export class DictionaryRepository {
     words: string[],
   ): Promise<Set<string>> {
     if (words.length === 0) return new Set();
+
     const rows = await db.dictionaryEntry.findMany({
       where: {
         language,
@@ -342,6 +375,7 @@ export class DictionaryRepository {
       select: { wordLower: true },
       distinct: ["wordLower"],
     });
+
     return new Set(rows.map((row) => row.wordLower));
   }
 
@@ -351,6 +385,7 @@ export class DictionaryRepository {
     forms: string[],
   ): Promise<Map<string, string>> {
     if (forms.length === 0) return new Map();
+
     const rows = await db.dictionaryForm.findMany({
       where: {
         language,
@@ -359,11 +394,13 @@ export class DictionaryRepository {
       },
       select: { formLower: true, lemma: true },
     });
+
     const entries = await this.headwords(
       language,
       pos,
       rows.map((row) => row.lemma),
     );
+
     const byForm = new Map<string, Set<string>>();
     for (const row of rows) {
       if (!entries.has(row.lemma.toLowerCase())) continue;
@@ -372,6 +409,7 @@ export class DictionaryRepository {
         (byForm.get(row.formLower) ?? new Set()).add(row.lemma),
       );
     }
+
     return new Map(
       [...byForm]
         .filter(([, lemmas]) => lemmas.size === 1)
@@ -387,6 +425,7 @@ export class DictionaryRepository {
       where: { language, word: { in: lemmas } },
       select: { word: true, rank: true },
     });
+
     return new Map(rows.map((r) => [r.word, r.rank]));
   }
 
@@ -404,6 +443,7 @@ export class DictionaryRepository {
       },
       select: { word: true, pos: true, gloss: true, text: true },
     });
+
     return new Map(rows.map((r) => [glossKey(r), r.text]));
   }
 
@@ -438,6 +478,7 @@ export class DictionaryRepository {
       },
       select: { note: true },
     });
+
     return row;
   }
 
@@ -468,6 +509,7 @@ export class DictionaryRepository {
         parts: true,
       },
     });
+
     return new Map(rows.map(({ lemma, ...word }) => [lemma, word]));
   }
 
@@ -477,6 +519,7 @@ export class DictionaryRepository {
     words: (AiWord & { lemma: string })[],
   ) {
     if (words.length === 0) return;
+
     await db.aiWordEntry.createMany({
       data: words.map((word) => ({
         language,

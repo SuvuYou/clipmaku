@@ -40,11 +40,13 @@ export function transcriptCharacters(raw: string): number {
   const events =
     (JSON.parse(raw) as { events?: { segs?: { utf8?: unknown }[] }[] })
       .events ?? [];
+
   let characters = 0;
   for (const event of events) {
     for (const seg of event.segs ?? [])
       if (typeof seg.utf8 === "string") characters += seg.utf8.trim().length;
   }
+
   return characters;
 }
 
@@ -78,6 +80,7 @@ export class CapturesService {
       contentHash: query.hash,
       processingVersion: PROCESSING_VERSION,
     });
+
     return track
       ? { status: "exists", video_id: track.videoId }
       : { status: "new" };
@@ -89,11 +92,13 @@ export class CapturesService {
   ): Promise<{ track: StoredTrack; created: boolean }> {
     if (await this.captures.isBlocked(video.youtube_video_id))
       throw this.blocked();
+
     if (video.playable_in_embed === false) {
       throw new UnprocessableEntityException({
         error: "This video doesn't allow embedding",
       } satisfies ApiError);
     }
+
     if (!isJson3(track.raw_json3)) {
       throw new BadRequestException({
         error: "Invalid request: track.raw_json3 is not a json3 caption file",
@@ -112,14 +117,15 @@ export class CapturesService {
     });
   }
 
-  /** A transcript pasted from YouTube's "Show transcript" panel, stored and processed like a capture (D-154). */
   async createFromTranscript(
     userId: string,
     { video, text }: RequestBody<typeof addTranscriptRoute>,
   ): Promise<{ track: StoredTrack; created: boolean }> {
     if (await this.captures.isBlocked(video.youtube_video_id))
       throw this.blocked();
+
     const parsed = parseYoutubeTranscript(text);
+
     if (!parsed.ok) {
       throw new BadRequestException({
         error:
@@ -128,7 +134,9 @@ export class CapturesService {
             : "This text has no lines",
       } satisfies ApiError);
     }
+
     const language = (await this.captures.learningLanguage(userId)) ?? "de";
+
     return this.store(userId, {
       youtubeVideoId: video.youtube_video_id,
       title: video.title,
@@ -163,6 +171,7 @@ export class CapturesService {
       contentHash: sha256(raw),
       processingVersion: PROCESSING_VERSION,
     };
+
     const existing = await this.captures.findTrack(key);
     if (existing) return { track: existing, created: false };
 
@@ -170,6 +179,7 @@ export class CapturesService {
       userId,
       transcriptCharacters(raw),
     );
+
     let result: { track: StoredTrack; created: boolean };
     try {
       result = await this.captures.create({
@@ -181,11 +191,13 @@ export class CapturesService {
       await refund();
       throw err;
     }
+
     if (!result.created) await refund();
     else {
       await this.processing.enqueue(result.track.trackId);
       await this.usage.count(userId, "videos");
     }
+
     return result;
   }
 }

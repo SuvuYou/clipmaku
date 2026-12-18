@@ -21,12 +21,15 @@ import { ReanalyseService } from "./reanalyse/reanalyse.service";
 import { TrackProcessor } from "./track-processor";
 
 export const WORKER_CONCURRENCY = 2;
+export const PENDING_SWEEP_MS = 5 * 60_000;
 
 @Injectable()
 export class ProcessingWorker implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(ProcessingWorker.name);
   private worker?: Worker<ProcessTrackJob>;
   private queue?: Queue<ProcessTrackJob>;
+  private sweep?: NodeJS.Timeout;
+  private sweeping = false;
   backfill: Promise<void> = Promise.resolve();
 
   constructor(
@@ -56,6 +59,7 @@ export class ProcessingWorker implements OnModuleInit, OnModuleDestroy {
       this.logger.error(`Worker error: ${err.name}`),
     );
     await this.enqueuePending();
+    this.sweep = setInterval(() => void this.sweepPending(), PENDING_SWEEP_MS);
     this.backfill = this.reanalysis.run().then(() => this.backfillWordData());
     this.logger.log(
       `Processing worker started (concurrency ${WORKER_CONCURRENCY})`,
@@ -63,6 +67,7 @@ export class ProcessingWorker implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
+    clearInterval(this.sweep);
     await this.worker?.close();
     await this.queue?.close();
   }
@@ -90,6 +95,19 @@ export class ProcessingWorker implements OnModuleInit, OnModuleDestroy {
       this.logger.log(
         `Word data checked for ${done} of ${ids.length} video(s)`,
       );
+  }
+
+  private async sweepPending(): Promise<void> {
+    if (this.sweeping) return;
+    this.sweeping = true;
+
+    try {
+      await this.enqueuePending();
+    } catch (err) {
+      this.logger.warn(`Pending sweep failed: ${describeError(err)}`);
+    } finally {
+      this.sweeping = false;
+    }
   }
 
   private async enqueuePending(): Promise<void> {

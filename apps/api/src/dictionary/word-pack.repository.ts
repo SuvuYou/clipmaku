@@ -22,6 +22,7 @@ export class WordPackRepository {
         user: { select: { nativeLanguage: true } },
       },
     });
+
     return (
       video && {
         videoId: video.id,
@@ -40,6 +41,7 @@ export class WordPackRepository {
         video: { select: { user: { select: { nativeLanguage: true } } } },
       },
     });
+
     return (
       track && {
         videoId: track.videoId,
@@ -64,9 +66,11 @@ export class WordPackRepository {
     lemmas: string[],
   ): Promise<Map<string, string>> {
     if (lemmas.length === 0) return new Map();
+
     const rows = await db.$queryRaw<{ lemma: string; text: string }[]>(
       firstLineWithLemma(trackId, lemmas),
     );
+
     return new Map(rows.map((r) => [r.lemma, r.text]));
   }
 }

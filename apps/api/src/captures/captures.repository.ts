@@ -31,6 +31,7 @@ export class CapturesRepository {
       where: { id: userId },
       select: { learningLanguage: true },
     });
+
     return user?.learningLanguage ?? null;
   }
 
@@ -39,6 +40,7 @@ export class CapturesRepository {
       where: { youtubeVideoId },
       select: { youtubeVideoId: true },
     });
+
     return row !== null;
   }
 
@@ -52,6 +54,7 @@ export class CapturesRepository {
       },
       select: { id: true, videoId: true, status: true },
     });
+
     return (
       track && {
         videoId: track.videoId,
@@ -88,6 +91,7 @@ export class CapturesRepository {
           },
           select: { id: true },
         });
+
         return tx.track.create({
           data: {
             videoId: video.id,
@@ -101,6 +105,7 @@ export class CapturesRepository {
           select: { id: true, videoId: true, status: true },
         });
       });
+
       return {
         track: {
           videoId: track.videoId,
@@ -115,8 +120,10 @@ export class CapturesRepository {
         err.code !== "P2002"
       )
         throw err;
+
       const existing = await this.findTrack(capture);
       if (!existing) throw err;
+
       return { track: existing, created: false };
     }
   }

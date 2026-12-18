@@ -53,10 +53,12 @@ export class WordLookupController {
     params: RequestParams<typeof getWordUsesRoute>,
   ): Promise<WordUses> {
     const uses = await this.lookups.uses(user.id, params.videoId, params.lemma);
+
     if (!uses)
       throw new NotFoundException({
         error: "Video not found",
       } satisfies ApiError);
+
     return uses;
   }
 

@@ -34,19 +34,24 @@ export function translationMessage(request: TranslationRequest): string {
 
 export function parseTranslations(answer: string, expected: number): string[] {
   let data: unknown;
+
   try {
     data = JSON.parse(answer.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
   } catch {
     throw new TranslationAnswerError(expected, null);
   }
+
   if (data && typeof data === "object" && !Array.isArray(data)) {
     const lists = Object.values(data).filter(Array.isArray);
     if (lists.length === 1) data = lists[0];
   }
+
   if (!Array.isArray(data) || !data.every((item) => typeof item === "string"))
     throw new TranslationAnswerError(expected, null);
+
   if (data.length !== expected)
     throw new TranslationAnswerError(expected, data.length);
+
   return data.map((item, i) =>
     item.replace(new RegExp(`^${i + 1}\\.\\s+`), ""),
   );

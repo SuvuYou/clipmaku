@@ -111,7 +111,7 @@ describe("UsageService.summary", () => {
     await usage.count("u1", "translations", 40);
     await spend.record(2_500_000);
 
-    const forUser = await usage.summary("u1", false);
+    const forUser = await usage.summary("u1");
     expect(forUser).toEqual({
       day: "2026-11-27",
       month: "2026-11",

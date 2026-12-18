@@ -6,11 +6,15 @@ import { useRouter } from "next/navigation";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signOut,
 } from "firebase/auth";
 
 vi.mock("firebase/auth", () => ({
   signInWithEmailAndPassword: vi.fn(),
   createUserWithEmailAndPassword: vi.fn(),
+  setPersistence: vi.fn(),
+  inMemoryPersistence: {},
+  signOut: vi.fn(),
   getAuth: vi.fn(),
 }));
 
@@ -34,6 +38,7 @@ beforeEach(() => {
 
 const mockedSignIn = vi.mocked(signInWithEmailAndPassword);
 const mockedSignUp = vi.mocked(createUserWithEmailAndPassword);
+const mockedSignOut = vi.mocked(signOut);
 const mockedUseRouter = vi.mocked(useRouter);
 
 function mockCredential(token = "token") {
@@ -116,6 +121,44 @@ describe("SignIn", () => {
 
     expect(pushMock).toHaveBeenCalledWith("/");
     expect(refreshMock).toHaveBeenCalled();
+  });
+
+  it("signs out of Firebase in the browser once the session cookie is set", async () => {
+    const user = userEvent.setup();
+    mockedSignIn.mockResolvedValue(mockCredential());
+
+    render(<SignIn />);
+    await user.type(
+      screen.getByPlaceholderText("you@example.com"),
+      "test@test.com",
+    );
+    await user.type(screen.getByPlaceholderText("••••••••"), "password");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    await waitFor(() => expect(pushMock).toHaveBeenCalled());
+    expect(mockedSignOut).toHaveBeenCalled();
+  });
+
+  it("shows an error and stays on the page when the session can't be created", async () => {
+    const user = userEvent.setup();
+    mockedSignIn.mockResolvedValue(mockCredential());
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: false } as Response);
+
+    render(<SignIn />);
+    await user.type(
+      screen.getByPlaceholderText("you@example.com"),
+      "test@test.com",
+    );
+    await user.type(screen.getByPlaceholderText("••••••••"), "password");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Couldn't sign you in. Please try again.",
+      ),
+    );
+    expect(mockedSignOut).toHaveBeenCalled();
+    expect(pushMock).not.toHaveBeenCalled();
   });
 
   it("returns to the page in next after signing in", async () => {

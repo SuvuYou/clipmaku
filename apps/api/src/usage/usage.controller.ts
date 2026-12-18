@@ -2,7 +2,6 @@ import { Controller, Get, Inject } from "@nestjs/common";
 import type { UsageSummary } from "@linguastream/contracts";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
-import { UsersRepository } from "../users/users.repository";
 import { UsageService } from "./usage.service";
 
 @Controller("usage")

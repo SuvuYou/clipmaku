@@ -141,7 +141,7 @@ describe("AccountScreen", () => {
     expect(window.localStorage.getItem("theme")).toBe("system");
   });
 
-  it("shows today's usage, the paused notice and the month's spend", async () => {
+  it("shows today's usage and the paused notice", async () => {
     api.usage = { ...mockUsage, paid_features_paused: true };
     renderWith();
     expect(
@@ -149,10 +149,18 @@ describe("AccountScreen", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("340 / 1,000")).toBeInTheDocument();
     expect(screen.getByText("105 min left")).toBeInTheDocument();
-    expect(screen.getByText("$1.84 / $10.00")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(
       "Paused: the monthly spending cap is reached",
     );
+  });
+
+  it("says when usage doesn't load", async () => {
+    api.usage = null;
+    renderWith();
+    expect(
+      await screen.findByText("Couldn't load your usage."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Usage this month" })).toBeNull();
   });
 
   it("lists this month's use per feature, with today's next to it and when the counts start again", async () => {

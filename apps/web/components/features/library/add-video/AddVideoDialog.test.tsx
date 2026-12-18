@@ -145,7 +145,6 @@ beforeEach(() => {
           ui_language: "en",
           placement_rank: null,
           onboarded: true,
-          is_admin: false,
         });
       if (url.pathname === "/api/videos/transcript") {
         api.pastes.push(JSON.parse(String(init?.body)));

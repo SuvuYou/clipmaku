@@ -53,7 +53,6 @@ describe("/api/user", () => {
       ui_language: "en",
       placement_rank: null,
       onboarded: false,
-      is_admin: false,
     });
   });
 

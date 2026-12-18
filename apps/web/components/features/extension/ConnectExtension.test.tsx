@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: replaceMock }),
 }));
 
-const EXTENSION_ID = "kboemeffohobecdiilicpinijpchenbf";
+const EXTENSION_ID = "qegykvpikyhzhxklgkidujnaywawfzgx";
 
 function mockCodeRoute(status = 201) {
   const body =

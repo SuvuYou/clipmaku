@@ -43,6 +43,7 @@ function Row({
 
 export default function DataSection({ email }: { email: string }) {
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+
   return (
     <section aria-labelledby="data-heading" className="flex flex-col gap-2">
       <h2

@@ -16,13 +16,15 @@ import type { AuthUser } from "./auth-user";
 import { AuthGuard } from "./auth.guard";
 import { RevocationCache } from "./revocation-cache";
 import type { UsersRepository } from "../users/users.repository";
+import { PublicRoute } from "./public.decorator";
 
 type FakeRequest = { headers: Record<string, string>; user?: AuthUser };
 
 function contextFor(req: FakeRequest, isPublic = false): ExecutionContext {
   class TestController {}
   const handler = () => undefined;
-  if (isPublic) Reflect.defineMetadata("isPublic", true, handler);
+  if (isPublic) PublicRoute(true)(handler);
+
   return {
     getHandler: () => handler,
     getClass: () => TestController,

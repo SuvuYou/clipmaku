@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CurrentUser, getCurrentUserRoute, updateUserRoute } from "./users.js";
+
 const valid = {
   id: "u1",
   email: "learner@example.com",
@@ -9,7 +10,6 @@ const valid = {
   ui_language: "en",
   placement_rank: null,
   onboarded: false,
-  is_admin: false,
 };
 
 describe("CurrentUser", () => {
@@ -31,7 +31,6 @@ describe("CurrentUser", () => {
   });
 
   it("rejects a missing field", () => {
-    expect(CurrentUser.safeParse(valid).success).toBe(false);
     const { onboarded: _onboarded, ...withoutOnboarded } = valid;
     expect(CurrentUser.safeParse(withoutOnboarded).success).toBe(false);
   });

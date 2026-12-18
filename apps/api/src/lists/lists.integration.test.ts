@@ -45,8 +45,7 @@ describe("/api/lists", () => {
   });
 
   const call = (method: "get" | "post" | "patch" | "delete", path: string) =>
-    request(app.getHttpServer())
-      [method](path)
+    request(app.getHttpServer())[method](path)
       .set("Cookie", "session=valid-session-cookie")
       .set("Origin", TEST_WEB_ORIGIN);
 

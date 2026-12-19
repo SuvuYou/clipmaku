@@ -111,20 +111,20 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
     await redis.quit();
   });
 
-  async function collect(
+  async function listen(
     userId: string,
     count: number,
-  ): Promise<ProcessingEvent[]> {
+  ): Promise<{ received: Promise<ProcessingEvent[]> }> {
     const received = firstValueFrom(
       events.forUser(userId).pipe(take(count), toArray()),
     );
     await events.whenListening();
     await new Promise((resolve) => setTimeout(resolve, 200));
-    return received;
+    return { received };
   }
 
   it("runs a queued track and streams its steps, with the title from the database, to its owner only", async () => {
-    const forOwner = collect("user-1", 6);
+    const forOwner = await listen("user-1", 6);
     let otherUserEvents = 0;
     events.forUser("user-3").subscribe(() => otherUserEvents++);
     await new Promise((resolve) => setTimeout(resolve, 300));
@@ -133,7 +133,7 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
     await worker.onModuleInit();
     await queue.enqueue(ids(1));
 
-    const received = await forOwner;
+    const received = await forOwner.received;
     expect(received.map((e) => (e.type === "step" ? e.step : e.type))).toEqual([
       "parse",
       "normalise",
@@ -149,24 +149,24 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
   });
 
   it("queues tracks left pending when the worker starts, and never twice", async () => {
-    const one = collect("user-1", 6);
-    const two = collect("user-2", 6);
+    const one = await listen("user-1", 6);
+    const two = await listen("user-2", 6);
     await queue.enqueue(ids(1));
 
     await worker.onModuleInit();
 
-    await Promise.all([one, two]);
+    await Promise.all([one.received, two.received]);
     expect(parse).toHaveBeenCalledTimes(2);
   });
 
   it("fails an unfixable track at once and runs it again when requeued", async () => {
     parse.mockRejectedValueOnce(new ProcessingError("invalid_track", false));
-    const failed = collect("user-1", 2);
+    const failed = await listen("user-1", 2);
     tracks[1]!.status = "ready";
     await worker.onModuleInit();
     await queue.enqueue(ids(1));
 
-    expect((await failed).at(-1)).toMatchObject({
+    expect((await failed.received).at(-1)).toMatchObject({
       type: "failed",
       error_code: "invalid_track",
     });
@@ -181,9 +181,9 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
     await bull.close();
 
     tracks[0]!.status = "pending";
-    const again = collect("user-1", 6);
+    const again = await listen("user-1", 6);
     await queue.requeue(ids(1));
-    expect((await again).at(-1)).toMatchObject({ type: "ready" });
+    expect((await again.received).at(-1)).toMatchObject({ type: "ready" });
     expect(parse).toHaveBeenCalledTimes(2);
   });
 
@@ -192,14 +192,14 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
     tracks[0]!.progress = 5;
     tracks[1]!.status = "ready";
     pendingTranslations = [ids(2)];
-    const one = collect("user-1", 2);
-    const two = collect("user-2", 2);
+    const one = await listen("user-1", 2);
+    const two = await listen("user-2", 2);
 
     await worker.onModuleInit();
     await queue.enqueueTranslation(ids(1));
     await queue.enqueueTranslation(ids(1));
 
-    for (const received of await Promise.all([one, two])) {
+    for (const received of await Promise.all([one.received, two.received])) {
       expect(
         received.map((e) => (e.type === "step" ? e.step : e.type)),
       ).toEqual(["translate", "ready"]);
@@ -207,9 +207,9 @@ describe("processing queue (Redis)", { timeout: 15_000 }, () => {
     expect(translate).toHaveBeenCalledTimes(2);
     expect(parse).not.toHaveBeenCalled();
 
-    const again = collect("user-1", 2);
+    const again = await listen("user-1", 2);
     await queue.enqueueTranslation(ids(1));
-    await again;
+    await again.received;
     expect(translate).toHaveBeenCalledTimes(3);
   });
 

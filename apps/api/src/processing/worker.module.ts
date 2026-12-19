@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { GeminiClient } from "../ai/gemini.client";
+import { DbShutdown } from "../db/db-shutdown";
 import { DictionaryRepository } from "../dictionary/dictionary.repository";
 import { GeminiWordAi, WORD_AI } from "../dictionary/word-ai";
 import { WordPackRepository } from "../dictionary/word-pack.repository";
@@ -11,6 +12,7 @@ import { UsageStore } from "../usage/usage-store";
 import { RedisModule } from "../redis/redis.module";
 import { ProcessingRepository } from "./processing.repository";
 import { ProcessingWorker } from "./processing-worker";
+import { WorkerHeartbeat } from "./worker-heartbeat";
 import {
   ReanalyseService,
   lineAnalyserProvider,
@@ -36,6 +38,8 @@ import { TrackProcessor, stepHandlersProvider } from "./track-processor";
     WordPackService,
     VocabularyRepository,
     { provide: WORD_AI, useClass: GeminiWordAi },
+    DbShutdown,
+    { provide: WorkerHeartbeat, useFactory: () => new WorkerHeartbeat() },
   ],
 })
 export class WorkerModule {}

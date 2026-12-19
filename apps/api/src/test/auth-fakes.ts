@@ -3,7 +3,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
 import type { ProcessingEvent } from "@linguastream/contracts";
 import type { DecodedIdToken, UserRecord } from "firebase-admin/auth";
-import { Subject, filter, map } from "rxjs";
+import { NEVER, Subject, filter, map } from "rxjs";
 import type { Mock } from "vitest";
 import { AppModule } from "../app.module";
 import {
@@ -24,6 +24,7 @@ import {
   type OpenTranslation,
   type TrackSummary,
 } from "../processing/processing.repository";
+import { HealthService } from "../health/health.service";
 import { UsageStore } from "../usage/usage-store";
 
 export const TEST_WEB_ORIGIN = "http://localhost:3000";
@@ -64,6 +65,7 @@ export function fakeFirebaseAuth(uid = "firebase-uid-1"): FakeFirebaseAuth {
     createCustomToken: vi.fn(
       async (forUid: string) => `custom-token-for-${forUid}`,
     ),
+    deleteUser: vi.fn(async () => undefined),
   };
 }
 
@@ -148,6 +150,19 @@ export class InMemoryUsageStore {
     this.ttls.set(key, ttlSeconds);
     return true;
   }
+
+  async deleteUserKeys(userId: string) {
+    this.check();
+    let removed = 0;
+    for (const key of [...this.values.keys()]) {
+      if (!key.startsWith("usage:") || !key.split(":").includes(userId))
+        continue;
+      this.values.delete(key);
+      this.ttls.delete(key);
+      removed++;
+    }
+    return removed;
+  }
 }
 
 export function fakeProcessingQueue() {
@@ -164,6 +179,7 @@ export function fakeProcessingEvents() {
   const published = new Subject<{ user_id: string; event: ProcessingEvent }>();
   return {
     published,
+    closed: NEVER,
     forUser: vi.fn((userId: string) =>
       published.pipe(
         filter((p) => p.user_id === userId),
@@ -230,7 +246,14 @@ export async function createTestApp(
     .overrideProvider(ProcessingRepository)
     .useValue(fakeProcessingRepository())
     .overrideProvider(UsageStore)
-    .useValue(new InMemoryUsageStore());
+    .useValue(new InMemoryUsageStore())
+    .overrideProvider(HealthService)
+    .useValue({
+      check: async () => ({
+        status: "ok",
+        checks: { postgres: "ok", redis: "ok" },
+      }),
+    });
   for (const { token, value } of options.providers ?? []) {
     builder.overrideProvider(token).useValue(value);
   }

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,14 +14,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-
-function deletionMail(address: string, email: string) {
-  const subject = encodeURIComponent("Please delete my LinguaStream account");
-  const body = encodeURIComponent(
-    `Please delete my LinguaStream account (${email}) and all its data.`,
-  );
-  return `mailto:${address}?subject=${subject}&body=${body}`;
-}
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { useDeleteAccount } from "@/hooks/useDeleteAccount";
+import { useSignOut } from "@/hooks/useSignOut";
 
 function Row({
   title,
@@ -42,8 +40,6 @@ function Row({
 }
 
 export default function DataSection({ email }: { email: string }) {
-  const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
-
   return (
     <section aria-labelledby="data-heading" className="flex flex-col gap-2">
       <h2
@@ -65,42 +61,79 @@ export default function DataSection({ email }: { email: string }) {
           title="Delete my account"
           detail="Removes your words, cards, lists, videos and sign-in. This can't be undone."
         >
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button size="sm" variant="destructive">
-                Delete account…
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete your account?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Everything goes: your words and cards, lists and reviews, the
-                  videos you added with their subtitles, your settings and your
-                  sign-in. Deletion is done by hand for now, within 30 days of
-                  your request, and you get an answer when it&apos;s done.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              {!contact && (
-                <p className="text-sm text-text-2">
-                  Ask the person who invited you to LinguaStream to delete your
-                  account.
-                </p>
-              )}
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                {contact && (
-                  <Button asChild variant="destructive">
-                    <a href={deletionMail(contact, email)}>
-                      Email a deletion request
-                    </a>
-                  </Button>
-                )}
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <DeleteAccountDialog email={email} />
         </Row>
       </div>
     </section>
+  );
+}
+
+function DeleteAccountDialog({ email }: { email: string }) {
+  const [typed, setTyped] = useState("");
+  const deletion = useDeleteAccount();
+  const { signOut, signingOut } = useSignOut();
+  const busy = deletion.isPending || deletion.isSuccess || signingOut;
+  const confirmed = typed.trim().toLowerCase() === email.toLowerCase();
+
+  const remove = () =>
+    deletion.mutate(undefined, {
+      onSuccess: () => signOut(),
+    });
+
+  return (
+    <AlertDialog
+      onOpenChange={(open) => {
+        if (!open) {
+          setTyped("");
+          deletion.reset();
+        }
+      }}
+    >
+      <AlertDialogTrigger asChild>
+        <Button size="sm" variant="destructive">
+          Delete account…
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Everything goes at once: your words and cards, lists and reviews,
+            the videos you added with their subtitles, your settings and your
+            sign-in. Backups that still hold it expire within 30 days.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span>
+            Type <b>{email}</b> to confirm
+          </span>
+          <Input
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            disabled={busy}
+          />
+        </label>
+        {deletion.isError && (
+          <Alert variant="destructive">
+            <AlertDescription>
+              Couldn&apos;t delete your account. Nothing was removed; try again.
+            </AlertDescription>
+          </Alert>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+          <Button
+            variant="destructive"
+            disabled={!confirmed || busy}
+            onClick={remove}
+          >
+            {busy && <Spinner aria-hidden="true" />}
+            Delete my account
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

@@ -24,6 +24,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false }, { status: 401 });
     }
 
+    const deleting = await db.signInDeletion.findUnique({
+      where: { firebaseUid: decoded.uid },
+    });
+    if (deleting) {
+      return NextResponse.json({ ok: false }, { status: 401 });
+    }
+
     await db.user.upsert({
       where: { firebaseUid: decoded.uid },
       update: { email: decoded.email ?? "" },

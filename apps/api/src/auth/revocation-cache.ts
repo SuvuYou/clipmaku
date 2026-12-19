@@ -30,6 +30,10 @@ export class RevocationCache {
     return null;
   }
 
+  forget(uid: string): void {
+    this.entries.delete(uid);
+  }
+
   private async lookup(uid: string): Promise<Entry | null> {
     const cached = this.entries.get(uid);
 

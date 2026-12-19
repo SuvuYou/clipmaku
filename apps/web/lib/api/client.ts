@@ -44,10 +44,6 @@ function buildUrl(path: string, { params, query }: RequestOptions): string {
   return qs ? `${filled}?${qs}` : filled;
 }
 
-/**
- * Calls an API route described by a contract from `@linguastream/contracts` and
- * returns its response, validated against the contract's schema.
- */
 export async function apiRequest<TResponse extends z.ZodType>(
   route: RouteContract<TResponse>,
   options: RequestOptions = {},

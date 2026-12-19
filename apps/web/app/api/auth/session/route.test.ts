@@ -19,6 +19,9 @@ vi.mock("@linguastream/db", () => ({
     user: {
       upsert: vi.fn(),
     },
+    signInDeletion: {
+      findUnique: vi.fn(async () => null),
+    },
   },
 }));
 
@@ -38,6 +41,26 @@ beforeEach(() => {
 });
 
 describe("POST api/auth/session", () => {
+  it("refuses a sign-in whose account is being deleted, and creates no user", async () => {
+    mockedAdminAuth.verifyIdToken.mockResolvedValue({
+      uid: "123",
+      email: "test@example.com",
+      auth_time: Math.floor(Date.now() / 1000) - 10,
+    } as DecodedIdToken);
+    mockedDb.signInDeletion.findUnique.mockResolvedValueOnce({
+      firebaseUid: "123",
+    } as never);
+
+    const res = await POST(signIn("fake-token"));
+
+    expect(res.status).toBe(401);
+    expect(mockedDb.signInDeletion.findUnique).toHaveBeenCalledWith({
+      where: { firebaseUid: "123" },
+    });
+    expect(mockedDb.user.upsert).not.toHaveBeenCalled();
+    expect(mockedAdminAuth.createSessionCookie).not.toHaveBeenCalled();
+  });
+
   it("creates session and upserts user", async () => {
     mockedAdminAuth.verifyIdToken.mockResolvedValue({
       uid: "123",

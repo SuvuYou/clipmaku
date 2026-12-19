@@ -1,0 +1,259 @@
+import { z } from "zod";
+
+export const WordStatus = z.enum(["unknown", "learning", "known", "ignored"]);
+
+export type WordStatus = z.infer<typeof WordStatus>;
+
+export const WordSource = z.enum(["dictionary", "ai"]);
+
+export type WordSource = z.infer<typeof WordSource>;
+
+export const DictionarySense = z.object({
+  gloss: z.string(),
+  glosses: z.array(z.string()),
+  tags: z.array(z.string()),
+  example: z.string().nullable(),
+  example_en: z.string().nullable(),
+});
+
+export type DictionarySense = z.infer<typeof DictionarySense>;
+
+export const DictionaryEntry = z.object({
+  word: z.string(),
+  pos: z.string(),
+  gender: z.string().nullable(),
+  plural: z.string().nullable(),
+  flags: z.array(z.string()),
+  senses: z.array(DictionarySense),
+  ipa: z.array(z.string()).default([]),
+  syllables: z.array(z.string()).default([]),
+});
+
+export type DictionaryEntry = z.infer<typeof DictionaryEntry>;
+
+export const RelatedTerm = z.object({
+  word: z.string(),
+  tags: z.array(z.string()),
+  note: z.string().nullable(),
+  gloss: z.string().nullable(),
+  gloss_source: z.enum(["dictionary", "ai"]).nullable(),
+  rank: z.number().int().positive().nullable(),
+});
+
+export type RelatedTerm = z.infer<typeof RelatedTerm>;
+
+export const RELATION_GROUPS = {
+  phrases: { max: 12, shown: 6 },
+  synonyms: { max: 8, shown: 4 },
+  antonyms: { max: 6, shown: 6 },
+  related: { max: 20, shown: 10 },
+} as const;
+
+export type RelationGroup = keyof typeof RELATION_GROUPS;
+
+export const EntryRelations = z.object({
+  word: z.string(),
+  pos: z.string(),
+  phrases: z.array(RelatedTerm),
+  related: z.array(RelatedTerm),
+  synonyms: z.array(RelatedTerm),
+  antonyms: z.array(RelatedTerm),
+});
+
+export type EntryRelations = z.infer<typeof EntryRelations>;
+
+export const ConstructionPart = z.object({
+  word: z.string(),
+  kind: z.enum(["prefix", "suffix", "interfix", "word"]),
+  pos: z.string().nullable(),
+  gloss: z.string().nullable(),
+});
+
+export type ConstructionPart = z.infer<typeof ConstructionPart>;
+
+export const EntryEtymology = z.object({
+  word: z.string(),
+  pos: z.string(),
+  gloss: z.string().nullable(),
+  source: z.enum(["wiktionary", "split"]),
+  parts: z.array(ConstructionPart),
+});
+
+export type EntryEtymology = z.infer<typeof EntryEtymology>;
+
+export const AiWordEntry = z.object({
+  pos: z.string().nullable(),
+  gender: z.string().nullable(),
+  gloss: z.string().nullable(),
+  parts: z.array(z.string()),
+});
+
+export type AiWordEntry = z.infer<typeof AiWordEntry>;
+
+export const WordForm = z.object({
+  form: z.string(),
+  pos: z.string(),
+  tags: z.array(z.string()),
+});
+
+export type WordForm = z.infer<typeof WordForm>;
+
+export const WORD_TRANSLATION_MAX = 200;
+
+export const WORD_NOTE_MAX = 2000;
+
+export const SenseRef = z.object({
+  entry_word: z.string().min(1).max(100),
+  entry_pos: z.string().min(1).max(40),
+  sense_index: z.number().int().nonnegative().max(500),
+});
+
+export type SenseRef = z.infer<typeof SenseRef>;
+
+export const SenseTranslation = SenseRef.extend({
+  gloss: z.string().max(500),
+  text: z.string().min(1).max(WORD_TRANSLATION_MAX),
+});
+
+export type SenseTranslation = z.infer<typeof SenseTranslation>;
+
+export const PersonalMeaning = z.object({
+  word_id: z.uuid(),
+  own_translation: z.string().nullable(),
+  sense_translations: z.array(SenseTranslation),
+  note: z.string().nullable(),
+});
+
+export type PersonalMeaning = z.infer<typeof PersonalMeaning>;
+
+export const WordSplit = z.object({
+  verb: z.string(),
+  particle: z.string(),
+  prefix: z.string(),
+  base: z.string(),
+});
+
+export type WordSplit = z.infer<typeof WordSplit>;
+
+export const WordPhrase = z.object({
+  text: z.string(),
+  gloss: z.string().nullable(),
+  gloss_language: z.string().nullable(),
+  words: z
+    .array(
+      z.object({
+        line_index: z.number().int().nonnegative(),
+        i: z.number().int().nonnegative(),
+        text: z.string(),
+      }),
+    )
+    .min(2),
+});
+
+export type WordPhrase = z.infer<typeof WordPhrase>;
+
+export const WordLookup = z.object({
+  video_id: z.uuid(),
+  line_index: z.number().int().nonnegative(),
+  line: z.object({ text: z.string(), translation: z.string().nullable() }),
+  word: z.object({
+    i: z.number().int().nonnegative(),
+    text: z.string(),
+    pos: z.string().nullable(),
+    morph: z.string().nullable(),
+  }),
+  language: z.string(),
+  native_language: z.string(),
+  lemma: z.string().nullable(),
+  status: WordStatus,
+  rank: z.number().int().positive().nullable(),
+  gloss: z.string().nullable(),
+  gloss_language: z.string().nullable(),
+  entries: z.array(DictionaryEntry),
+  forms: z.array(WordForm),
+  split: WordSplit.nullable(),
+  phrase: WordPhrase.nullable().optional(),
+  ai: AiWordEntry.nullable(),
+  connections: z.number().int().nonnegative(),
+  saved_here: z.boolean(),
+  personal: PersonalMeaning.nullable(),
+});
+
+export type WordLookup = z.infer<typeof WordLookup>;
+
+export const WORD_LEMMA_MAX = 100;
+
+export const WordUse = z.object({
+  line_index: z.number().int().nonnegative(),
+  i: z.number().int().nonnegative(),
+  start_ms: z.number().int().nonnegative(),
+  text: z.string(),
+  marks: z.array(z.string()),
+});
+
+export type WordUse = z.infer<typeof WordUse>;
+
+export const WordUses = z.object({
+  lemma: z.string(),
+  uses: z.array(WordUse),
+});
+
+export type WordUses = z.infer<typeof WordUses>;
+
+export const SavedWord = z.object({
+  language: z.string(),
+  lemma: z.string(),
+  status: WordStatus,
+  connections: z.number().int().positive(),
+  already_saved: z.boolean(),
+});
+
+export type SavedWord = z.infer<typeof SavedWord>;
+
+export const SenseSource = z.enum(["ai", "user", "single"]);
+
+export type SenseSource = z.infer<typeof SenseSource>;
+
+export const SensePick = z.object({
+  entry_word: z.string(),
+  entry_pos: z.string(),
+  sense_index: z.number().int().nonnegative(),
+  gloss: z.string().nullable(),
+  source: SenseSource,
+});
+
+export type SensePick = z.infer<typeof SensePick>;
+
+export const WordSense = z.object({
+  pick: SensePick.nullable(),
+  reason: z.enum(["no_entry", "limit", "unavailable"]).nullable(),
+});
+
+export type WordSense = z.infer<typeof WordSense>;
+
+export const SetWordSense = SenseRef;
+
+export type SetWordSense = z.infer<typeof SetWordSense>;
+
+export const WordRelations = z.object({ entries: z.array(EntryRelations) });
+
+export type WordRelations = z.infer<typeof WordRelations>;
+
+export const WordEtymology = z.object({ entries: z.array(EntryEtymology) });
+
+export type WordEtymology = z.infer<typeof WordEtymology>;
+
+export const UsageTip = z.object({
+  labels: z.array(z.string()),
+  note: z.string().nullable(),
+  source: z.enum(["dictionary", "ai"]),
+});
+
+export type UsageTip = z.infer<typeof UsageTip>;
+
+export const WordUsage = z.object({
+  tip: UsageTip.nullable(),
+  reason: z.enum(["limit", "unavailable"]).nullable(),
+});
+
+export type WordUsage = z.infer<typeof WordUsage>;

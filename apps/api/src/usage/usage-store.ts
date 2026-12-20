@@ -48,4 +48,22 @@ export class UsageStore {
   async setOnce(key: string, ttlSeconds: number): Promise<boolean> {
     return (await this.redis.set(key, "1", "EX", ttlSeconds, "NX")) === "OK";
   }
+
+  async deleteUserKeys(userId: string): Promise<number> {
+    let removed = 0;
+    let cursor = "0";
+    do {
+      const [next, keys] = await this.redis.scan(
+        cursor,
+        "MATCH",
+        `usage:*:${userId}:*`,
+        "COUNT",
+        500,
+      );
+      cursor = next;
+      if (keys.length > 0) removed += await this.redis.del(...keys);
+    } while (cursor !== "0");
+
+    return removed;
+  }
 }

@@ -14,25 +14,6 @@ export function usageLimits() {
   };
 }
 
-export const MODEL_PRICES_MICRO_USD_PER_TOKEN: Record<
-  string,
-  { input: number; output: number }
-> = {
-  "gemini-3.1-flash-lite": { input: 0.25, output: 1.5 },
-  "gemini-3.5-flash": { input: 0.5, output: 3 },
-};
-
-export function costMicroUsd(
-  model: string,
-  inputTokens: number,
-  outputTokens: number,
-): number {
-  const price =
-    MODEL_PRICES_MICRO_USD_PER_TOKEN[model] ??
-    MODEL_PRICES_MICRO_USD_PER_TOKEN["gemini-3.5-flash"]!;
-  return Math.ceil(inputTokens * price.input + outputTokens * price.output);
-}
-
 const berlinDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Berlin",
   year: "numeric",

@@ -55,4 +55,16 @@ describe("UsageStore (Redis)", () => {
     expect(await store.getMany(["m1", "missing"])).toEqual([4, 0]);
     expect(await store.getMany([])).toEqual([]);
   });
+
+  it("deletes only the usage keys of one user", async () => {
+    await store.add("usage:ai:user-1:2026-12-18", 3, 60);
+    await store.add("usage:feature:lookups:user-1:2026-12", 9, 60);
+    await store.add("usage:ai:user-2:2026-12-18", 1, 60);
+    await store.add("usage:spend:2026-12", 50, 60);
+    expect(await store.deleteUserKeys("user-1")).toBe(2);
+    expect((await redis.keys("*")).sort()).toEqual([
+      "usage:ai:user-2:2026-12-18",
+      "usage:spend:2026-12",
+    ]);
+  });
 });

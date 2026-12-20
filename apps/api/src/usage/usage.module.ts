@@ -16,6 +16,6 @@ import { UsageStore } from "./usage-store";
     UsageCounter,
     UsageService,
   ],
-  exports: [UsageService, SpendLimiter, UsageCounter],
+  exports: [UsageService, SpendLimiter, UsageCounter, UsageStore],
 })
 export class UsageModule {}

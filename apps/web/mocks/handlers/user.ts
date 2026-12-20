@@ -1,4 +1,5 @@
 import {
+  deleteAccountRoute,
   getCurrentUserRoute,
   updateUserRoute,
   type CurrentUser,
@@ -20,4 +21,5 @@ export const userHandlers = [
     user = { ...user, ...change };
     return user;
   }),
+  mockRoute(deleteAccountRoute, () => ({ deleted: true as const })),
 ];

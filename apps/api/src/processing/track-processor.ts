@@ -22,10 +22,8 @@ import {
 import { WordPackService } from "../dictionary/word-pack.service";
 import { nlpAnalyser } from "./analyse/nlp-client";
 import { PUNCTUATION_INSTRUCTION } from "../ai/prompts/punctuation";
-import {
-  fallbackTranslator,
-  translationEngines,
-} from "./translate/fallback-translator";
+import { TRANSLATION_MODELS } from "../ai/models";
+import { fallbackTranslator } from "./translate/fallback-translator";
 import { geminiTranslator } from "./translate/gemini-translator";
 import {
   createStepHandlers,
@@ -55,13 +53,12 @@ export type ProcessJob = Pick<
 function engineChain(gemini: GeminiClient) {
   const logger = new Logger("TranslationEngines");
   const log = (message: string) => logger.warn(message);
-  const engines = translationEngines(
-    process.env.TRANSLATION_ENGINES,
-    (message) => logger.error(message),
-  ).map((name) => ({
+
+  const engines = TRANSLATION_MODELS.map((name) => ({
     name,
     translate: geminiTranslator(gemini, name),
   }));
+
   return fallbackTranslator(engines, { log });
 }
 

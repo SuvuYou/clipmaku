@@ -65,6 +65,8 @@ data-import
 
 # Knowledge base lives on its own branch (feature/docs)
 /docs
+/ops/backup/README.md
+/ops/deploy/README.md
 
 #Impeccable
 PRODUCT.md

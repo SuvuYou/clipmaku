@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   try {
     const { idToken } = await req.json();
 
-    const decoded = await adminAuth.verifyIdToken(idToken, true);
+    const decoded = await adminAuth().verifyIdToken(idToken, true);
     if (Date.now() / 1000 - decoded.auth_time > RECENT_SIGN_IN_SECONDS) {
       return NextResponse.json({ ok: false }, { status: 401 });
     }
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     });
 
     const expiresIn = 60 * 60 * 24 * 14 * 1000;
-    const sessionCookie = await adminAuth.createSessionCookie(idToken, {
+    const sessionCookie = await adminAuth().createSessionCookie(idToken, {
       expiresIn,
     });
 
@@ -71,9 +71,9 @@ export async function DELETE(req: NextRequest) {
   const session = req.cookies.get("session")?.value;
 
   if (session) {
-    await adminAuth
+    await adminAuth()
       .verifySessionCookie(session)
-      .then((decoded) => adminAuth.revokeRefreshTokens(decoded.uid))
+      .then((decoded) => adminAuth().revokeRefreshTokens(decoded.uid))
       .catch(() => undefined);
   }
 

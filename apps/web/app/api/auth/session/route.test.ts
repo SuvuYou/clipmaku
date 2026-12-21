@@ -5,13 +5,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import type { DecodedIdToken } from "firebase-admin/auth";
 
+const auth = vi.hoisted(() => ({
+  verifyIdToken: vi.fn(),
+  createSessionCookie: vi.fn(),
+  verifySessionCookie: vi.fn(),
+  revokeRefreshTokens: vi.fn(),
+}));
+
 vi.mock("@/lib/initializations/firebase/firebase-admin", () => ({
-  adminAuth: {
-    verifyIdToken: vi.fn(),
-    createSessionCookie: vi.fn(),
-    verifySessionCookie: vi.fn(),
-    revokeRefreshTokens: vi.fn(),
-  },
+  adminAuth: () => auth,
 }));
 
 vi.mock("@linguastream/db", () => ({
@@ -25,7 +27,7 @@ vi.mock("@linguastream/db", () => ({
   },
 }));
 
-const mockedAdminAuth = vi.mocked(adminAuth);
+const mockedAdminAuth = vi.mocked(adminAuth());
 
 function signIn(idToken: string, origin: string | null = "http://localhost") {
   return new NextRequest("http://localhost/api/auth/session", {

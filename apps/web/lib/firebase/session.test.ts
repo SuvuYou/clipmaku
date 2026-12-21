@@ -17,15 +17,17 @@ vi.mock("@linguastream/db", () => ({
   },
 }));
 
+const auth = vi.hoisted(() => ({
+  verifySessionCookie: vi.fn(),
+}));
+
 vi.mock("@/lib/initializations/firebase/firebase-admin", () => ({
-  adminAuth: {
-    verifySessionCookie: vi.fn(),
-  },
+  adminAuth: () => auth,
 }));
 
 const mockedCookies = vi.mocked(cookies);
 const mockedDb = vi.mocked(db, true);
-const mockedAuth = vi.mocked(adminAuth, true);
+const mockedAuth = vi.mocked(adminAuth(), true);
 
 beforeEach(() => {
   vi.resetAllMocks();

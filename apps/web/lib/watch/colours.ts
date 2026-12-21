@@ -106,12 +106,12 @@ export function colourVariables(
   spoken: SpokenWordColour = "accent",
 ): Record<string, string> {
   const vars: Record<string, string> = {};
-  if (spoken !== "accent") vars["--spoken"] = textColour(spoken);
+  if (spoken !== "accent") vars["--word-spoken"] = textColour(spoken);
   for (const status of COLOURED_STATUSES) {
     const swatch = SWATCH_COLOURS[colours[status].swatch];
-    vars[`--${status}`] = swatch.bg;
-    vars[`--${status}-ink`] = swatch.ink;
-    vars[`--${status}-text`] = textColour(colours[status].swatch);
+    vars[`--word-${status}`] = swatch.bg;
+    vars[`--word-${status}-ink`] = swatch.ink;
+    vars[`--word-${status}-text`] = textColour(colours[status].swatch);
   }
   return vars;
 }

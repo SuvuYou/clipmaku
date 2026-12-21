@@ -11,6 +11,13 @@ import type { MockInstance } from "vitest";
 import { PublicRoute } from "../auth/public.decorator";
 import { createTestApp } from "../test/auth-fakes";
 
+const TRACE_ID = "0123456789abcdef0123456789abcdef";
+
+vi.mock("../observability/trace", async (original) => ({
+  ...(await original<typeof import("../observability/trace")>()),
+  currentTraceId: () => TRACE_ID,
+}));
+
 @PublicRoute(true)
 @Controller("test-errors")
 class ErrorsController {
@@ -66,18 +73,14 @@ describe("ApiErrorFilter", () => {
     expect(res.body).toEqual({ error: "Internal server error" });
   });
 
-  it("logs only the error's name and code with the request id, never its message", async () => {
-    const crash = await request(app.getHttpServer()).get(
-      "/api/test-errors/crash",
-    );
-    await request(app.getHttpServer())
-      .get("/api/test-errors/prisma")
-      .set("X-Request-Id", "req-12345678");
+  it("logs only the error's name and code with the trace id, never its message", async () => {
+    await request(app.getHttpServer()).get("/api/test-errors/crash");
+    await request(app.getHttpServer()).get("/api/test-errors/prisma");
 
     const lines = logged.mock.calls.map((call) => call.map(String).join(" "));
     expect(lines).toEqual([
-      `Unhandled Error (request ${crash.headers["x-request-id"]})`,
-      "Unhandled PrismaClientKnownRequestError (P2002) (request req-12345678)",
+      `Unhandled Error (trace ${TRACE_ID})`,
+      `Unhandled PrismaClientKnownRequestError (P2002) (trace ${TRACE_ID})`,
     ]);
     expect(lines.join("\n")).not.toMatch(/secret|geheim/);
   });

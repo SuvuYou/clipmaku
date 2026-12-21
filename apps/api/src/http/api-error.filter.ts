@@ -7,8 +7,8 @@ import {
 } from "@nestjs/common";
 import { ApiError } from "@linguastream/contracts";
 import { SentryExceptionCaptured } from "@sentry/nestjs";
-import type { Request, Response } from "express";
-import { requestIdOf } from "./request-id";
+import type { Response } from "express";
+import { currentTraceId } from "../observability/trace";
 
 const BODY_PARSER_MESSAGES: Record<string, string> = {
   "entity.parse.failed": "Invalid JSON",
@@ -59,10 +59,10 @@ export class ApiErrorFilter implements ExceptionFilter {
       return;
     }
 
-    const id = requestIdOf(host.switchToHttp().getRequest<Request>());
+    const traceId = currentTraceId();
 
     this.logger.error(
-      `Unhandled ${describe(exception)}${id ? ` (request ${id})` : ""}`,
+      `Unhandled ${describe(exception)}${traceId ? ` (trace ${traceId})` : ""}`,
     );
 
     res.status(500).json({ error: "Internal server error" } satisfies ApiError);

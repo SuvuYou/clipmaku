@@ -1,4 +1,4 @@
-const KEPT_HEADERS = new Set(["user-agent", "content-type", "x-request-id"]);
+const KEPT_HEADERS = new Set(["user-agent", "content-type"]);
 
 interface ScrubbableRequest {
   url?: string;

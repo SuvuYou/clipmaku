@@ -9,7 +9,6 @@ export function sentryOptions(env: NodeJS.ProcessEnv = process.env) {
     environment: env.SENTRY_ENVIRONMENT || env.NODE_ENV || "development",
     release: env.SENTRY_RELEASE || undefined,
     sendDefaultPii: false,
-    tracesSampleRate: 0,
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,
   };

@@ -15,14 +15,14 @@ describe("scrubEvent", () => {
           Cookie: "session=secret",
           Authorization: "Bearer token",
           "User-Agent": "Firefox",
-          "X-Request-Id": "r1",
+          "sentry-trace": "0123456789abcdef0123456789abcdef-0123456789abcdef",
         },
       },
     });
     expect(event.request).toEqual({
       method: "POST",
       url: "https://app.example/api/library/search",
-      headers: { "User-Agent": "Firefox", "X-Request-Id": "r1" },
+      headers: { "User-Agent": "Firefox" },
     });
     expect(event.message).toBe("boom");
   });

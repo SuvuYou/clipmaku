@@ -10,7 +10,7 @@ describe("sentryOptions", () => {
     expect(sentryOptions({ SENTRY_DSN: " " }).enabled).toBe(false);
   });
 
-  it("sends nothing personal and no traces, through the shared scrubber", () => {
+  it("sends nothing personal and no spans, through the shared scrubber", () => {
     const options = sentryOptions({
       SENTRY_DSN: "https://key@o1.ingest.de.sentry.io/1",
       NODE_ENV: "production",
@@ -21,8 +21,8 @@ describe("sentryOptions", () => {
       environment: "production",
       release: "abc123",
       sendDefaultPii: false,
-      tracesSampleRate: 0,
     });
+    expect(options).not.toHaveProperty("tracesSampleRate");
     expect(options.beforeSend).toBe(scrubEvent);
   });
 });

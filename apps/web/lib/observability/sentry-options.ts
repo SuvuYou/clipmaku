@@ -11,7 +11,6 @@ export function sentryOptions(dsn: string | undefined) {
       process.env.NODE_ENV ||
       "development",
     sendDefaultPii: false,
-    tracesSampleRate: 0,
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,
   };

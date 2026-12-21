@@ -1,6 +1,6 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { applyBodyLimits, type BodyLimit } from "./body-limits";
-import { requestId } from "./request-id";
+import { traceIdHeader } from "../observability/trace";
 
 export function trustProxySetting(
   value = process.env.TRUST_PROXY,
@@ -16,7 +16,7 @@ export function configureApp(
 ): void {
   app.disable("x-powered-by");
   app.set("trust proxy", trustProxySetting());
-  app.use(requestId);
+  app.use(traceIdHeader);
   app.setGlobalPrefix("api");
   app.enableShutdownHooks();
   applyBodyLimits(app, largerBodyLimits);

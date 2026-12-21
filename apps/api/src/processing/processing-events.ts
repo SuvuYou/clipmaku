@@ -6,7 +6,14 @@ import {
 } from "@nestjs/common";
 import { ProcessingEvent } from "@linguastream/contracts";
 import { QueueEvents } from "bullmq";
-import { Observable, Subject, concatMap, filter, from } from "rxjs";
+import {
+  Observable,
+  ReplaySubject,
+  Subject,
+  concatMap,
+  filter,
+  from,
+} from "rxjs";
 import { ProcessingRepository } from "./processing.repository";
 import { PROCESSING_QUEUE, blockingConnection } from "./queue-config";
 import type { PublishedEvent } from "./track-processor";
@@ -28,6 +35,8 @@ function readPublished(data: unknown): PublishedEvent | null {
 export class ProcessingEvents implements OnModuleDestroy {
   private readonly logger = new Logger(ProcessingEvents.name);
   private readonly published = new Subject<PublishedEvent>();
+  private readonly closing = new ReplaySubject<void>(1);
+  readonly closed: Observable<void> = this.closing.asObservable();
   private queueEvents?: QueueEvents;
 
   constructor(
@@ -51,6 +60,8 @@ export class ProcessingEvents implements OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
+    this.closing.next();
+    this.closing.complete();
     this.published.complete();
     await this.queueEvents?.close();
   }

@@ -13,7 +13,7 @@ import {
   type RequestParams,
   type RetriedTrack,
 } from "@linguastream/contracts";
-import { Observable, interval, map, merge } from "rxjs";
+import { Observable, interval, map, merge, takeUntil } from "rxjs";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { RateLimit } from "../http/rate-limit";
@@ -69,7 +69,7 @@ export class ProcessingController {
       interval(HEARTBEAT_MS).pipe(
         map((): MessageEvent => ({ comment: "keep-alive" })),
       ),
-    );
+    ).pipe(takeUntil(this.events.closed));
   }
 
   @Post("tracks/:trackId/retry")

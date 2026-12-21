@@ -31,14 +31,15 @@ function setup(pending: () => Promise<string[]>) {
   const repository = {
     pendingTrackIds: vi.fn(pending),
     pendingTranslationTrackIds: vi.fn(async (): Promise<string[]> => []),
-    newestReadyTracks: vi.fn(async () => []),
+    newestReadyTracks: vi.fn(async (): Promise<string[]> => []),
   };
+  const processor = { indexTrack: vi.fn(async () => undefined) };
   const worker = new ProcessingWorker(
-    {} as TrackProcessor,
+    processor as unknown as TrackProcessor,
     repository as unknown as ProcessingRepository,
     { run: vi.fn(async () => []) } as unknown as Pick<ReanalyseService, "run">,
   );
-  return { worker, repository };
+  return { worker, repository, processor };
 }
 
 describe("ProcessingWorker pending sweep", () => {
@@ -165,5 +166,24 @@ describe("ProcessingWorker pending sweep", () => {
 
     await vi.advanceTimersByTimeAsync(PENDING_SWEEP_MS * 2);
     expect(repository.pendingTrackIds).not.toHaveBeenCalled();
+  });
+
+  it("stops the word data backfill between videos when the worker shuts down", async () => {
+    const { worker, repository, processor } = setup(async () => []);
+    repository.newestReadyTracks.mockResolvedValue(["t1", "t2", "t3"]);
+    let finishFirst!: () => void;
+    processor.indexTrack.mockImplementationOnce(
+      () =>
+        new Promise<undefined>(
+          (resolve) => (finishFirst = () => resolve(undefined)),
+        ),
+    );
+    await worker.onModuleInit();
+    await vi.waitFor(() => expect(processor.indexTrack).toHaveBeenCalled());
+    const stopped = worker.onModuleDestroy();
+    finishFirst();
+    await stopped;
+    await worker.backfill;
+    expect(processor.indexTrack).toHaveBeenCalledTimes(1);
   });
 });

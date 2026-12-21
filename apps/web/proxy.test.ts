@@ -91,4 +91,34 @@ describe("proxy", () => {
       expect(redirectTarget(res)).toBe("/auth/signin");
     });
   });
+
+  describe("security headers", () => {
+    it("sets a fresh nonce-based CSP on each page and hands the nonce to rendering", async () => {
+      const first = await proxy(request("/dashboard", "cookie"));
+      const second = await proxy(request("/dashboard", "cookie"));
+      const csp = first.headers.get("content-security-policy")!;
+      const nonce = /'nonce-([^']+)'/.exec(csp)![1];
+      expect(second.headers.get("content-security-policy")).not.toBe(csp);
+      expect(first.headers.get("x-middleware-request-x-nonce")).toBe(nonce);
+      expect(
+        first.headers.get("x-middleware-request-content-security-policy"),
+      ).toBe(csp);
+    });
+
+    it("keeps search engines out and sets the other page headers, redirects included", async () => {
+      for (const res of [
+        await proxy(request("/dashboard", "cookie")),
+        await proxy(request("/dashboard")),
+      ]) {
+        expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+        expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+        expect(res.headers.get("referrer-policy")).toBe(
+          "strict-origin-when-cross-origin",
+        );
+        expect(res.headers.get("content-security-policy")).toContain(
+          "frame-ancestors 'none'",
+        );
+      }
+    });
+  });
 });

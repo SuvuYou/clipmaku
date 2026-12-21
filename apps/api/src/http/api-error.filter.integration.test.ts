@@ -66,14 +66,18 @@ describe("ApiErrorFilter", () => {
     expect(res.body).toEqual({ error: "Internal server error" });
   });
 
-  it("logs only the error's name and code, never its message", async () => {
-    await request(app.getHttpServer()).get("/api/test-errors/crash");
-    await request(app.getHttpServer()).get("/api/test-errors/prisma");
+  it("logs only the error's name and code with the request id, never its message", async () => {
+    const crash = await request(app.getHttpServer()).get(
+      "/api/test-errors/crash",
+    );
+    await request(app.getHttpServer())
+      .get("/api/test-errors/prisma")
+      .set("X-Request-Id", "req-12345678");
 
     const lines = logged.mock.calls.map((call) => call.map(String).join(" "));
     expect(lines).toEqual([
-      "Unhandled Error",
-      "Unhandled PrismaClientKnownRequestError (P2002)",
+      `Unhandled Error (request ${crash.headers["x-request-id"]})`,
+      "Unhandled PrismaClientKnownRequestError (P2002) (request req-12345678)",
     ]);
     expect(lines.join("\n")).not.toMatch(/secret|geheim/);
   });

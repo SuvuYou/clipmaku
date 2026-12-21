@@ -22,8 +22,7 @@
     "db:import-dictionary": "pnpm --filter @linguastream/db db:import-dictionary",
     "db:import-thesaurus": "pnpm --filter @linguastream/db db:import-thesaurus",
     "db:sample-grammar": "pnpm --filter @linguastream/db db:sample-grammar",
-    "db:sample-phrases": "pnpm --filter @linguastream/db db:sample-phrases",
-    "e2e": "pnpm --filter @linguastream/web e2e"
+    "db:sample-phrases": "pnpm --filter @linguastream/db db:sample-phrases"
   },
   "devDependencies": {
     "prettier": "^3.10.3",

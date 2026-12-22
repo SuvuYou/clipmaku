@@ -1,4 +1,4 @@
-import type { NotebookSort } from "@linguastream/contracts";
+import type { NotebookSort } from "@clipmaku/contracts";
 import {
   Select,
   SelectContent,

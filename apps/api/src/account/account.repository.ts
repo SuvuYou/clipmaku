@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 
 export const DELETE_TIMEOUT_MS = 60_000;
 

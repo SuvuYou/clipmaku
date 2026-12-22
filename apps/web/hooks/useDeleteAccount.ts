@@ -1,4 +1,4 @@
-import { deleteAccountRoute } from "@linguastream/contracts";
+import { deleteAccountRoute } from "@clipmaku/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
 

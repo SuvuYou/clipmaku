@@ -3,7 +3,7 @@ import {
   knownPercent,
   type LibraryVideo,
   type ProcessingEvent,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

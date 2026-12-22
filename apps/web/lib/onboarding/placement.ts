@@ -1,4 +1,4 @@
-import type { PlacementBand, PreviewWord } from "@linguastream/contracts";
+import type { PlacementBand, PreviewWord } from "@clipmaku/contracts";
 
 export type RowState = "known" | "chosen" | "above";
 

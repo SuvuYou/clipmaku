@@ -1,4 +1,4 @@
-import type { CurrentUser, UsageSummary } from "@linguastream/contracts";
+import type { CurrentUser, UsageSummary } from "@clipmaku/contracts";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { signOut } from "firebase/auth";

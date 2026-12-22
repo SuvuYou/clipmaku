@@ -5,7 +5,7 @@ import {
   snoozeKnownHintRoute,
   undoReviewRoute,
   type ReviewGrade,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   mockGrade,
   mockReviewQueue,

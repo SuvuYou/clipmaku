@@ -1,6 +1,6 @@
 "use client";
 
-import type { CasePhrase, LineGrammar } from "@linguastream/contracts";
+import type { CasePhrase, LineGrammar } from "@clipmaku/contracts";
 import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import {

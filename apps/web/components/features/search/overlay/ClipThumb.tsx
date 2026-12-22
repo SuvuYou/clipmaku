@@ -1,4 +1,4 @@
-import type { SearchClip } from "@linguastream/contracts";
+import type { SearchClip } from "@clipmaku/contracts";
 import { Play } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

@@ -1,4 +1,4 @@
-import { WordConnections } from "@linguastream/contracts";
+import { WordConnections } from "@clipmaku/contracts";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   mockDeleteConnection,

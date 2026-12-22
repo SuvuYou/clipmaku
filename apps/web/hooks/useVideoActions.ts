@@ -4,7 +4,7 @@ import {
   deleteVideoRoute,
   translateVideoRoute,
   type StepProgress,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { ProgressSample } from "@/lib/processing/eta";

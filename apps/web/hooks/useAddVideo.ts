@@ -1,6 +1,6 @@
 "use client";
 
-import { addTranscriptRoute, type RequestBody } from "@linguastream/contracts";
+import { addTranscriptRoute, type RequestBody } from "@clipmaku/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
 import {

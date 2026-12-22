@@ -1,4 +1,4 @@
-import { ApiError, type RouteContract } from "@linguastream/contracts";
+import { ApiError, type RouteContract } from "@clipmaku/contracts";
 import type { z } from "zod";
 
 export class ApiRequestError extends Error {

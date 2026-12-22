@@ -1,4 +1,4 @@
-import type { Line, LineEnd } from "@linguastream/contracts";
+import type { Line, LineEnd } from "@clipmaku/contracts";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { AbLoop } from "@/lib/watch/ab-loop";

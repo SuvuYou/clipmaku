@@ -4,7 +4,7 @@ import {
   CurrentUser,
   getCurrentUserRoute,
   updateUserRoute,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import request from "supertest";
 import {
   TEST_WEB_ORIGIN,
@@ -46,7 +46,7 @@ describe("/api/user", () => {
     ).expect(200);
     expect(CurrentUser.parse(res.body)).toEqual({
       id: "user-1",
-      email: "user-1@linguastream.test",
+      email: "user-1@clipmaku.test",
       display_name: null,
       native_language: "uk",
       learning_language: "de",

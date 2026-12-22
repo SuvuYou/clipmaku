@@ -4,7 +4,7 @@ import {
   knownPercent,
   type Coverage,
   type LibraryVideo,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { CircleAlert, LoaderCircle, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";

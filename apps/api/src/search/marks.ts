@@ -1,4 +1,4 @@
-import type { SearchClipWord, TextRange } from "@linguastream/contracts";
+import type { SearchClipWord, TextRange } from "@clipmaku/contracts";
 import { isCountedWord } from "../processing/index/lemma-counts";
 import type { StoredWord } from "../processing/analyse/analyse";
 import { MARK_END, MARK_START } from "./search.sql";

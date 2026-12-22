@@ -1,4 +1,4 @@
-import type { ReviewCard, VocabularyWordDetail } from "@linguastream/contracts";
+import type { ReviewCard, VocabularyWordDetail } from "@clipmaku/contracts";
 
 export function withEdits(
   card: ReviewCard,

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { SearchScope } from "@linguastream/contracts";
+import type { SearchScope } from "@clipmaku/contracts";
 import { persist } from "zustand/middleware";
 
 interface SearchOverlayState {
@@ -28,7 +28,7 @@ export const useSearchOverlay = create<SearchOverlayState>()(
       setScope: (scope) => set({ scope }),
     }),
     {
-      name: "linguastream-search",
+      name: "clipmaku-search",
       partialize: (state) => ({ exact: state.exact, scope: state.scope }),
     },
   ),

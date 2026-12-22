@@ -4,7 +4,7 @@ import type {
   ReviewCard,
   ReviewRating,
   VocabularyWordDetail,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useCallback,

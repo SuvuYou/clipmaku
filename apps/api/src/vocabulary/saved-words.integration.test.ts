@@ -1,5 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import { SavedVideoWords } from "@linguastream/contracts";
+import { SavedVideoWords } from "@clipmaku/contracts";
 import request from "supertest";
 import { TEST_WEB_ORIGIN, createTestApp } from "../test/auth-fakes";
 import { SavedWordsRepository } from "./saved-words.repository";

@@ -13,8 +13,8 @@ import {
   type CreateList,
   type UpdateList,
   type WordList,
-} from "@linguastream/contracts";
-import { Prisma } from "@linguastream/db";
+} from "@clipmaku/contracts";
+import { Prisma } from "@clipmaku/db";
 import { CLOCK, type Clock } from "../usage/spend-limiter";
 import { ListsRepository, type ListRow } from "./lists.repository";
 

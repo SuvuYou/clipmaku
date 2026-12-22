@@ -1,4 +1,4 @@
-import type { WordSplit } from "@linguastream/contracts";
+import type { WordSplit } from "@clipmaku/contracts";
 import type { StoredWord } from "../processing/analyse/analyse";
 
 const letters = (text: string) => text.replace(/[^\p{L}]/gu, "");

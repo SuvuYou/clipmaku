@@ -4,7 +4,7 @@ import {
   ThrottlerGuard,
   type ThrottlerOptions,
 } from "@nestjs/throttler";
-import type { ApiError } from "@linguastream/contracts";
+import type { ApiError } from "@clipmaku/contracts";
 import type { AuthUser } from "../auth/auth-user";
 
 export const DEFAULT_RATE_LIMIT = { limit: 300, ttl: 60_000 };

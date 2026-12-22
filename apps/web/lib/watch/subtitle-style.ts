@@ -3,7 +3,7 @@ import type {
   SubtitleFont,
   TrackStyle,
   WordColours,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import type { CSSProperties } from "react";
 import {
   COLOURED_STATUSES,

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { adminAuth } from "@/lib/initializations/firebase/firebase-admin";
-import { db, type User } from "@linguastream/db";
+import { db, type User } from "@clipmaku/db";
 
 export async function getCurrentUser(): Promise<User | null> {
   const cookieStore = await cookies();

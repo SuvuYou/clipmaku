@@ -1,4 +1,4 @@
-import type { SearchClip } from "@linguastream/contracts";
+import type { SearchClip } from "@clipmaku/contracts";
 import ClipPlayer from "@/components/features/review/ClipPlayer";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

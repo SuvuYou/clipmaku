@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import type { DictionaryEntry } from "@linguastream/contracts";
+import type { DictionaryEntry } from "@clipmaku/contracts";
 import type { VocabularyRepository } from "../vocabulary/vocabulary.repository";
 import { glossKey, type DictionaryRepository } from "./dictionary.repository";
 import type {
   LookupLine,
   WordLookupRepository,
 } from "./word-lookup.repository";
-import { buildPhraseIndex } from "@linguastream/db";
+import { buildPhraseIndex } from "@clipmaku/db";
 import type { PhrasesRepository } from "./phrases.repository";
 import { WordLookupService } from "./word-lookup.service";
 

@@ -4,7 +4,7 @@ import {
   parseYoutubeTranscript,
   type addTranscriptRoute,
   type RequestBody,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";

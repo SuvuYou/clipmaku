@@ -1,6 +1,6 @@
 "use client";
 
-import type { NotebookPage } from "@linguastream/contracts";
+import type { NotebookPage } from "@clipmaku/contracts";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import ListDialog from "@/components/features/lists/ListDialog";

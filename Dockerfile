@@ -25,15 +25,15 @@ COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN --mount=type=secret,id=sentry_auth_token,required=false \
     SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
-    pnpm turbo run build --filter=@linguastream/api --filter=@linguastream/web
+    pnpm turbo run build --filter=@clipmaku/api --filter=@clipmaku/web
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm --filter @linguastream/api deploy --prod --ignore-scripts /out/api \
+    pnpm --filter @clipmaku/api deploy --prod --ignore-scripts /out/api \
  && for client in node_modules/.pnpm/@prisma+client@*/node_modules/.prisma; do \
       cp -R "$client" "/out/api/$(dirname "$client")/"; \
     done \
  && ls /out/api/node_modules/.pnpm/@prisma+client@*/node_modules/.prisma/client/index.js
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm --filter @linguastream/db deploy /out/db
+    pnpm --filter @clipmaku/db deploy /out/db
 
 FROM node:24-bookworm-slim AS api
 ENV NODE_ENV=production

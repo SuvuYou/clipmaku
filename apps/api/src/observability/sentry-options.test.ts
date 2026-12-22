@@ -1,4 +1,4 @@
-import { scrubEvent } from "@linguastream/contracts";
+import { scrubEvent } from "@clipmaku/contracts";
 import { sentryOptions } from "./sentry-options";
 
 describe("sentryOptions", () => {

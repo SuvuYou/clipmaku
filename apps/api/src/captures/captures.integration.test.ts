@@ -4,7 +4,7 @@ import {
   CaptureCreated,
   CaptureLookup,
   MAX_TRACK_CHARS,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import request from "supertest";

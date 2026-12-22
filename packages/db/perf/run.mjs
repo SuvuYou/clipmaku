@@ -21,7 +21,7 @@ function perfUrl() {
   if (!base)
     throw new Error("Set PERF_DATABASE_URL or DATABASE_URL in the root .env.");
   const url = new URL(base);
-  if (!fromEnv) url.pathname = "/linguastream_perf";
+  if (!fromEnv) url.pathname = "/clipmaku_perf";
   if (!url.pathname.endsWith("_perf")) {
     throw new Error(
       `Refusing to run against "${url.pathname.slice(1)}": the name must end in "_perf".`,

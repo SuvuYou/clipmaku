@@ -1,10 +1,6 @@
 "use client";
 
-import type {
-  CardLayout,
-  CardSection,
-  WordList,
-} from "@linguastream/contracts";
+import type { CardLayout, CardSection, WordList } from "@clipmaku/contracts";
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

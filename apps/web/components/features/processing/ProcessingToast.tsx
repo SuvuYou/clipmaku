@@ -1,6 +1,6 @@
 "use client";
 
-import type { ProcessingEvent } from "@linguastream/contracts";
+import type { ProcessingEvent } from "@clipmaku/contracts";
 import { CircleAlert, CircleCheck, LoaderCircle, X } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";

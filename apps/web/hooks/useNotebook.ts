@@ -12,7 +12,7 @@ import {
   listVocabularyRoute,
   setWordStatusRoute,
   type SetWordStatus,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   keepPreviousData,
   useInfiniteQuery,

@@ -1,6 +1,6 @@
 "use client";
 
-import type { UsageSummary } from "@linguastream/contracts";
+import type { UsageSummary } from "@clipmaku/contracts";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUsage } from "@/hooks/useUsage";

@@ -1,5 +1,5 @@
 import { Controller, Get, Inject } from "@nestjs/common";
-import type { UsageSummary } from "@linguastream/contracts";
+import type { UsageSummary } from "@clipmaku/contracts";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { UsageService } from "./usage.service";

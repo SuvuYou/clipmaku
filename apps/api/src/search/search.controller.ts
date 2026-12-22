@@ -3,7 +3,7 @@ import {
   searchLibraryRoute,
   type RequestQuery,
   type SearchPage,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { ValidQuery } from "../http/valid-input.decorators";

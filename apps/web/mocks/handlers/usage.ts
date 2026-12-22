@@ -1,4 +1,4 @@
-import { getUsageRoute } from "@linguastream/contracts";
+import { getUsageRoute } from "@clipmaku/contracts";
 import { mockUsage } from "../fixtures/usage";
 import { mockRoute } from "../mockRoute";
 

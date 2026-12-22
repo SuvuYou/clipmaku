@@ -11,10 +11,11 @@ function tokens(scheme: "dark" | "light"): Record<string, string> {
     css.indexOf("\n}", marker),
   );
   return Object.fromEntries(
-    [...block.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6});/g)].map((m) => [
-      m[1]!,
-      m[2]!,
-    ]),
+    [
+      ...block.matchAll(
+        /--([\w-]+):\s*(?:var\(--[\w-]+,\s*)?(#[0-9a-fA-F]{6})\)?;/g,
+      ),
+    ].map((m) => [m[1]!, m[2]!]),
   );
 }
 

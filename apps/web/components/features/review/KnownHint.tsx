@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReviewCard } from "@linguastream/contracts";
+import type { ReviewCard } from "@clipmaku/contracts";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useMarkKnown, useSnoozeKnownHint } from "@/hooks/useReview";

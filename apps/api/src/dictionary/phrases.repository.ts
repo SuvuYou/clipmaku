@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { buildPhraseIndex, db, type PhraseIndex } from "@linguastream/db";
+import { buildPhraseIndex, db, type PhraseIndex } from "@clipmaku/db";
 
 @Injectable()
 export class PhrasesRepository {

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { HealthCheck, HealthResponse } from "@linguastream/contracts";
-import { db } from "@linguastream/db";
+import type { HealthCheck, HealthResponse } from "@clipmaku/contracts";
+import { db } from "@clipmaku/db";
 import type { Redis } from "ioredis";
 import { REDIS_CLIENT } from "../redis/redis.module";
 

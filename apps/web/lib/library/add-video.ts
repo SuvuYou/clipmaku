@@ -1,4 +1,4 @@
-import type { SendState } from "@linguastream/contracts";
+import type { SendState } from "@clipmaku/contracts";
 
 const names = new Intl.DisplayNames(["en"], { type: "language" });
 
@@ -57,7 +57,7 @@ export function sendMessage(
       };
     case "update":
       return {
-        text: "Update the LinguaStream extension to add videos.",
+        text: "Update the Clipmaku extension to add videos.",
         done: false,
       };
     case "rate-limited":

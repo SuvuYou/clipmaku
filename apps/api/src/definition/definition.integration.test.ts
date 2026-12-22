@@ -1,5 +1,5 @@
 import { Logger, type INestApplication } from "@nestjs/common";
-import { ApiError, WordDefinition } from "@linguastream/contracts";
+import { ApiError, WordDefinition } from "@clipmaku/contracts";
 import request from "supertest";
 import { InMemoryUsageStore, createTestApp } from "../test/auth-fakes";
 import { UsageStore } from "../usage/usage-store";

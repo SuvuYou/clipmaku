@@ -58,8 +58,8 @@ export default function PrivacyNote() {
           Privacy note
         </h1>
         <p className="text-sm text-text-2">
-          LinguaStream is a private project for a few friends. This page says
-          what it keeps about you and why.
+          Clipmaku is a private project for a few friends. This page says what
+          it keeps about you and why.
         </p>
       </header>
       {SECTIONS.map((section) => (

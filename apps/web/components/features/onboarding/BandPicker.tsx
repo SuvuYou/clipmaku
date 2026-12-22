@@ -1,6 +1,6 @@
 "use client";
 
-import type { PlacementBand } from "@linguastream/contracts";
+import type { PlacementBand } from "@clipmaku/contracts";
 import { RadioGroup } from "radix-ui";
 import {
   formatRange,

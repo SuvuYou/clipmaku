@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuth } from "@/lib/initializations/firebase/firebase-admin";
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 
 export const RECENT_SIGN_IN_SECONDS = 5 * 60;
 

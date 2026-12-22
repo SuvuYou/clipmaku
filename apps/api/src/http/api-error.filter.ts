@@ -5,7 +5,7 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from "@nestjs/common";
-import { ApiError } from "@linguastream/contracts";
+import { ApiError } from "@clipmaku/contracts";
 import { SentryExceptionCaptured } from "@sentry/nestjs";
 import type { Response } from "express";
 import { currentTraceId } from "../observability/trace";

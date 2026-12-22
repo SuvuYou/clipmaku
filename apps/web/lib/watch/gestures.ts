@@ -1,4 +1,4 @@
-import type { WordAction, WordGestures } from "@linguastream/contracts";
+import type { WordAction, WordGestures } from "@clipmaku/contracts";
 
 export type Gesture = keyof WordGestures;
 

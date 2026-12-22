@@ -2,7 +2,7 @@ import type { Redis } from "ioredis";
 import { HEALTH_TIMEOUT_MS, HealthService } from "./health.service";
 
 const queryRaw = vi.hoisted(() => vi.fn());
-vi.mock("@linguastream/db", () => ({ db: { $queryRaw: queryRaw } }));
+vi.mock("@clipmaku/db", () => ({ db: { $queryRaw: queryRaw } }));
 
 const service = (ping: () => Promise<string>) =>
   new HealthService({ ping } as unknown as Redis);

@@ -4,7 +4,7 @@ import {
   updateUserRoute,
   type CurrentUser,
   type RequestBody,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { mockUser } from "../fixtures/user";
 import { mockRoute } from "../mockRoute";
 

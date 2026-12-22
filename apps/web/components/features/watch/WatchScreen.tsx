@@ -37,7 +37,7 @@ import type {
   LineEnd,
   SubtitleVisibility,
   VideoDetail,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import ControlBar from "./ControlBar";
 import { LINE_END_MODES } from "./PlayerSettingsMenu";
 import SidebarTabs, { type SidebarTab } from "./SidebarTabs";

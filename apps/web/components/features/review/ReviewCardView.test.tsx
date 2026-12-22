@@ -2,7 +2,7 @@ import {
   DEFAULT_CARD_LAYOUT,
   type CardLayout,
   type CardSection,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createWrapper } from "@/helpers/tests/providers";

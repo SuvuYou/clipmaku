@@ -5,7 +5,7 @@ import {
   retryTrackRoute,
   type LibraryVideo,
   type ProcessingEvent,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   keepPreviousData,
   useMutation,

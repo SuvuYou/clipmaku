@@ -3,7 +3,7 @@ import {
   PROCESSING_STEPS,
   type ProcessingEvent,
   type ProcessingStep,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { UnrecoverableError, type Job } from "bullmq";
 import { SpendLimiter } from "../usage/spend-limiter";
 import { UsageCounter } from "../usage/usage-counter";

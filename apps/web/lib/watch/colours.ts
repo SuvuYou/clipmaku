@@ -4,7 +4,7 @@ import type {
   WordColours,
   WordStatus,
   WordSwatch,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 export const SWATCH_COLOURS: Record<
   WordSwatch,

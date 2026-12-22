@@ -7,7 +7,7 @@ import {
   type Line,
   type SavedLine,
   type SavedLines,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { toast } from "sonner";

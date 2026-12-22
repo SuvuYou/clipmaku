@@ -3,7 +3,7 @@ import {
   parseYoutubeTranscript,
   type LibraryPage,
   type LibraryVideo,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { mockVideos } from "./watch";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

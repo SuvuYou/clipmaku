@@ -1,4 +1,4 @@
-import { DEFAULT_CARD_LAYOUT } from "@linguastream/contracts";
+import { DEFAULT_CARD_LAYOUT } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import { moveSection, shownOn, toggleSection } from "./layout";
 

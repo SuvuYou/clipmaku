@@ -5,7 +5,7 @@ import type {
   ReviewCard,
   VocabularyWordDetail,
   WordList,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { Skeleton } from "@/components/ui/skeleton";
 import WordEditForm from "@/components/features/vocabulary/WordEditForm";
 import {

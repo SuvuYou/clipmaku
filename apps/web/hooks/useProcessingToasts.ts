@@ -6,7 +6,7 @@ import {
   translateVideoRoute,
   type ProcessingEvent,
   type TranslationErrorCode,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { apiRequest } from "@/lib/api/client";
 import { openProcessingEvents } from "@/lib/api/processing-events";

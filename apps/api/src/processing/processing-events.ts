@@ -4,7 +4,7 @@ import {
   Logger,
   type OnModuleDestroy,
 } from "@nestjs/common";
-import { ProcessingEvent } from "@linguastream/contracts";
+import { ProcessingEvent } from "@clipmaku/contracts";
 import { QueueEvents } from "bullmq";
 import {
   Observable,

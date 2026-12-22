@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { getCurrentUser } from "./session";
-import { db, type User } from "@linguastream/db";
+import { db, type User } from "@clipmaku/db";
 import { adminAuth } from "@/lib/initializations/firebase/firebase-admin";
 import { cookies } from "next/headers";
 import { DecodedIdToken } from "firebase-admin/auth";
@@ -9,7 +9,7 @@ vi.mock("next/headers", () => ({
   cookies: vi.fn(),
 }));
 
-vi.mock("@linguastream/db", () => ({
+vi.mock("@clipmaku/db", () => ({
   db: {
     user: {
       findUnique: vi.fn(),

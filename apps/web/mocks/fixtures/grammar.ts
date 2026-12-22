@@ -1,4 +1,4 @@
-import type { LineGrammar } from "@linguastream/contracts";
+import type { LineGrammar } from "@clipmaku/contracts";
 
 const WORDS: [text: string, gender: "m" | "f" | "n" | null][] = [
   ["Dieser", null],

@@ -1,4 +1,4 @@
-import type { SearchScope } from "@linguastream/contracts";
+import type { SearchScope } from "@clipmaku/contracts";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";

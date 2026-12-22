@@ -4,8 +4,8 @@ import type {
   NotebookSort,
   VerbFeature,
   WordStatus,
-} from "@linguastream/contracts";
-import { Prisma } from "@linguastream/db";
+} from "@clipmaku/contracts";
+import { Prisma } from "@clipmaku/db";
 import { NOUN_POS } from "../dictionary/word-pack";
 
 export interface NotebookFilters {

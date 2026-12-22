@@ -1,5 +1,5 @@
 {
-  "name": "@linguastream/web",
+  "name": "@clipmaku/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
-    "@linguastream/contracts": "workspace:*",
-    "@linguastream/db": "workspace:*",
+    "@clipmaku/contracts": "workspace:*",
+    "@clipmaku/db": "workspace:*",
     "@sentry/nextjs": "^11.28.0",
     "@tanstack/react-query": "^5.96.2",
     "@vitest/coverage-v8": "^4.1.4",

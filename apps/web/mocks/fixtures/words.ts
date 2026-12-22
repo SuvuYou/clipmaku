@@ -21,8 +21,8 @@ import type {
   WordUses,
   WordUsage,
   SenseRef,
-} from "@linguastream/contracts";
-import { usageLabels } from "@linguastream/contracts";
+} from "@clipmaku/contracts";
+import { usageLabels } from "@clipmaku/contracts";
 
 const FORMS: Record<string, string | null> = {
   Guten: "gut",

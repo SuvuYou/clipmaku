@@ -1,4 +1,4 @@
-import type { DictionaryEntry, WordForm } from "@linguastream/contracts";
+import type { DictionaryEntry, WordForm } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import { formsView, type FormsView } from "./forms";
 

@@ -1,8 +1,8 @@
 "use client";
 
-import type { NotebookWord } from "@linguastream/contracts";
+import type { NotebookWord } from "@clipmaku/contracts";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BULK_WORDS_MAX } from "@linguastream/contracts";
+import { BULK_WORDS_MAX } from "@clipmaku/contracts";
 import { useEffect, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useNotebook, useQuickStatus } from "@/hooks/useNotebook";

@@ -7,8 +7,8 @@ import {
   type SenseTranslation,
   type SetWordStatus,
   type WordStatus,
-} from "@linguastream/contracts";
-import { db } from "@linguastream/db";
+} from "@clipmaku/contracts";
+import { db } from "@clipmaku/db";
 import { PLACE_SELECT, personalOf, type PlaceRow } from "./places";
 
 export interface WordRow {

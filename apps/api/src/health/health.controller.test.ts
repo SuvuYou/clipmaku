@@ -1,5 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import { HealthResponse } from "@linguastream/contracts";
+import { HealthResponse } from "@clipmaku/contracts";
 import request from "supertest";
 import { createTestApp } from "../test/auth-fakes";
 import { HealthService } from "./health.service";

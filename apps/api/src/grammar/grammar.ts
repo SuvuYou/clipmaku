@@ -1,10 +1,10 @@
-import { casePhrases } from "@linguastream/db";
+import { casePhrases } from "@clipmaku/db";
 import type {
   CasePhrase,
   FiniteVerb,
   GrammarGender,
   LineGrammar,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import type { StoredWord } from "../processing/analyse/analyse";
 
 export interface NounInfo {

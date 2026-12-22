@@ -1,5 +1,5 @@
 import { Controller, Get, Inject, Res } from "@nestjs/common";
-import type { HealthResponse } from "@linguastream/contracts";
+import type { HealthResponse } from "@clipmaku/contracts";
 import type { Response } from "express";
 import { PublicRoute } from "../auth/public.decorator";
 import { HealthService } from "./health.service";

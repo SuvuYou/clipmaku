@@ -1,4 +1,4 @@
-import type { WordList } from "@linguastream/contracts";
+import type { WordList } from "@clipmaku/contracts";
 import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";

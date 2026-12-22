@@ -1,7 +1,7 @@
 import type { Type } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
-import type { ProcessingEvent } from "@linguastream/contracts";
+import type { ProcessingEvent } from "@clipmaku/contracts";
 import type { DecodedIdToken, UserRecord } from "firebase-admin/auth";
 import { NEVER, Subject, filter, map } from "rxjs";
 import type { Mock } from "vitest";
@@ -75,7 +75,7 @@ export function fakeUsersRepository(
   const ids = new Set(Object.values(users));
   const profile = (id: string): UserProfile => ({
     id,
-    email: `${id}@linguastream.test`,
+    email: `${id}@clipmaku.test`,
     displayName: null,
     nativeLanguage: "uk",
     learningLanguage: "de",

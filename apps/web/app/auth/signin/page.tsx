@@ -77,7 +77,7 @@ export default function SignIn() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="pb-2 text-xl font-medium underline underline-offset-4 decoration-primary decoration-2">
-            LinguaStream
+            Clipmaku
           </CardTitle>
           <CardDescription>
             {isSignUp ? "Create an account" : "Sign in to continue"}

@@ -1,5 +1,5 @@
 import { Controller, Get, type INestApplication } from "@nestjs/common";
-import { ApiError } from "@linguastream/contracts";
+import { ApiError } from "@clipmaku/contracts";
 import request from "supertest";
 import { createTestApp } from "../test/auth-fakes";
 import type { AuthUser } from "./auth-user";

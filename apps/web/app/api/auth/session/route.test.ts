@@ -1,6 +1,6 @@
 import { POST, DELETE, RECENT_SIGN_IN_SECONDS } from "./route";
 import { adminAuth } from "@/lib/initializations/firebase/firebase-admin";
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import type { DecodedIdToken } from "firebase-admin/auth";
@@ -16,7 +16,7 @@ vi.mock("@/lib/initializations/firebase/firebase-admin", () => ({
   adminAuth: () => auth,
 }));
 
-vi.mock("@linguastream/db", () => ({
+vi.mock("@clipmaku/db", () => ({
   db: {
     user: {
       upsert: vi.fn(),
@@ -134,7 +134,7 @@ describe("POST api/auth/session", () => {
   );
 
   it("compares against WEB_ORIGIN when it's set", async () => {
-    vi.stubEnv("WEB_ORIGIN", "https://linguastream.example");
+    vi.stubEnv("WEB_ORIGIN", "https://clipmaku.example");
     const res = await POST(signIn("fake-token"));
     expect(res.status).toBe(403);
     vi.unstubAllEnvs();

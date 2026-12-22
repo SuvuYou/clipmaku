@@ -23,7 +23,7 @@ import {
   type SavedWord,
   type WordLookup,
   type WordUses,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import type { Response } from "express";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";

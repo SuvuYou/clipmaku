@@ -28,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LinguaStream",
+  title: "Clipmaku",
   description: "Language learning through immersion",
 };
 

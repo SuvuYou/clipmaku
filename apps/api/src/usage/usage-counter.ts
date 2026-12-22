@@ -3,7 +3,7 @@ import {
   USAGE_FEATURES,
   type FeatureUsage,
   type UsageFeature,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { CLOCK, type Clock } from "./spend-limiter";
 import {
   DAY_KEY_TTL_SECONDS,

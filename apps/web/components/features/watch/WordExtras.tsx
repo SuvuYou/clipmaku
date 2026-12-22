@@ -6,7 +6,7 @@ import {
   type EntryRelations,
   type RelatedTerm,
   type RelationGroup,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { Fragment, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";

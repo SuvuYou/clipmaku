@@ -8,7 +8,7 @@ import type {
   ApiError,
   TranslationRequested,
   VideoDeleted,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { ProcessingService } from "../processing/processing.service";
 import { VideosRepository } from "./videos.repository";
 

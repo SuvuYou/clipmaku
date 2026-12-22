@@ -1,4 +1,4 @@
-import { scrubBreadcrumb, scrubEvent } from "@linguastream/contracts";
+import { scrubBreadcrumb, scrubEvent } from "@clipmaku/contracts";
 
 export function sentryOptions(dsn: string | undefined) {
   const value = dsn?.trim() || undefined;

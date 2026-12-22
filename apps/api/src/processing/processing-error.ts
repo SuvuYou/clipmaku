@@ -1,4 +1,4 @@
-import type { ProcessingErrorCode } from "@linguastream/contracts";
+import type { ProcessingErrorCode } from "@clipmaku/contracts";
 
 export class ProcessingError extends Error {
   constructor(

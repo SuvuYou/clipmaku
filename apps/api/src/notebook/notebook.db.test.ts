@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { DictionaryRepository } from "../dictionary/dictionary.repository";
 import { NotebookRepository } from "./notebook.repository";
 import { NotebookService, type NotebookQuery } from "./notebook.service";

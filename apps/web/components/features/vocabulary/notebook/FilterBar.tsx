@@ -1,4 +1,4 @@
-import type { NotebookPage } from "@linguastream/contracts";
+import type { NotebookPage } from "@clipmaku/contracts";
 import { Eye, EyeOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { rangeLabel } from "@/components/ui/date-range-picker";

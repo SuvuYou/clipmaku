@@ -2,7 +2,7 @@ import {
   DARK_WORD_SWATCHES,
   DEFAULT_PREFERENCES,
   WORD_SWATCHES,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import {
   SWATCH_COLOURS,

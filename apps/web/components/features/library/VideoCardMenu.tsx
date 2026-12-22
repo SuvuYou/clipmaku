@@ -1,6 +1,6 @@
 "use client";
 
-import type { LibraryVideo } from "@linguastream/contracts";
+import type { LibraryVideo } from "@clipmaku/contracts";
 import { Ellipsis, Languages, Play, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";

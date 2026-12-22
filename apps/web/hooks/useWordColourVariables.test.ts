@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES } from "@linguastream/contracts";
+import { DEFAULT_PREFERENCES } from "@clipmaku/contracts";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { useWordColourVariables } from "./useWordColourVariables";

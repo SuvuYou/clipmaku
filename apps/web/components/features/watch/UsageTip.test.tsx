@@ -1,4 +1,4 @@
-import type { WordUsage } from "@linguastream/contracts";
+import type { WordUsage } from "@clipmaku/contracts";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWrapper } from "@/helpers/tests/providers";

@@ -2,7 +2,7 @@ import {
   PROCESSING_EVENT_NAME,
   ProcessingEvent,
   processingEventsRoute,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 type Subscriber = (event: ProcessingEvent) => void;
 

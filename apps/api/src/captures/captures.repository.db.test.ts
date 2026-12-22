@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { CapturesRepository, type NewCapture } from "./captures.repository";
 

@@ -1,5 +1,5 @@
 import { Controller, Delete, Inject } from "@nestjs/common";
-import type { AccountDeleted } from "@linguastream/contracts";
+import type { AccountDeleted } from "@clipmaku/contracts";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { RateLimit } from "../http/rate-limit";

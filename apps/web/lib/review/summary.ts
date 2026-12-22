@@ -1,4 +1,4 @@
-import type { ReviewCard, ReviewRating } from "@linguastream/contracts";
+import type { ReviewCard, ReviewRating } from "@clipmaku/contracts";
 
 export interface SessionAnswer {
   card: ReviewCard;

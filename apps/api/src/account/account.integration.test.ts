@@ -3,7 +3,7 @@ import {
   AccountDeleted,
   ApiError,
   deleteAccountRoute,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import request from "supertest";
 import {
   TEST_WEB_ORIGIN,

@@ -1,7 +1,4 @@
-import type {
-  WordConnection,
-  WordConnectionVideo,
-} from "@linguastream/contracts";
+import type { WordConnection, WordConnectionVideo } from "@clipmaku/contracts";
 import { useState } from "react";
 import { coverTint, thumbnailUrl } from "@/lib/library/format";
 import { placeKey, plural } from "./places";

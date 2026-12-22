@@ -1,9 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import {
-  SavedLine,
-  SavedLineDeleted,
-  SavedLines,
-} from "@linguastream/contracts";
+import { SavedLine, SavedLineDeleted, SavedLines } from "@clipmaku/contracts";
 import request from "supertest";
 import { TEST_WEB_ORIGIN, createTestApp } from "../test/auth-fakes";
 import { SavedLinesRepository } from "./saved-lines.repository";

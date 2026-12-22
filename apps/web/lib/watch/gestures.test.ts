@@ -1,4 +1,4 @@
-import { HOVER_ACTIONS, WORD_ACTIONS } from "@linguastream/contracts";
+import { HOVER_ACTIONS, WORD_ACTIONS } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import {
   clickGesture,

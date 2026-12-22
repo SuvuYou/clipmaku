@@ -1,5 +1,5 @@
 {
-  "name": "linguastream",
+  "name": "clipmaku",
   "private": true,
   "packageManager": "pnpm@12.23.0",
   "engines": {
@@ -15,14 +15,14 @@
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage",
     "test:integration": "turbo run test:integration --concurrency=1",
-    "api:openapi": "pnpm --filter @linguastream/contracts openapi",
-    "db:migrate": "pnpm --filter @linguastream/db db:migrate",
-    "db:generate": "pnpm --filter @linguastream/db db:generate",
-    "db:studio": "pnpm --filter @linguastream/db db:studio",
-    "db:import-dictionary": "pnpm --filter @linguastream/db db:import-dictionary",
-    "db:import-thesaurus": "pnpm --filter @linguastream/db db:import-thesaurus",
-    "db:sample-grammar": "pnpm --filter @linguastream/db db:sample-grammar",
-    "db:sample-phrases": "pnpm --filter @linguastream/db db:sample-phrases"
+    "api:openapi": "pnpm --filter @clipmaku/contracts openapi",
+    "db:migrate": "pnpm --filter @clipmaku/db db:migrate",
+    "db:generate": "pnpm --filter @clipmaku/db db:generate",
+    "db:studio": "pnpm --filter @clipmaku/db db:studio",
+    "db:import-dictionary": "pnpm --filter @clipmaku/db db:import-dictionary",
+    "db:import-thesaurus": "pnpm --filter @clipmaku/db db:import-thesaurus",
+    "db:sample-grammar": "pnpm --filter @clipmaku/db db:sample-grammar",
+    "db:sample-phrases": "pnpm --filter @clipmaku/db db:sample-phrases"
   },
   "devDependencies": {
     "prettier": "^3.10.3",

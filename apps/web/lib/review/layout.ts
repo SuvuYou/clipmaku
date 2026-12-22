@@ -2,7 +2,7 @@ import {
   CARD_SECTION_SIDE,
   type CardLayout,
   type CardSection,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 export const CARD_SECTION_LABELS: Record<CardSection, string> = {
   clip: "Clip from your video",

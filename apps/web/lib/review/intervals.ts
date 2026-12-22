@@ -1,4 +1,4 @@
-import type { NextDue, ReviewRating } from "@linguastream/contracts";
+import type { NextDue, ReviewRating } from "@clipmaku/contracts";
 
 export const RATINGS: readonly {
   rating: ReviewRating;

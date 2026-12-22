@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { gzipSync } from "node:zlib";
 import { ProcessingRepository } from "./processing.repository";
 import { ANALYSIS_VERSION } from "./analyse/analysis-version";

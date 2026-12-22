@@ -1,4 +1,4 @@
-import type { LineGrammar } from "@linguastream/contracts";
+import type { LineGrammar } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import { mockLineGrammar } from "@/mocks/fixtures/grammar";
 import {

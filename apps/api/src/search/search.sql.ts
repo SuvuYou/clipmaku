@@ -1,5 +1,5 @@
-import type { SearchScope } from "@linguastream/contracts";
-import { Prisma } from "@linguastream/db";
+import type { SearchScope } from "@clipmaku/contracts";
+import { Prisma } from "@clipmaku/db";
 
 export const MARK_START = "\u0001";
 export const MARK_END = "\u0002";

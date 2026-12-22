@@ -1,6 +1,6 @@
 "use client";
 
-import type { SavedVideoWord } from "@linguastream/contracts";
+import type { SavedVideoWord } from "@clipmaku/contracts";
 import { ArrowRight, Eye, EyeOff, Play } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useState } from "react";

@@ -1,4 +1,4 @@
-import { searchLibraryRoute } from "@linguastream/contracts";
+import { searchLibraryRoute } from "@clipmaku/contracts";
 import { mockSearch } from "../fixtures/search";
 import { mockRoute } from "../mockRoute";
 

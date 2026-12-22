@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReviewCard } from "@linguastream/contracts";
+import type { ReviewCard } from "@clipmaku/contracts";
 import { RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";

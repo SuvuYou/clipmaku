@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { User } from "@linguastream/db";
+import type { User } from "@clipmaku/db";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/firebase/session";
 import { isGroupMocked } from "@/mocks/config";

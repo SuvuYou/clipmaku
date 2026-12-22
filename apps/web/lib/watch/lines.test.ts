@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Line } from "@linguastream/contracts";
+import type { Line } from "@clipmaku/contracts";
 import {
   activeIndex,
   filterLines,

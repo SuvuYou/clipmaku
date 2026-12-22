@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { ReviewRepository } from "./review.repository";
 
 const repo = new ReviewRepository();

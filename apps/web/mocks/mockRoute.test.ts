@@ -11,7 +11,7 @@ import {
   updatePreferencesRoute,
   getVideoRoute,
   getWordDefinitionRoute,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { setupServer } from "msw/node";
 import { z } from "zod";
 import { mockRoute } from "./mockRoute";

@@ -1,4 +1,4 @@
-import { WordList } from "@linguastream/contracts";
+import { WordList } from "@clipmaku/contracts";
 import { beforeEach, describe, expect, it } from "vitest";
 import { MOCK_NOTEBOOK_LISTS } from "./notebook";
 import {

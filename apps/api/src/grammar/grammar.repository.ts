@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { db } from "@linguastream/db";
-import type { GrammarGender } from "@linguastream/contracts";
+import { db } from "@clipmaku/db";
+import type { GrammarGender } from "@clipmaku/contracts";
 import type { StoredWord } from "../processing/analyse/analyse";
 import type { NounInfo } from "./grammar";
 

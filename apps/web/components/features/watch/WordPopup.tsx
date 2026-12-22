@@ -1,10 +1,6 @@
 "use client";
 
-import type {
-  SensePick,
-  WordLookup,
-  WordStatus,
-} from "@linguastream/contracts";
+import type { SensePick, WordLookup, WordStatus } from "@clipmaku/contracts";
 import { X } from "lucide-react";
 import { Popover } from "radix-ui";
 import type { RefObject } from "react";

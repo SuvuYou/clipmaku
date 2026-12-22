@@ -1,4 +1,4 @@
-import type { Line } from "@linguastream/contracts";
+import type { Line } from "@clipmaku/contracts";
 
 /**
  * Start of each word in the line. Words that share a start (hand-made captions give every

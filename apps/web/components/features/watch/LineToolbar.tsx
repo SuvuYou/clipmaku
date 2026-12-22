@@ -1,6 +1,6 @@
 "use client";
 
-import type { Line } from "@linguastream/contracts";
+import type { Line } from "@clipmaku/contracts";
 import { Bookmark, Copy, Rows3, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";

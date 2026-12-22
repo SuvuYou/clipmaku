@@ -200,15 +200,15 @@ importers:
 
   apps/api:
     dependencies:
+      '@clipmaku/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@clipmaku/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@google/generative-ai':
         specifier: ^0.24.1
         version: 0.24.1
-      '@linguastream/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@linguastream/db':
-        specifier: workspace:*
-        version: link:../../packages/db
       '@nestjs/common':
         specifier: ^12.6.0
         version: 12.6.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -309,10 +309,10 @@ importers:
       '@base-ui/react':
         specifier: ^1.4.1
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-      '@linguastream/contracts':
+      '@clipmaku/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@linguastream/db':
+      '@clipmaku/db':
         specifier: workspace:*
         version: link:../../packages/db
       '@sentry/nextjs':

@@ -1,5 +1,5 @@
 import { Body, Param, Query } from "@nestjs/common";
-import type { RouteContract } from "@linguastream/contracts";
+import type { RouteContract } from "@clipmaku/contracts";
 import { ZodValidationPipe } from "./zod-validation.pipe";
 
 function schemaOf(route: RouteContract, part: "body" | "query" | "params") {

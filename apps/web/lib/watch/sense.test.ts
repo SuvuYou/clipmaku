@@ -1,4 +1,4 @@
-import type { WordLookup } from "@linguastream/contracts";
+import type { WordLookup } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import { contextGloss, isPicked, pickedSense, senseCount } from "./sense";
 

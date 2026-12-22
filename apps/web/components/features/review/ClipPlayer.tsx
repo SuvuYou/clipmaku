@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReviewConnection } from "@linguastream/contracts";
+import type { ReviewConnection } from "@clipmaku/contracts";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";

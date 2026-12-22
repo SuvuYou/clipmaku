@@ -12,7 +12,7 @@ import {
   type ProcessingEvent,
   type RequestParams,
   type RetriedTrack,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { Observable, interval, map, merge, takeUntil } from "rxjs";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";

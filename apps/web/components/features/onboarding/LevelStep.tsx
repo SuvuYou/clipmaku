@@ -1,6 +1,6 @@
 "use client";
 
-import type { PlacementRank } from "@linguastream/contracts";
+import type { PlacementRank } from "@clipmaku/contracts";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

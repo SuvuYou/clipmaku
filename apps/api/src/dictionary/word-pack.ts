@@ -1,4 +1,4 @@
-import type { PackWord, WordStatus } from "@linguastream/contracts";
+import type { PackWord, WordStatus } from "@clipmaku/contracts";
 import type { GlossKey } from "./dictionary.repository";
 
 export interface EntrySummary {

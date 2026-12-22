@@ -1,5 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import { SearchPage, searchLibraryRoute } from "@linguastream/contracts";
+import { SearchPage, searchLibraryRoute } from "@clipmaku/contracts";
 import request from "supertest";
 import { createTestApp } from "../test/auth-fakes";
 import { SearchService } from "./search.service";

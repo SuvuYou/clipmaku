@@ -1,7 +1,7 @@
 import { POST, DELETE, RECENT_SIGN_IN_SECONDS } from "./route";
 import { adminAuth } from "@/lib/initializations/firebase/firebase-admin";
 import { db } from "@clipmaku/db";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import type { DecodedIdToken } from "firebase-admin/auth";
 
@@ -40,6 +40,11 @@ const mockedDb = vi.mocked(db);
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("ALLOWED_EMAILS", "friend@example.com, Test@Example.com");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe("POST api/auth/session", () => {
@@ -102,6 +107,31 @@ describe("POST api/auth/session", () => {
     expect(cookies).toBeDefined();
   });
 
+  it.each([
+    ["an email that isn't listed", "stranger@example.com", undefined],
+    ["part of a listed email", "end@example.com", undefined],
+    ["a token without an email", undefined, undefined],
+    ["everyone while the list is empty", "test@example.com", ""],
+  ])("refuses %s and creates no user", async (_case, email, list) => {
+    if (list !== undefined) vi.stubEnv("ALLOWED_EMAILS", list);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    mockedAdminAuth.verifyIdToken.mockResolvedValue({
+      uid: "123",
+      email,
+      auth_time: Math.floor(Date.now() / 1000) - 10,
+    } as DecodedIdToken);
+
+    const res = await POST(signIn("fake-token"));
+
+    expect(res.status).toBe(403);
+    expect(mockedDb.user.upsert).not.toHaveBeenCalled();
+    expect(mockedAdminAuth.createSessionCookie).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      "Session not created: email is not in ALLOWED_EMAILS",
+    );
+    warn.mockRestore();
+  });
+
   it("return 401 if firebase fails", async () => {
     mockedAdminAuth.verifyIdToken.mockRejectedValue(new Error("invalid"));
 
@@ -137,7 +167,6 @@ describe("POST api/auth/session", () => {
     vi.stubEnv("WEB_ORIGIN", "https://clipmaku.example");
     const res = await POST(signIn("fake-token"));
     expect(res.status).toBe(403);
-    vi.unstubAllEnvs();
   });
 });
 

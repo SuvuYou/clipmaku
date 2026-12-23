@@ -14,6 +14,14 @@ export function isSameOrigin(req: NextRequest): boolean {
   return origin !== null && origin === expected;
 }
 
+function isAllowed(email: string | undefined): boolean {
+  const allowed = (process.env.ALLOWED_EMAILS ?? "")
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+  return email !== undefined && allowed.includes(email.toLowerCase());
+}
+
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return forbidden();
   try {
@@ -22,6 +30,11 @@ export async function POST(req: NextRequest) {
     const decoded = await adminAuth().verifyIdToken(idToken, true);
     if (Date.now() / 1000 - decoded.auth_time > RECENT_SIGN_IN_SECONDS) {
       return NextResponse.json({ ok: false }, { status: 401 });
+    }
+
+    if (!isAllowed(decoded.email)) {
+      console.warn("Session not created: email is not in ALLOWED_EMAILS");
+      return forbidden();
     }
 
     const deleting = await db.signInDeletion.findUnique({

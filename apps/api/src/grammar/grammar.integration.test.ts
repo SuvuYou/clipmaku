@@ -1,5 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import { LineGrammar } from "@linguastream/contracts";
+import { LineGrammar } from "@clipmaku/contracts";
 import request from "supertest";
 import { TEST_WEB_ORIGIN, createTestApp } from "../test/auth-fakes";
 import { GrammarRepository } from "./grammar.repository";

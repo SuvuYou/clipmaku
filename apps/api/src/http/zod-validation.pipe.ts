@@ -1,5 +1,5 @@
 import { BadRequestException, type PipeTransform } from "@nestjs/common";
-import type { ApiError } from "@linguastream/contracts";
+import type { ApiError } from "@clipmaku/contracts";
 import type { z } from "zod";
 
 export class ZodValidationPipe implements PipeTransform {

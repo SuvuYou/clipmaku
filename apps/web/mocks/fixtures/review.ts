@@ -3,7 +3,7 @@ import type {
   ReviewCard,
   ReviewGraded,
   ReviewRating,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 const id = (n: number) =>
   `0190f3c2-7d1a-7c00-8b00-${String(n).padStart(12, "0")}`;

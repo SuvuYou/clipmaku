@@ -1,5 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import { BulkWordsResult } from "@linguastream/contracts";
+import { BulkWordsResult } from "@clipmaku/contracts";
 import request from "supertest";
 import { TEST_WEB_ORIGIN, createTestApp } from "../test/auth-fakes";
 import { BulkService } from "./bulk.service";
@@ -24,7 +24,7 @@ describe("/api/vocabulary/words bulk and export", () => {
       ),
       exportAnki: vi.fn(
         async () =>
-          "#separator:tab\n#html:true\n#tags column:3\nHund\tdog\tlinguastream\n",
+          "#separator:tab\n#html:true\n#tags column:3\nHund\tdog\tclipmaku\n",
       ),
     };
     app = await createTestApp({
@@ -80,9 +80,9 @@ describe("/api/vocabulary/words bulk and export", () => {
     const res = await post("export", { word_ids: [A] }).expect(200);
     expect(res.headers["content-type"]).toBe("text/plain; charset=utf-8");
     expect(res.headers["content-disposition"]).toBe(
-      'attachment; filename="linguastream-anki.txt"',
+      'attachment; filename="clipmaku-anki.txt"',
     );
-    expect(res.text).toContain("Hund\tdog\tlinguastream");
+    expect(res.text).toContain("Hund\tdog\tclipmaku");
     expect(bulk.exportAnki).toHaveBeenCalledWith("user-1", [A]);
   });
 });

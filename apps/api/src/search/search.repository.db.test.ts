@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { SearchRepository } from "./search.repository";
 import { MARK_END, MARK_START } from "./search.sql";
 

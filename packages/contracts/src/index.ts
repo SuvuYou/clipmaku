@@ -18,3 +18,4 @@ export * from "./saved-lines/index.js";
 export * from "./lists/index.js";
 export * from "./grammar/index.js";
 export * from "./health/index.js";
+export * from "./observability/index.js";

@@ -2,7 +2,7 @@ import type {
   DictionarySense,
   SensePick,
   WordLookup,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 export function pickedSense(
   lookup: WordLookup | undefined,

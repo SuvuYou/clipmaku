@@ -1,4 +1,4 @@
-import { Prisma } from "@linguastream/db";
+import { Prisma } from "@clipmaku/db";
 
 export function firstLineWithLemma(trackId: string, lemmas: string[]) {
   return Prisma.sql`

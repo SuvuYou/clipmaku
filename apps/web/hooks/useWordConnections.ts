@@ -5,7 +5,7 @@ import {
   getWordConnectionsRoute,
   type WordConnection,
   type WordConnections,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   keepPreviousData,
   useMutation,

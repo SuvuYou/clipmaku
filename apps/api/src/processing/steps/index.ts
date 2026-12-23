@@ -1,7 +1,4 @@
-import type {
-  ProcessingStep,
-  TranslationErrorCode,
-} from "@linguastream/contracts";
+import type { ProcessingStep, TranslationErrorCode } from "@clipmaku/contracts";
 import { Logger } from "@nestjs/common";
 import { gunzipSync } from "node:zlib";
 import type { SpendLimiter } from "../../usage/spend-limiter";

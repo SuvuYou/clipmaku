@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReviewRating } from "@linguastream/contracts";
+import type { ReviewRating } from "@clipmaku/contracts";
 import { useEffect } from "react";
 import { hasModifier, isTyping } from "@/lib/review/keys";
 import type { ReviewSession } from "./useReviewSession";

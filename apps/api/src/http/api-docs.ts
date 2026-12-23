@@ -1,4 +1,4 @@
-import { buildOpenApiDocument } from "@linguastream/contracts/openapi";
+import { buildOpenApiDocument } from "@clipmaku/contracts/openapi";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import swaggerUi from "swagger-ui-express";
 

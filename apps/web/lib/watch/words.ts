@@ -1,4 +1,4 @@
-import type { Line, WordStatus } from "@linguastream/contracts";
+import type { Line, WordStatus } from "@clipmaku/contracts";
 
 export const STATUS_CYCLE: readonly WordStatus[] = [
   "unknown",

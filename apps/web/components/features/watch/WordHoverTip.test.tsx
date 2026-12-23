@@ -2,7 +2,7 @@ import {
   DEFAULT_PREFERENCES,
   type Line,
   type PackWord,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";

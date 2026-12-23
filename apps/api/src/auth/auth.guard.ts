@@ -7,7 +7,7 @@ import {
   type ExecutionContext,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import type { ApiError } from "@linguastream/contracts";
+import type { ApiError } from "@clipmaku/contracts";
 import { parseCookie } from "cookie";
 import type { Request } from "express";
 import type { DecodedIdToken } from "firebase-admin/auth";

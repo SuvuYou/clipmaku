@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { DictionaryRepository } from "./dictionary.repository";
 
 const repo = new DictionaryRepository();

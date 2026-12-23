@@ -26,14 +26,14 @@ export default function TopNav() {
       <div className="mx-auto flex w-full max-w-[1400px] items-center gap-1.5 px-6 py-3 max-[560px]:px-4">
         <Link
           href="/dashboard/personal"
-          aria-label="LinguaStream, go to the library"
+          aria-label="Clipmaku, go to the library"
           className="mr-3 flex shrink-0 items-center gap-2.5 rounded-md text-[15px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-[560px]:mr-1"
         >
           <span
             aria-hidden="true"
             className="size-[22px] rounded-sm bg-primary"
           />
-          <span className="max-[560px]:sr-only">LinguaStream</span>
+          <span className="max-[560px]:sr-only">Clipmaku</span>
         </Link>
         <nav
           aria-label="Main"

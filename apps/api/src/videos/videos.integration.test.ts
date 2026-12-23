@@ -8,7 +8,7 @@ import {
   VideoDetail,
   WordPack,
   type VideoTranslation,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import request from "supertest";
 import { WordPackService } from "../dictionary/word-pack.service";
 import { ProcessingQueue } from "../processing/processing-queue";

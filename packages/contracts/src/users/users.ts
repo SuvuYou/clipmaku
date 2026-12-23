@@ -43,3 +43,13 @@ export const updateUserRoute = defineRoute({
   body: UpdateUser,
   response: CurrentUser,
 });
+
+export const AccountDeleted = z.object({ deleted: z.literal(true) });
+
+export type AccountDeleted = z.infer<typeof AccountDeleted>;
+
+export const deleteAccountRoute = defineRoute({
+  method: "DELETE",
+  path: "/api/user",
+  response: AccountDeleted,
+});

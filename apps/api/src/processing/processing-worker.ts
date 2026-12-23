@@ -30,6 +30,7 @@ export class ProcessingWorker implements OnModuleInit, OnModuleDestroy {
   private queue?: Queue<ProcessTrackJob>;
   private sweep?: NodeJS.Timeout;
   private sweeping = false;
+  private stopping = false;
   backfill: Promise<void> = Promise.resolve();
 
   constructor(
@@ -67,6 +68,7 @@ export class ProcessingWorker implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
+    this.stopping = true;
     clearInterval(this.sweep);
     await this.worker?.close();
     await this.queue?.close();
@@ -82,6 +84,7 @@ export class ProcessingWorker implements OnModuleInit, OnModuleDestroy {
     }
     let done = 0;
     for (const trackId of ids) {
+      if (this.stopping) break;
       try {
         await this.processor.indexTrack(trackId);
         done++;

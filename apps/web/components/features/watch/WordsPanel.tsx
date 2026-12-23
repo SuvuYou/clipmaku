@@ -8,7 +8,7 @@ import {
   type CoverageGroup,
   type PackWord,
   type WordColours,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";

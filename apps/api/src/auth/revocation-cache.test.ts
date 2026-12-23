@@ -88,4 +88,14 @@ describe("RevocationCache", () => {
     await cache.check("firebase-uid-2", NOW_SEC);
     expect(auth.getUser.mock.calls).toEqual([[UID], ["firebase-uid-2"]]);
   });
+
+  it("forgets a user at once, so the next check asks Firebase again", async () => {
+    await cache.check(UID, NOW_SEC);
+    cache.forget(UID);
+    auth.getUser.mockRejectedValue(
+      Object.assign(new Error("gone"), { code: "auth/user-not-found" }),
+    );
+    await expect(cache.check(UID, NOW_SEC)).resolves.toBe("unknown-user");
+    expect(auth.getUser).toHaveBeenCalledTimes(2);
+  });
 });

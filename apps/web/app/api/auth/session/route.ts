@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuth } from "@/lib/initializations/firebase/firebase-admin";
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 
 export const RECENT_SIGN_IN_SECONDS = 5 * 60;
 
@@ -14,13 +14,33 @@ export function isSameOrigin(req: NextRequest): boolean {
   return origin !== null && origin === expected;
 }
 
+function isAllowed(email: string | undefined): boolean {
+  const allowed = (process.env.ALLOWED_EMAILS ?? "")
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+  return email !== undefined && allowed.includes(email.toLowerCase());
+}
+
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return forbidden();
   try {
     const { idToken } = await req.json();
 
-    const decoded = await adminAuth.verifyIdToken(idToken, true);
+    const decoded = await adminAuth().verifyIdToken(idToken, true);
     if (Date.now() / 1000 - decoded.auth_time > RECENT_SIGN_IN_SECONDS) {
+      return NextResponse.json({ ok: false }, { status: 401 });
+    }
+
+    if (!isAllowed(decoded.email)) {
+      console.warn("Session not created: email is not in ALLOWED_EMAILS");
+      return forbidden();
+    }
+
+    const deleting = await db.signInDeletion.findUnique({
+      where: { firebaseUid: decoded.uid },
+    });
+    if (deleting) {
       return NextResponse.json({ ok: false }, { status: 401 });
     }
 
@@ -36,7 +56,7 @@ export async function POST(req: NextRequest) {
     });
 
     const expiresIn = 60 * 60 * 24 * 14 * 1000;
-    const sessionCookie = await adminAuth.createSessionCookie(idToken, {
+    const sessionCookie = await adminAuth().createSessionCookie(idToken, {
       expiresIn,
     });
 
@@ -64,9 +84,9 @@ export async function DELETE(req: NextRequest) {
   const session = req.cookies.get("session")?.value;
 
   if (session) {
-    await adminAuth
+    await adminAuth()
       .verifySessionCookie(session)
-      .then((decoded) => adminAuth.revokeRefreshTokens(decoded.uid))
+      .then((decoded) => adminAuth().revokeRefreshTokens(decoded.uid))
       .catch(() => undefined);
   }
 

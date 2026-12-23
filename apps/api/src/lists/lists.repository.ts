@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { db, Prisma } from "@linguastream/db";
+import { db, Prisma } from "@clipmaku/db";
 import { dueByList } from "./lists.sql";
 
 export interface ListRow {

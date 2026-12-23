@@ -7,7 +7,7 @@ import {
   type WordConnection,
   type WordConnectionVideo,
   type WordConnections,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { wordMarks } from "../search/marks";
 import {
   WordConnectionsRepository,

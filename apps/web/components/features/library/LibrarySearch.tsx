@@ -1,6 +1,6 @@
 "use client";
 
-import { LIBRARY_SEARCH_MAX } from "@linguastream/contracts";
+import { LIBRARY_SEARCH_MAX } from "@clipmaku/contracts";
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {

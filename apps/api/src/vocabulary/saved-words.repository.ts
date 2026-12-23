@@ -1,6 +1,6 @@
 import { CONNECTION_LINES } from "./connection-words";
 import { Injectable } from "@nestjs/common";
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 
 export interface SavedConnectionRow {
   startMs: number;

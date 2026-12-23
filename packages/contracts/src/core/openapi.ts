@@ -112,7 +112,7 @@ export function buildOpenApiDocument(): OpenApiDocument {
     registry.definitions,
   ).generateDocument({
     openapi: "3.1.0",
-    info: { title: "LinguaStream API", version: "0.0.0" },
+    info: { title: "Clipmaku API", version: "0.0.0" },
     servers: [{ url: OPENAPI_SERVER_URL }],
   });
   fixParameters(

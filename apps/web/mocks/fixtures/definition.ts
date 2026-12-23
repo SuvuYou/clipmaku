@@ -1,4 +1,4 @@
-import type { WordDefinition } from "@linguastream/contracts";
+import type { WordDefinition } from "@clipmaku/contracts";
 
 export const mockWordDefinition: WordDefinition = {
   definition: "a building where people live",

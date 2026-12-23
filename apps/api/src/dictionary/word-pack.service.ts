@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import type { PackWord, WordPack } from "@linguastream/contracts";
+import type { PackWord, WordPack } from "@clipmaku/contracts";
 import { describeError } from "../processing/processing-error";
 import type { SpendLimiter } from "../usage/spend-limiter";
 import { VocabularyRepository } from "../vocabulary/vocabulary.repository";

@@ -6,7 +6,7 @@ import {
   type SearchClip,
   type SearchPage,
   type SearchScope,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   keepPreviousData,
   useMutation,

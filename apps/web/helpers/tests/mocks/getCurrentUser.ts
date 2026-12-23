@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { User } from "@linguastream/db";
+import type { User } from "@clipmaku/db";
 
 import { getCurrentUser } from "@/lib/firebase/session";
 

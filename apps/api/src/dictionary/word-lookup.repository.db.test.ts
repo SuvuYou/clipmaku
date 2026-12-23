@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { WordLookupRepository } from "./word-lookup.repository";
 
 const repo = new WordLookupRepository();

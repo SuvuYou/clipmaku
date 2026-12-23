@@ -1,4 +1,4 @@
-import type { NotebookCounts, WordStatus } from "@linguastream/contracts";
+import type { NotebookCounts, WordStatus } from "@clipmaku/contracts";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { STATUS_DOT, STATUS_TABS } from "./status";

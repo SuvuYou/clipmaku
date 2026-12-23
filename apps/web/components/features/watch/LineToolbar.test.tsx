@@ -2,7 +2,7 @@ import {
   DEFAULT_PREFERENCES,
   type Line,
   type SavedLine,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   act,
   render,

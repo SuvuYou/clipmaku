@@ -65,13 +65,15 @@ data-import
 
 # Knowledge base lives on its own branch (feature/docs)
 /docs
+/ops/backup/README.md
+/ops/deploy/README.md
 
 #Impeccable
 PRODUCT.md
 design/
 DESIGN.md
 
-# Generated OpenAPI document (pnpm --filter @linguastream/contracts openapi)
+# Generated OpenAPI document (pnpm --filter @clipmaku/contracts openapi)
 packages/contracts/openapi.json
 
 # Index measurements (the record lives in docs/changes/007-indexes/)

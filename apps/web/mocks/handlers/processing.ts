@@ -3,7 +3,7 @@ import {
   processingEventsRoute,
   retryTrackRoute,
   type ProcessingEvent,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { sse } from "msw";
 import { MOCK_PROCESSING_TRACKS, runEvents } from "../fixtures/processing";
 import { mockRoute } from "../mockRoute";

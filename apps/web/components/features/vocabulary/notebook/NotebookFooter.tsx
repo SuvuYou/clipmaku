@@ -1,4 +1,4 @@
-import type { NotebookPage } from "@linguastream/contracts";
+import type { NotebookPage } from "@clipmaku/contracts";
 import Pager from "@/components/features/search/Pager";
 
 export default function NotebookFooter({

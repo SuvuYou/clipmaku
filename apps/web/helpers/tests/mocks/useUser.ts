@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import { useUser } from "@/hooks/useUser";
-import type { CurrentUser } from "@linguastream/contracts";
+import type { CurrentUser } from "@clipmaku/contracts";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 const createBaseUser = (): CurrentUser => ({

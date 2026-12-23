@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PlacementBand } from "@linguastream/contracts";
+import type { PlacementBand } from "@clipmaku/contracts";
 import {
   coverageAt,
   formatCount,

@@ -3,7 +3,7 @@ import type {
   DictionarySense,
   PersonalMeaning,
   SenseRef,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 export function sameSense(a: SenseRef, b: SenseRef): boolean {
   return (

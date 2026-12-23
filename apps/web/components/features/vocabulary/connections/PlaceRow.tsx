@@ -1,7 +1,4 @@
-import type {
-  WordConnection,
-  WordConnectionVideo,
-} from "@linguastream/contracts";
+import type { WordConnection, WordConnectionVideo } from "@clipmaku/contracts";
 import { Ellipsis, Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

@@ -1,6 +1,6 @@
 "use client";
 
-import type { CardLayout, ReviewCard } from "@linguastream/contracts";
+import type { CardLayout, ReviewCard } from "@clipmaku/contracts";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { usePracticeRound } from "@/hooks/usePracticeRound";

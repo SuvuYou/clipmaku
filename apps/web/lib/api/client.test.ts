@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineRoute } from "@linguastream/contracts";
+import { defineRoute } from "@clipmaku/contracts";
 import { z } from "zod";
 import { ApiContractError, ApiRequestError, apiRequest } from "./client";
 

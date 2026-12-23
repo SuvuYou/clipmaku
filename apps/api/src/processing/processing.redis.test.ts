@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import type { ProcessingEvent } from "@linguastream/contracts";
+import type { ProcessingEvent } from "@clipmaku/contracts";
 import { Queue } from "bullmq";
 import { Redis } from "ioredis";
 import { firstValueFrom, take, toArray } from "rxjs";

@@ -1,10 +1,6 @@
 "use client";
 
-import type {
-  Line,
-  LineEnd,
-  SubtitleVisibility,
-} from "@linguastream/contracts";
+import type { Line, LineEnd, SubtitleVisibility } from "@clipmaku/contracts";
 import {
   Maximize,
   Minimize,

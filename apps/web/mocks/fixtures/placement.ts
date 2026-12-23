@@ -1,4 +1,4 @@
-import type { PlacementBands } from "@linguastream/contracts";
+import type { PlacementBands } from "@clipmaku/contracts";
 
 /** Invented bands in the shape of GET /api/placement (change 042). */
 export const mockPlacementBands: PlacementBands = {

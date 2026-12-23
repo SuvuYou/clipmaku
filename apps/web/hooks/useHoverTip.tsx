@@ -1,6 +1,6 @@
 "use client";
 
-import type { Line } from "@linguastream/contracts";
+import type { Line } from "@clipmaku/contracts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { wordRanges, type WordRange } from "@/lib/watch/words";

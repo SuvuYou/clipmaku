@@ -1,4 +1,4 @@
-import type { Line, LineEnd } from "@linguastream/contracts";
+import type { Line, LineEnd } from "@clipmaku/contracts";
 import { activeIndex } from "./lines";
 
 /** A step longer than this between two clock readings is not playback (a stalled tab, a missed seek). */

@@ -3,7 +3,7 @@ import type {
   ApiError,
   UpdateVocabularyWord,
   VocabularyWordDetail,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { personalOf, sameSense, senseTranslationsOf, toPlace } from "./places";
 import {
   VocabularyRepository,

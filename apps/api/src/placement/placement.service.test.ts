@@ -1,4 +1,4 @@
-import type { PlacementBand, PreviewWord } from "@linguastream/contracts";
+import type { PlacementBand, PreviewWord } from "@clipmaku/contracts";
 import type { UserProfile } from "../users/users.repository";
 import type { PlacementRepository } from "./placement.repository";
 import { PlacementService } from "./placement.service";
@@ -13,7 +13,7 @@ const preview: PreviewWord[] = [{ text: "Heute", rank: 120 }];
 
 const profile = (fields: Partial<UserProfile> = {}): UserProfile => ({
   id: "user-1",
-  email: "user-1@linguastream.test",
+  email: "user-1@clipmaku.test",
   displayName: null,
   nativeLanguage: "uk",
   learningLanguage: "de",

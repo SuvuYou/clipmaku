@@ -1,9 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type {
-  PreferencesChange,
-  UserPreferences,
-} from "@linguastream/contracts";
-import { db } from "@linguastream/db";
+import type { PreferencesChange, UserPreferences } from "@clipmaku/contracts";
+import { db } from "@clipmaku/db";
 import { applyChange, preferencesOf } from "./preferences";
 
 @Injectable()

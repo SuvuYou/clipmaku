@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { SavedLine } from "@linguastream/contracts";
-import { db } from "@linguastream/db";
+import type { SavedLine } from "@clipmaku/contracts";
+import { db } from "@clipmaku/db";
 
 type Row = {
   id: string;

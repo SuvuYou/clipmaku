@@ -7,7 +7,7 @@ import type {
   TranscriptSize,
   VideoDetail,
   WordColours,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { ArrowDownToLine, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";

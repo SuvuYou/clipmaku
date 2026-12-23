@@ -2,7 +2,7 @@ import {
   RELATION_GROUPS,
   type EntryRelations,
   type RelatedTerm,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

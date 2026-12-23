@@ -8,8 +8,8 @@ import type {
   WordPhrase,
   WordSplit,
   WordStatus,
-} from "@linguastream/contracts";
-import { USAGE_TAG_LABELS } from "@linguastream/contracts";
+} from "@clipmaku/contracts";
+import { USAGE_TAG_LABELS } from "@clipmaku/contracts";
 import { ChevronLeft, Pencil, X } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { useState } from "react";

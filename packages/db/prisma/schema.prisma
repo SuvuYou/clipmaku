@@ -171,6 +171,24 @@ model BlockedVideo {
   @@map("blocked_videos")
 }
 
+model DeletionLog {
+  userId    String   @id @map("user_id") @db.Uuid
+  deletedAt DateTime @default(now()) @map("deleted_at") @db.Timestamptz(6)
+
+  @@map("deletion_log")
+}
+
+model SignInDeletion {
+  firebaseUid   String   @id @map("firebase_uid")
+  attempts      Int      @default(0)
+  lastError     String?  @map("last_error")
+  nextAttemptAt DateTime @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([nextAttemptAt])
+  @@map("sign_in_deletions")
+}
+
 // ── Vocabulary and review ───────────────────────────────────────────
 
 enum WordStatus {

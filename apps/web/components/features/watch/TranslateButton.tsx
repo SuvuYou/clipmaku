@@ -1,6 +1,6 @@
 "use client";
 
-import type { VideoTranslation } from "@linguastream/contracts";
+import type { VideoTranslation } from "@clipmaku/contracts";
 import { Languages, LoaderCircle } from "lucide-react";
 import {
   useLiveTranslationProgress,

@@ -10,7 +10,7 @@ import {
   type NotebookWord,
   type VerbFeature,
   type WordStatus,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 const id = (group: string, n: number) =>
   `0190f3c2-7d1a-7c00-8${group}00-${String(n).padStart(12, "0")}`;
@@ -308,7 +308,7 @@ export function mockAnkiExport(ids: readonly string[]): string {
             [word.gloss, word.latest?.sentence]
               .filter(Boolean)
               .join("<br><br>"),
-            "linguastream",
+            "clipmaku",
           ].join("\t"),
         ]
       : [];

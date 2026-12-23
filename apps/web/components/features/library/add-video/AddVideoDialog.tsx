@@ -1,6 +1,6 @@
 "use client";
 
-import { youtubeVideoIdFromLink } from "@linguastream/contracts";
+import { youtubeVideoIdFromLink } from "@clipmaku/contracts";
 import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";

@@ -3,7 +3,7 @@ import {
   deleteVideoRoute,
   listVideosRoute,
   translateVideoRoute,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   addMockTranscript,
   deleteMockVideo,

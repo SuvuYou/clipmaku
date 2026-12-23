@@ -1,11 +1,22 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { GoogleGenerativeAI, type UsageMetadata } from "@google/generative-ai";
 import { SpendLimiter } from "../usage/spend-limiter";
-import { costMicroUsd } from "../usage/usage-config";
-
-const GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash"] as const;
+import {
+  ANALYSIS_MODELS,
+  UnknownModelError,
+  costMicroUsd,
+  isKnownModel,
+  type ModelName,
+} from "./models";
 
 export const GEMINI_TIMEOUT_MS = 90_000;
+
+export interface GenerateOptions {
+  responseMimeType?: "application/json" | "text/plain";
+  systemInstruction?: string;
+  temperature?: number;
+  onCost?: (costMicroUsd: number) => void;
+}
 
 type RawGeminiError = {
   status?: number;
@@ -31,7 +42,9 @@ export class GeminiCallError extends Error {
 
 function describeStatus(error: RawGeminiError): number | "timeout" | null {
   const status = error?.status ?? error?.code;
+
   if (typeof status === "number") return status;
+
   if (
     error?.name === "AbortError" ||
     /timed? ?out|aborted/i.test(error?.message ?? "")
@@ -78,11 +91,12 @@ export class GeminiClient {
   constructor(@Inject(SpendLimiter) private readonly spend: SpendLimiter) {}
 
   private async recordUsage(
-    model: string,
+    model: ModelName,
     usage: UsageMetadata | undefined,
     onCost?: (costMicroUsd: number) => void,
   ): Promise<void> {
     if (!usage) return;
+
     const input = usage.promptTokenCount ?? 0;
     const output = Math.max(0, (usage.totalTokenCount ?? 0) - input);
     const cost = costMicroUsd(model, input, output);
@@ -97,71 +111,76 @@ export class GeminiClient {
 
   async generateText(
     prompt: string,
-    options?: {
-      responseMimeType?: "application/json" | "text/plain";
-      systemInstruction?: string;
-      temperature?: number;
-      onCost?: (costMicroUsd: number) => void;
-      models?: readonly string[];
-    },
+    options?: GenerateOptions,
   ): Promise<string> {
-    if (!this.genAI) {
-      this.logger.error("GEMINI_API_KEY is not set (apps/api/.env)");
-      throw new Error("GEMINI_API_KEY is not set");
-    }
-
-    const models = options?.models?.length ? options.models : GEMINI_MODELS;
-    for (let i = 0; i < models.length; i++) {
-      const modelName = models[i]!;
-
+    for (let i = 0; i < ANALYSIS_MODELS.length; i++) {
       try {
-        const model = this.genAI.getGenerativeModel(
-          {
-            model: modelName,
-            ...(options?.systemInstruction && {
-              systemInstruction: options.systemInstruction,
-            }),
-          },
-          { timeout: GEMINI_TIMEOUT_MS },
-        );
-
-        const result = await model.generateContent({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            ...(options?.responseMimeType && {
-              responseMimeType: options.responseMimeType,
-            }),
-            ...(options?.temperature !== undefined && {
-              temperature: options.temperature,
-            }),
-          },
-        });
-
-        await this.recordUsage(
-          modelName,
-          result.response.usageMetadata,
-          options?.onCost,
-        );
-
-        return result.response.text();
+        return await this.generateWith(ANALYSIS_MODELS[i]!, prompt, options);
       } catch (error) {
-        const raw = error as RawGeminiError;
-        const status = describeStatus(raw);
-        const retryable = status === "timeout" || isRetryableError(raw);
-        this.logger.warn(`${modelName} failed (status ${status ?? "unknown"})`);
+        const last = i === ANALYSIS_MODELS.length - 1;
 
-        if (!retryable || i === models.length - 1) {
-          throw new GeminiCallError(
-            modelName,
-            status,
-            retryable,
-            isRateLimit(raw),
-          );
-        }
+        if (!(error instanceof GeminiCallError) || !error.retryable || last)
+          throw error;
+
         await sleep(1000);
       }
     }
 
     throw new Error("Gemini failed");
+  }
+
+  async generateWith(
+    modelName: ModelName,
+    prompt: string,
+    options?: GenerateOptions,
+  ): Promise<string> {
+    if (!isKnownModel(modelName)) {
+      this.logger.error(`Model "${modelName}" is not in the model registry`);
+      throw new UnknownModelError(modelName);
+    }
+
+    if (!this.genAI) {
+      this.logger.error("GEMINI_API_KEY is not set (apps/api/.env)");
+      throw new Error("GEMINI_API_KEY is not set");
+    }
+
+    try {
+      const model = this.genAI.getGenerativeModel(
+        {
+          model: modelName,
+          ...(options?.systemInstruction && {
+            systemInstruction: options.systemInstruction,
+          }),
+        },
+        { timeout: GEMINI_TIMEOUT_MS },
+      );
+
+      const result = await model.generateContent({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          ...(options?.responseMimeType && {
+            responseMimeType: options.responseMimeType,
+          }),
+          ...(options?.temperature !== undefined && {
+            temperature: options.temperature,
+          }),
+        },
+      });
+
+      await this.recordUsage(
+        modelName,
+        result.response.usageMetadata,
+        options?.onCost,
+      );
+
+      return result.response.text();
+    } catch (error) {
+      const raw = error as RawGeminiError;
+      const status = describeStatus(raw);
+      const retryable = status === "timeout" || isRetryableError(raw);
+      this.logger.warn(`${modelName} failed (status ${status ?? "unknown"})`);
+
+      throw new GeminiCallError(modelName, status, retryable, isRateLimit(raw));
+    }
   }
 }

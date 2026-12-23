@@ -1,6 +1,6 @@
 "use client";
 
-import type { SenseRef } from "@linguastream/contracts";
+import type { SenseRef } from "@clipmaku/contracts";
 import { useWordUsage } from "@/hooks/useWordExtras";
 
 export default function UsageTip({

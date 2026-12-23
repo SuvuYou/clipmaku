@@ -1,4 +1,4 @@
-import { ProcessingEvent } from "@linguastream/contracts";
+import { ProcessingEvent } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import { MOCK_PROCESSING_TRACKS, runEvents } from "./processing";
 

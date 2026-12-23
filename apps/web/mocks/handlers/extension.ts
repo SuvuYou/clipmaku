@@ -1,4 +1,4 @@
-import { createExtensionCodeRoute } from "@linguastream/contracts";
+import { createExtensionCodeRoute } from "@clipmaku/contracts";
 import { mockRoute } from "../mockRoute";
 
 export const extensionHandlers = [

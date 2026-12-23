@@ -1,7 +1,4 @@
-import {
-  PROCESSING_STEPS,
-  type ProcessingEvent,
-} from "@linguastream/contracts";
+import { PROCESSING_STEPS, type ProcessingEvent } from "@clipmaku/contracts";
 import { MOCK_VIDEO_IDS } from "./watch";
 
 export const MOCK_PROCESSING_TRACKS = {

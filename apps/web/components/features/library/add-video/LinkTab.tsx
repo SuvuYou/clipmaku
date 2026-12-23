@@ -14,15 +14,15 @@ function ExtensionNote({ language }: { language: string }) {
   if (status.data === "outdated")
     return (
       <p className="text-sm text-text-2">
-        Your LinguaStream extension is out of date. Update it (or rebuild it and
+        Your Clipmaku extension is out of date. Update it (or rebuild it and
         press reload on the extensions page), then open this dialog again.
       </p>
     );
   if (!status.data)
     return (
       <p className="text-sm text-text-2">
-        Adding by link needs the LinguaStream extension in this browser. Without
-        it, use <b>Paste transcript</b>.
+        Adding by link needs the Clipmaku extension in this browser. Without it,
+        use <b>Paste transcript</b>.
       </p>
     );
   if (!status.data.signed_in)
@@ -83,7 +83,7 @@ export default function LinkTab({
         <Puzzle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         <span>
           Faster with the extension: open the video on YouTube and press{" "}
-          <b>Send to LinguaStream</b>.
+          <b>Send to Clipmaku</b>.
         </span>
       </p>
       {result && !result.done && (

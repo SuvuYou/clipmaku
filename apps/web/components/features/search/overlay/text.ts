@@ -1,4 +1,4 @@
-import type { SearchMatch, SearchScope } from "@linguastream/contracts";
+import type { SearchMatch, SearchScope } from "@clipmaku/contracts";
 
 export const SEARCH_DEBOUNCE_MS = 250;
 

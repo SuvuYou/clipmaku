@@ -16,7 +16,7 @@ import {
   type RequestQuery,
   type createCaptureRoute,
   type lookupCaptureRoute,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { ProcessingService } from "../processing/processing.service";
@@ -151,7 +151,7 @@ export class CapturesService {
 
   private blocked() {
     return new HttpException(
-      { error: "This video can't be added to LinguaStream" } satisfies ApiError,
+      { error: "This video can't be added to Clipmaku" } satisfies ApiError,
       UNAVAILABLE_FOR_LEGAL_REASONS,
     );
   }

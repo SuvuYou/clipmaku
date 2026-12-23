@@ -1,4 +1,4 @@
-import type { NotebookWord, WordStatus } from "@linguastream/contracts";
+import type { NotebookWord, WordStatus } from "@clipmaku/contracts";
 import { Link2, Pencil, Play } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";

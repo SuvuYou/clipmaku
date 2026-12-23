@@ -22,7 +22,7 @@ import {
   DEFAULT_PREFERENCES,
   mergePreferences,
   type UserPreferences,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   mockLists,
   mockUpdateList,

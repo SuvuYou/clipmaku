@@ -9,7 +9,7 @@ import {
   type RequestQuery,
   type WordDefinition,
   type getWordDefinitionRoute,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { GeminiClient } from "../ai/gemini.client";
 import {
   definitionInstruction,

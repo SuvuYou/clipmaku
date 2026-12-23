@@ -3,7 +3,7 @@ import {
   type CreateList,
   type UpdateList,
   type WordList,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { MOCK_NOTEBOOK_LISTS } from "./notebook";
 
 const CREATED = "2026-11-20T10:00:00.000Z";

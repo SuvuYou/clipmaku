@@ -6,7 +6,7 @@ import {
   type SearchPage,
   type SearchScope,
   type TextRange,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { mockVideos } from "./watch";
 import { lemmaOf, mockSavedHere } from "./words";
 

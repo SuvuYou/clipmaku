@@ -4,8 +4,8 @@ import type {
   PersonalMeaning,
   ReviewConnection,
   UpdateVocabularyWord,
-} from "@linguastream/contracts";
-import { WORD_NOTE_MAX, WORD_TRANSLATION_MAX } from "@linguastream/contracts";
+} from "@clipmaku/contracts";
+import { WORD_NOTE_MAX, WORD_TRANSLATION_MAX } from "@clipmaku/contracts";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";

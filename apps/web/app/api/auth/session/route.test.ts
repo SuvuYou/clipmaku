@@ -1,28 +1,33 @@
 import { POST, DELETE, RECENT_SIGN_IN_SECONDS } from "./route";
 import { adminAuth } from "@/lib/initializations/firebase/firebase-admin";
-import { db } from "@linguastream/db";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { db } from "@clipmaku/db";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import type { DecodedIdToken } from "firebase-admin/auth";
 
-vi.mock("@/lib/initializations/firebase/firebase-admin", () => ({
-  adminAuth: {
-    verifyIdToken: vi.fn(),
-    createSessionCookie: vi.fn(),
-    verifySessionCookie: vi.fn(),
-    revokeRefreshTokens: vi.fn(),
-  },
+const auth = vi.hoisted(() => ({
+  verifyIdToken: vi.fn(),
+  createSessionCookie: vi.fn(),
+  verifySessionCookie: vi.fn(),
+  revokeRefreshTokens: vi.fn(),
 }));
 
-vi.mock("@linguastream/db", () => ({
+vi.mock("@/lib/initializations/firebase/firebase-admin", () => ({
+  adminAuth: () => auth,
+}));
+
+vi.mock("@clipmaku/db", () => ({
   db: {
     user: {
       upsert: vi.fn(),
     },
+    signInDeletion: {
+      findUnique: vi.fn(async () => null),
+    },
   },
 }));
 
-const mockedAdminAuth = vi.mocked(adminAuth);
+const mockedAdminAuth = vi.mocked(adminAuth());
 
 function signIn(idToken: string, origin: string | null = "http://localhost") {
   return new NextRequest("http://localhost/api/auth/session", {
@@ -35,9 +40,34 @@ const mockedDb = vi.mocked(db);
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("ALLOWED_EMAILS", "friend@example.com, Test@Example.com");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe("POST api/auth/session", () => {
+  it("refuses a sign-in whose account is being deleted, and creates no user", async () => {
+    mockedAdminAuth.verifyIdToken.mockResolvedValue({
+      uid: "123",
+      email: "test@example.com",
+      auth_time: Math.floor(Date.now() / 1000) - 10,
+    } as DecodedIdToken);
+    mockedDb.signInDeletion.findUnique.mockResolvedValueOnce({
+      firebaseUid: "123",
+    } as never);
+
+    const res = await POST(signIn("fake-token"));
+
+    expect(res.status).toBe(401);
+    expect(mockedDb.signInDeletion.findUnique).toHaveBeenCalledWith({
+      where: { firebaseUid: "123" },
+    });
+    expect(mockedDb.user.upsert).not.toHaveBeenCalled();
+    expect(mockedAdminAuth.createSessionCookie).not.toHaveBeenCalled();
+  });
+
   it("creates session and upserts user", async () => {
     mockedAdminAuth.verifyIdToken.mockResolvedValue({
       uid: "123",
@@ -77,6 +107,31 @@ describe("POST api/auth/session", () => {
     expect(cookies).toBeDefined();
   });
 
+  it.each([
+    ["an email that isn't listed", "stranger@example.com", undefined],
+    ["part of a listed email", "end@example.com", undefined],
+    ["a token without an email", undefined, undefined],
+    ["everyone while the list is empty", "test@example.com", ""],
+  ])("refuses %s and creates no user", async (_case, email, list) => {
+    if (list !== undefined) vi.stubEnv("ALLOWED_EMAILS", list);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    mockedAdminAuth.verifyIdToken.mockResolvedValue({
+      uid: "123",
+      email,
+      auth_time: Math.floor(Date.now() / 1000) - 10,
+    } as DecodedIdToken);
+
+    const res = await POST(signIn("fake-token"));
+
+    expect(res.status).toBe(403);
+    expect(mockedDb.user.upsert).not.toHaveBeenCalled();
+    expect(mockedAdminAuth.createSessionCookie).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(
+      "Session not created: email is not in ALLOWED_EMAILS",
+    );
+    warn.mockRestore();
+  });
+
   it("return 401 if firebase fails", async () => {
     mockedAdminAuth.verifyIdToken.mockRejectedValue(new Error("invalid"));
 
@@ -109,10 +164,9 @@ describe("POST api/auth/session", () => {
   );
 
   it("compares against WEB_ORIGIN when it's set", async () => {
-    vi.stubEnv("WEB_ORIGIN", "https://linguastream.example");
+    vi.stubEnv("WEB_ORIGIN", "https://clipmaku.example");
     const res = await POST(signIn("fake-token"));
     expect(res.status).toBe(403);
-    vi.unstubAllEnvs();
   });
 });
 

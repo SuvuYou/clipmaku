@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES } from "@linguastream/contracts";
+import { DEFAULT_PREFERENCES } from "@clipmaku/contracts";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { useWordColourVariables } from "./useWordColourVariables";
@@ -11,10 +11,10 @@ describe("useWordColourVariables", () => {
     };
     const { unmount } = renderHook(() => useWordColourVariables(colours));
     const style = document.documentElement.style;
-    expect(style.getPropertyValue("--unknown")).toBe("#f9b4cf");
-    expect(style.getPropertyValue("--unknown-ink")).toBe("#2e1a24");
+    expect(style.getPropertyValue("--word-unknown")).toBe("#f9b4cf");
+    expect(style.getPropertyValue("--word-unknown-ink")).toBe("#2e1a24");
     unmount();
-    expect(style.getPropertyValue("--unknown")).toBe("");
+    expect(style.getPropertyValue("--word-unknown")).toBe("");
   });
 
   it("sets the spoken-word colour only when it isn't the accent", () => {
@@ -25,16 +25,16 @@ describe("useWordColourVariables", () => {
         initialProps: { spoken: "accent" as "accent" | "gold" },
       },
     );
-    expect(document.documentElement.style.getPropertyValue("--spoken")).toBe(
-      "",
-    );
+    expect(
+      document.documentElement.style.getPropertyValue("--word-spoken"),
+    ).toBe("");
     rerender({ spoken: "gold" });
-    expect(document.documentElement.style.getPropertyValue("--spoken")).toBe(
-      "#f9c61f",
-    );
+    expect(
+      document.documentElement.style.getPropertyValue("--word-spoken"),
+    ).toBe("#f9c61f");
     unmount();
-    expect(document.documentElement.style.getPropertyValue("--spoken")).toBe(
-      "",
-    );
+    expect(
+      document.documentElement.style.getPropertyValue("--word-spoken"),
+    ).toBe("");
   });
 });

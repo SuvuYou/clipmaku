@@ -1,4 +1,4 @@
-import { getLineGrammarRoute } from "@linguastream/contracts";
+import { getLineGrammarRoute } from "@clipmaku/contracts";
 import { mockLineGrammar } from "../fixtures/grammar";
 import { mockRoute } from "../mockRoute";
 

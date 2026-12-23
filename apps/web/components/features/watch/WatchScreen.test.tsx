@@ -17,7 +17,7 @@ import {
   getWordUsageRoute,
   mergePreferences,
   type UserPreferences,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { FakeEventSource } from "@/helpers/tests/fake-event-source";
 import { createWrapper } from "@/helpers/tests/providers";
 import { VideoPlayerFactoryContext } from "@/hooks/useVideoPlayer";

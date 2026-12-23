@@ -1,4 +1,4 @@
-import type { RouteContract } from "@linguastream/contracts";
+import type { RouteContract } from "@clipmaku/contracts";
 import type { JsonBodyType } from "msw";
 import { http, HttpResponse } from "msw/http";
 import type { z } from "zod";

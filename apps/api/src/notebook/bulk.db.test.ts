@@ -1,5 +1,5 @@
 import { NotFoundException } from "@nestjs/common";
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { DictionaryRepository } from "../dictionary/dictionary.repository";
 import { BulkRepository } from "./bulk.repository";
 import { BulkService } from "./bulk.service";
@@ -190,6 +190,6 @@ describe("bulk actions (Postgres)", () => {
       "dog (mine)<br><br>Ein Hund bellt.<br><br><i>EN Ein Hund bellt.</i>",
     );
     expect(lines[1]).toContain("t=9s");
-    expect(lines[2]).toBe(["Maus", "", "linguastream"].join("\t"));
+    expect(lines[2]).toBe(["Maus", "", "clipmaku"].join("\t"));
   });
 });

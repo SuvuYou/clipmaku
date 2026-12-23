@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { Prisma, db } from "@linguastream/db";
+import { Prisma, db } from "@clipmaku/db";
 
 export interface TrackKey {
   userId: string;

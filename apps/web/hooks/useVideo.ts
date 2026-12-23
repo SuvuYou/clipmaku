@@ -1,6 +1,6 @@
 "use client";
 
-import { getVideoRoute } from "@linguastream/contracts";
+import { getVideoRoute } from "@clipmaku/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { ApiRequestError, apiRequest } from "@/lib/api/client";
 

@@ -1,4 +1,4 @@
-import type { TextRange } from "@linguastream/contracts";
+import type { TextRange } from "@clipmaku/contracts";
 
 export interface TextPiece {
   text: string;

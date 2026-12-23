@@ -1,4 +1,4 @@
-import type { CardState, NextDue, ReviewRating } from "@linguastream/contracts";
+import type { CardState, NextDue, ReviewRating } from "@clipmaku/contracts";
 import {
   fsrs,
   generatorParameters,

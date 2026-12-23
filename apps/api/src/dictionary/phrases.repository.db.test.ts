@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { PhrasesRepository } from "./phrases.repository";
 
 const entry = (word: string, pos: string, gloss: string, language = "de") =>

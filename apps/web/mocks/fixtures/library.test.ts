@@ -1,4 +1,4 @@
-import { CaptureCreated, LibraryPage } from "@linguastream/contracts";
+import { CaptureCreated, LibraryPage } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import { addMockTranscript, libraryPage, mockLibrary } from "./library";
 

@@ -1,7 +1,5 @@
 import {
-  DEFAULT_TRANSLATION_ENGINES,
   fallbackTranslator,
-  translationEngines,
   type TranslationEngine,
 } from "./fallback-translator";
 import {
@@ -131,27 +129,5 @@ describe("fallback translator", () => {
     await expect(
       fallbackTranslator([engine("one", boom), engine("two", "ok")])(REQUEST),
     ).rejects.toBe(boom);
-  });
-});
-
-describe("translation engine setting", () => {
-  it("reads the order, drops unknown names and duplicates, and falls back to the default", () => {
-    const log = vi.fn();
-    expect(
-      translationEngines("gemini-3.5-flash, gemini-3.1-flash-lite"),
-    ).toEqual(["gemini-3.5-flash", "gemini-3.1-flash-lite"]);
-    expect(
-      translationEngines("gemini-3.5-flash,deepl,gemini-3.5-flash", log),
-    ).toEqual(["gemini-3.5-flash"]);
-    expect(log).toHaveBeenCalledWith(
-      'TRANSLATION_ENGINES: unknown engine "deepl" skipped',
-    );
-    expect(translationEngines(undefined)).toEqual([
-      ...DEFAULT_TRANSLATION_ENGINES,
-    ]);
-    expect(translationEngines(" , ")).toEqual([...DEFAULT_TRANSLATION_ENGINES]);
-    expect(translationEngines("nope")).toEqual([
-      ...DEFAULT_TRANSLATION_ENGINES,
-    ]);
   });
 });

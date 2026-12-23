@@ -1,4 +1,4 @@
-import { getWordDefinitionRoute } from "@linguastream/contracts";
+import { getWordDefinitionRoute } from "@clipmaku/contracts";
 import { mockWordDefinition } from "../fixtures/definition";
 import { mockRoute } from "../mockRoute";
 

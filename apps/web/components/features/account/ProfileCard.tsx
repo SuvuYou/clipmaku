@@ -1,6 +1,6 @@
 "use client";
 
-import type { CurrentUser } from "@linguastream/contracts";
+import type { CurrentUser } from "@clipmaku/contracts";
 import { LogOut } from "lucide-react";
 import { initials } from "@/components/layout/AccountMenu";
 import { Button } from "@/components/ui/button";

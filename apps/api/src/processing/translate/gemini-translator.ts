@@ -3,31 +3,27 @@ import {
   translationInstruction,
   translationMessage,
 } from "../../ai/prompts/translation";
-import { GeminiCallError } from "../../ai/gemini.client";
+import { GeminiCallError, type GenerateOptions } from "../../ai/gemini.client";
+import type { ModelName } from "../../ai/models";
 import { TranslationProviderError, type Translator } from "./translate";
 
 export interface TextGenerator {
-  generateText(
+  generateWith(
+    model: ModelName,
     prompt: string,
-    options: {
-      systemInstruction: string;
-      temperature: number;
-      responseMimeType: "application/json";
-      onCost: (costMicroUsd: number) => void;
-      models?: readonly string[];
-    },
+    options: Required<GenerateOptions>,
   ): Promise<string>;
 }
 
 export function geminiTranslator(
   gemini: TextGenerator,
-  model?: string,
+  model: ModelName,
 ): Translator {
   return async (request) => {
     let costMicroUsd = 0;
     let answer: string;
     try {
-      answer = await gemini.generateText(translationMessage(request), {
+      answer = await gemini.generateWith(model, translationMessage(request), {
         systemInstruction: translationInstruction(
           request.sourceLanguage,
           request.targetLanguage,
@@ -37,7 +33,6 @@ export function geminiTranslator(
         onCost: (cost) => {
           costMicroUsd += cost;
         },
-        ...(model && { models: [model] }),
       });
     } catch (err) {
       if (err instanceof GeminiCallError)

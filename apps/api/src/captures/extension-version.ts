@@ -1,5 +1,5 @@
 import { HttpException, type Provider } from "@nestjs/common";
-import type { ApiError } from "@linguastream/contracts";
+import type { ApiError } from "@clipmaku/contracts";
 
 export const MIN_EXTENSION_VERSION = Symbol("MIN_EXTENSION_VERSION");
 

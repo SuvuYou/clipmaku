@@ -1,6 +1,6 @@
 <div align="center">
 
-# LinguaStream
+# Clipmaku
 
 **Learn languages from the videos you actually want to watch.**
 
@@ -33,7 +33,7 @@ A personal language-learning web app with double subtitles, clickable words, AI 
 
 ## About
 
-LinguaStream is a language-learning platform. You watch YouTube videos with the original subtitles and a translation overlaid at the same time. Click any word to see what it means *in context*, then save it to a flashcard deck. Cards are scheduled with the SM-2 spaced repetition algorithm, and every card keeps a link back to the exact clip it came from.
+Clipmaku is a language-learning platform. You watch YouTube videos with the original subtitles and a translation overlaid at the same time. Click any word to see what it means *in context*, then save it to a flashcard deck. Cards are scheduled with the SM-2 spaced repetition algorithm, and every card keeps a link back to the exact clip it came from.
 
 > **Being rebuilt.** The old ingest stack (Jellyfin, Meilisearch, WhisperX, LibreTranslate, DeepL, server-side yt-dlp) has been removed. Adding videos comes back with the browser extension, and library-wide phrase search comes back on PostgreSQL; both are on the roadmap.
 
@@ -149,7 +149,7 @@ The repository is a pnpm + Turborepo monorepo: `apps/web` (Next.js), `apps/api` 
 
 | Variable | Required | Description |
 | --- | :---: | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma. Locally: `postgresql://linguastream_user:linguastream_pass@localhost:5432/linguastream_db` (the `compose.yaml` database). |
+| `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma. Locally: `postgresql://clipmaku_user:clipmaku_pass@localhost:5432/clipmaku_db` (the `compose.yaml` database). |
 | `NEXT_PUBLIC_FIREBASE_API_KEY` | Yes | Firebase web app API key (from **Project settings > General**). |
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Yes | Firebase auth domain. |
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Yes | Firebase project ID. |

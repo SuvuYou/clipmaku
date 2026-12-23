@@ -7,7 +7,7 @@ import {
   type SearchPage,
   type SearchScope,
   type SearchWord,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   DictionaryRepository,
   glossKey,

@@ -4,7 +4,7 @@ import {
   MAX_TRANSCRIPT_CHARS,
   addTranscriptRoute,
   createCaptureRoute,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { json } from "express";
 
 export type BodyLimit = string | number;

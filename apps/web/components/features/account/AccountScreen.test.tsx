@@ -1,4 +1,4 @@
-import type { CurrentUser, UsageSummary } from "@linguastream/contracts";
+import type { CurrentUser, UsageSummary } from "@clipmaku/contracts";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { signOut } from "firebase/auth";
@@ -20,18 +20,25 @@ const api = {
   user: mockUser as CurrentUser | null,
   usage: mockUsage as UsageSummary | null,
 };
+let deleteFails = false;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
 
 beforeEach(() => {
   api.user = mockUser;
   api.usage = mockUsage;
+  deleteFails = false;
+  router.push.mockClear();
   window.localStorage.clear();
   document.documentElement.className = "";
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (input: RequestInfo | URL) => {
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = new URL(String(input), "http://localhost");
+      if (url.pathname === "/api/user" && init?.method === "DELETE")
+        return deleteFails
+          ? json({ error: "Server error" }, 500)
+          : json({ deleted: true });
       if (url.pathname === "/api/usage")
         return api.usage ? json(api.usage) : json({ error: "boom" }, 500);
       if (url.pathname === "/api/auth/session") return json({});
@@ -185,38 +192,56 @@ describe("AccountScreen", () => {
     ).toBeInTheDocument();
   });
 
-  it("links the privacy note and asks for deletion by email", async () => {
-    vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "owner@example.com");
-    const user = renderWith({ email: "nazar@example.com" });
+  it("links the privacy note", async () => {
+    renderWith();
     expect(await screen.findByRole("link", { name: "Read" })).toHaveAttribute(
       "href",
       "/privacy",
     );
-    await user.click(screen.getByRole("button", { name: "Delete account…" }));
+  });
+
+  it("deletes the account only after the email is typed, then signs out", async () => {
+    const user = renderWith({ email: "nazar@example.com" });
+    await user.click(
+      await screen.findByRole("button", { name: "Delete account…" }),
+    );
     const dialog = within(
       await screen.findByRole("alertdialog", { name: "Delete your account?" }),
     );
-    const mail = dialog.getByRole("link", { name: "Email a deletion request" });
-    expect(mail.getAttribute("href")).toMatch(
-      /^mailto:owner@example\.com\?subject=Please%20delete/,
+    const remove = dialog.getByRole("button", { name: "Delete my account" });
+    expect(remove).toBeDisabled();
+    await user.type(dialog.getByRole("textbox"), "someone@else.com");
+    expect(remove).toBeDisabled();
+    await user.clear(dialog.getByRole("textbox"));
+    await user.type(dialog.getByRole("textbox"), "Nazar@Example.com");
+    await user.click(remove);
+
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledWith("/auth/signin"),
     );
-    expect(decodeURIComponent(mail.getAttribute("href")!)).toContain(
-      "(nazar@example.com)",
-    );
-    await user.click(dialog.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    const calls = vi
+      .mocked(fetch)
+      .mock.calls.map(([input, init]) => [
+        new URL(String(input), "http://localhost").pathname,
+        init?.method,
+      ]);
+    expect(calls).toContainEqual(["/api/user", "DELETE"]);
+    expect(calls).toContainEqual(["/api/auth/session", "DELETE"]);
+    expect(signOut).toHaveBeenCalled();
   });
 
-  it("tells the user whom to ask when no contact address is set", async () => {
-    vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "");
-    const user = renderWith();
+  it("keeps the dialog open with an error when deletion fails", async () => {
+    const user = renderWith({ email: "nazar@example.com" });
+    deleteFails = true;
     await user.click(
       await screen.findByRole("button", { name: "Delete account…" }),
     );
     const dialog = within(await screen.findByRole("alertdialog"));
+    await user.type(dialog.getByRole("textbox"), "nazar@example.com");
+    await user.click(dialog.getByRole("button", { name: "Delete my account" }));
     expect(
-      dialog.getByText(/Ask the person who invited you/),
+      await dialog.findByText(/Couldn't delete your account/),
     ).toBeInTheDocument();
-    expect(dialog.queryByRole("link")).toBeNull();
+    expect(router.push).not.toHaveBeenCalled();
   });
 });

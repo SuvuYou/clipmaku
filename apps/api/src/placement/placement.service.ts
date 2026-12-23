@@ -4,7 +4,7 @@ import type {
   PlacementBands,
   PlacementRank,
   PlacementSaved,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { UsersRepository, type UserProfile } from "../users/users.repository";
 import { PlacementRepository } from "./placement.repository";
 

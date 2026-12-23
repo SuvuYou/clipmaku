@@ -9,7 +9,7 @@ import {
   type NotebookWord,
   type VerbFeature,
   type WordStatus,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   DictionaryRepository,
   glossKey,

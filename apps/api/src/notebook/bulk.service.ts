@@ -4,7 +4,7 @@ import type {
   ApiError,
   BulkWordAction,
   BulkWordsResult,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { wordMarks } from "../search/marks";
 import { ankiFile, type AnkiNote } from "./anki";
 import { BulkRepository, type ExportWordRow } from "./bulk.repository";

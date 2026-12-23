@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { signOut } from "firebase/auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CurrentUser } from "@linguastream/contracts";
+import type { CurrentUser } from "@clipmaku/contracts";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useUser } from "@/hooks/useUser";
 import AccountMenu, { initials } from "./AccountMenu";

@@ -3,7 +3,7 @@ import type {
   ProcessingEvent,
   ProcessingStep,
   TranslationErrorCode,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 export const STAGES = [
   { label: "Sentences", steps: ["parse", "normalise"] },

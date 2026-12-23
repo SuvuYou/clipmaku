@@ -1,4 +1,4 @@
-import type { FeatureUsage, UsageFeature } from "@linguastream/contracts";
+import type { FeatureUsage, UsageFeature } from "@clipmaku/contracts";
 
 export const USAGE_FEATURE_LABELS: Record<UsageFeature, string> = {
   videos: "Videos added",

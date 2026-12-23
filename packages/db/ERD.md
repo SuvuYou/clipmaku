@@ -132,6 +132,21 @@ user user
     }
   
 
+  "deletion_log" {
+    String user_id "🗝️"
+    DateTime deleted_at 
+    }
+  
+
+  "sign_in_deletions" {
+    String firebase_uid "🗝️"
+    Int attempts 
+    String last_error "❓"
+    DateTime next_attempt_at "🔍"
+    DateTime created_at 
+    }
+  
+
   "vocabulary_words" {
     String id "🗝️"
     String user_id "🔍"

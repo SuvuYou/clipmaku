@@ -1,4 +1,4 @@
-import type { WordStatus } from "@linguastream/contracts";
+import type { WordStatus } from "@clipmaku/contracts";
 import { STATUS_LABELS } from "@/lib/watch/words";
 
 export const STATUS_DOT: Record<WordStatus, string> = {

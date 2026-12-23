@@ -6,7 +6,7 @@ import {
   type VocabularyWordDetail,
   type WordConnectionVideo,
   type WordConnections,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { mockNotebookWord } from "./notebook";
 import { MOCK_REVIEW_CARDS, MOCK_REVIEW_EXTRA_PLACES } from "./review";
 import { mockVideos } from "./watch";

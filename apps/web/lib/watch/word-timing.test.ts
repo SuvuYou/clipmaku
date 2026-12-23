@@ -1,4 +1,4 @@
-import type { Line } from "@linguastream/contracts";
+import type { Line } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import { currentWord, wordStarts } from "./word-timing";
 

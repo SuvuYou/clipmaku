@@ -1,5 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import { WordEtymology, WordRelations } from "@linguastream/contracts";
+import { WordEtymology, WordRelations } from "@clipmaku/contracts";
 import request from "supertest";
 import { TEST_WEB_ORIGIN, createTestApp } from "../test/auth-fakes";
 import { DictionaryRepository } from "./dictionary.repository";

@@ -4,7 +4,7 @@ import {
   listListsRoute,
   updateListRoute,
   type WordList,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { HttpResponse, http } from "msw";
 import {
   MockListError,

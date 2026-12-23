@@ -1,6 +1,6 @@
 "use client";
 
-import type { TranscriptSize } from "@linguastream/contracts";
+import type { TranscriptSize } from "@clipmaku/contracts";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const SIZES: { value: TranscriptSize; label: string; className: string }[] = [

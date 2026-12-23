@@ -4,7 +4,7 @@ import {
   type ProcessingErrorCode,
   type ProcessingEvent,
   type ProcessingStep,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { percentOf } from "@/lib/processing/eta";
 import { FAILURE_MESSAGES, RETRYABLE, STAGES } from "@/lib/processing/stages";
 

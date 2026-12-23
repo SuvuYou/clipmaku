@@ -1,4 +1,3 @@
-import { MODEL_PRICES_MICRO_USD_PER_TOKEN } from "../../usage/usage-config";
 import {
   TranslationAnswerError,
   TranslationProviderError,
@@ -6,10 +5,6 @@ import {
   type Translator,
 } from "./translate";
 
-export const DEFAULT_TRANSLATION_ENGINES = [
-  "gemini-3.1-flash-lite",
-  "gemini-3.5-flash",
-] as const;
 export const ENGINE_COOLDOWN_MS = 10 * 60 * 1000;
 
 export interface TranslationEngine {
@@ -21,22 +16,6 @@ export interface FallbackOptions {
   cooldownMs?: number;
   now?: () => number;
   log?: (message: string) => void;
-}
-
-export function translationEngines(
-  setting: string | undefined,
-  log: (message: string) => void = () => {},
-): string[] {
-  const names = (setting ?? "")
-    .split(",")
-    .map((name) => name.trim())
-    .filter(Boolean);
-  const known = names.filter((name) => {
-    if (name in MODEL_PRICES_MICRO_USD_PER_TOKEN) return true;
-    log(`TRANSLATION_ENGINES: unknown engine "${name}" skipped`);
-    return false;
-  });
-  return known.length ? [...new Set(known)] : [...DEFAULT_TRANSLATION_ENGINES];
 }
 
 function reasonOf(err: unknown) {
@@ -59,6 +38,7 @@ export function fallbackTranslator(
     const ready = engines.filter(
       (engine) => (coolingUntil.get(engine.name) ?? 0) <= now(),
     );
+
     const order = ready.length ? ready : engines;
     let providerError: TranslationProviderError | null = null;
     let anyRetryable = false;
@@ -66,6 +46,7 @@ export function fallbackTranslator(
 
     for (const engine of order) {
       let attempt: TranslationRequest = request;
+
       for (let tries = 0; tries < 2; tries++) {
         try {
           return await engine.translate(attempt);
@@ -76,12 +57,14 @@ export function fallbackTranslator(
             attempt = { ...request, wrongAnswer: { received: err.received } };
             continue;
           }
+
           if (err instanceof TranslationProviderError) {
             providerError = err;
             anyRetryable ||= err.retryable;
             if (err.limited) coolingUntil.set(engine.name, now() + cooldownMs);
             break;
           }
+
           throw err;
         }
       }
@@ -89,12 +72,14 @@ export function fallbackTranslator(
 
     if (wrong && !providerError)
       throw new TranslationAnswerError(wrong.expected, wrong.received, true);
+
     if (providerError)
       throw new TranslationProviderError(
         providerError.reason,
         anyRetryable,
         providerError.limited,
       );
+
     throw new TranslationProviderError("no translation engine", false);
   };
 }

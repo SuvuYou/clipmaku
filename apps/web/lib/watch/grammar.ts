@@ -1,4 +1,4 @@
-import type { WordForm } from "@linguastream/contracts";
+import type { WordForm } from "@clipmaku/contracts";
 
 const FEATURES: [string, Record<string, string>][] = [
   ["Person", { "1": "1st person", "2": "2nd person", "3": "3rd person" }],

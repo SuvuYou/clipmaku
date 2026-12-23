@@ -1,6 +1,6 @@
 "use client";
 
-import { SUBTITLE_SIZE, type LineEnd } from "@linguastream/contracts";
+import { SUBTITLE_SIZE, type LineEnd } from "@clipmaku/contracts";
 import { ArrowRight, Pause, Play, Repeat, Settings } from "lucide-react";
 import { useState } from "react";
 import TranscriptSizeControl from "@/components/features/settings/TranscriptSizeControl";

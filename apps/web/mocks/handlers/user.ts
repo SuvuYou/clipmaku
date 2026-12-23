@@ -1,9 +1,10 @@
 import {
+  deleteAccountRoute,
   getCurrentUserRoute,
   updateUserRoute,
   type CurrentUser,
   type RequestBody,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { mockUser } from "../fixtures/user";
 import { mockRoute } from "../mockRoute";
 
@@ -20,4 +21,5 @@ export const userHandlers = [
     user = { ...user, ...change };
     return user;
   }),
+  mockRoute(deleteAccountRoute, () => ({ deleted: true as const })),
 ];

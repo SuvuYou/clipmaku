@@ -1,4 +1,4 @@
-import { ExtensionPong, SendEmbedResult } from "@linguastream/contracts";
+import { ExtensionPong, SendEmbedResult } from "@clipmaku/contracts";
 
 export class ExtensionUnavailableError extends Error {
   constructor() {

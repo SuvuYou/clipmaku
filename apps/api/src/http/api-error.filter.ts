@@ -5,8 +5,10 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from "@nestjs/common";
-import { ApiError } from "@linguastream/contracts";
+import { ApiError } from "@clipmaku/contracts";
+import { SentryExceptionCaptured } from "@sentry/nestjs";
 import type { Response } from "express";
+import { currentTraceId } from "../observability/trace";
 
 const BODY_PARSER_MESSAGES: Record<string, string> = {
   "entity.parse.failed": "Invalid JSON",
@@ -41,6 +43,7 @@ function describe(exception: unknown): string {
 export class ApiErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger(ApiErrorFilter.name);
 
+  @SentryExceptionCaptured()
   catch(exception: unknown, host: ArgumentsHost): void {
     const res = host.switchToHttp().getResponse<Response>();
     if (res.headersSent) return;
@@ -56,7 +59,12 @@ export class ApiErrorFilter implements ExceptionFilter {
       return;
     }
 
-    this.logger.error(`Unhandled ${describe(exception)}`);
+    const traceId = currentTraceId();
+
+    this.logger.error(
+      `Unhandled ${describe(exception)}${traceId ? ` (trace ${traceId})` : ""}`,
+    );
+
     res.status(500).json({ error: "Internal server error" } satisfies ApiError);
   }
 }

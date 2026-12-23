@@ -2,7 +2,7 @@ import type {
   LibraryPage,
   NotebookPage,
   VocabularyWordDetail,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   act,
   fireEvent,
@@ -381,8 +381,7 @@ describe("NotebookScreen", () => {
       within(rows()[0]!).getByText("absolutely, definitely").className,
     ).toContain("blur-sm");
     expect(
-      JSON.parse(localStorage.getItem("linguastream-notebook")!).state
-        .hideMeanings,
+      JSON.parse(localStorage.getItem("clipmaku-notebook")!).state.hideMeanings,
     ).toBe(true);
   });
 
@@ -636,7 +635,7 @@ describe("NotebookScreen selection and bulk bar", () => {
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, "click")
       .mockImplementation(function (this: HTMLAnchorElement) {
-        expect(this.download).toBe("linguastream-anki.txt");
+        expect(this.download).toBe("clipmaku-anki.txt");
       });
     vi.stubGlobal(
       "URL",

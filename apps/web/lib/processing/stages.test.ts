@@ -2,7 +2,7 @@ import {
   PROCESSING_STEPS,
   TRANSLATION_ERROR_CODES,
   type ProcessingEvent,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import {
   STAGES,

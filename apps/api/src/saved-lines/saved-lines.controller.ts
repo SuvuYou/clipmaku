@@ -16,7 +16,7 @@ import {
   type SavedLine,
   type SavedLineDeleted,
   type SavedLines,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { ValidParams } from "../http/valid-input.decorators";

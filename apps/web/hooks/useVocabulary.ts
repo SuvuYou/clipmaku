@@ -5,7 +5,7 @@ import {
   updateVocabularyWordRoute,
   type UpdateVocabularyWord,
   type VocabularyWordDetail,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiRequest } from "@/lib/api/client";

@@ -11,8 +11,8 @@ import {
   type VideoDetail,
   type VideoTranslation,
   type WordStatus,
-} from "@linguastream/contracts";
-import { db } from "@linguastream/db";
+} from "@clipmaku/contracts";
+import { db } from "@clipmaku/db";
 import type { StoredWord } from "../processing/analyse/analyse";
 import { vocabularyLemma } from "../processing/index/lemma-counts";
 import { coverageByVideo } from "./videos.sql";

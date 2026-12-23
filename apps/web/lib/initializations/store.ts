@@ -103,7 +103,7 @@ export const useAppStore = create<AppState>()(
       };
     },
     {
-      name: "linguastream-store",
+      name: "clipmaku-store",
       partialize: (state) => {
         const {
           wordProfilesCache: _2,

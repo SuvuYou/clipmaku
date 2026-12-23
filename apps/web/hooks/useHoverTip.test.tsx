@@ -1,4 +1,4 @@
-import type { Line } from "@linguastream/contracts";
+import type { Line } from "@clipmaku/contracts";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HOVER_DELAY_MS, useHoverTip } from "./useHoverTip";

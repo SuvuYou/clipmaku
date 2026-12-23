@@ -1,5 +1,5 @@
 ---
-name: LinguaStream
+name: Clipmaku
 description: Learn a language from the YouTube videos you already watch; every word tied to the moment it was heard.
 colors:
   accent: "#83BAE7"
@@ -158,13 +158,13 @@ components:
 
 <!-- Source: design/theme-studio.html (mirrored to https://claude.ai/artifact/6s5x73XGns2eUGkGTRHWpF, D-089, D-091). When the Studio changes, update this file with it. -->
 
-# Design System: LinguaStream
+# Design System: Clipmaku
 
 ## Overview
 
 **Creative North Star: "The Screening Room"**
 
-LinguaStream is a dark room built around a video. Everything outside the player is graphite, quiet and low-contrast, so the eye goes to two places only: the picture and the words. Colour is earned. A single soft blue marks what you can act on right now (play, the active tab, the current transcript line, the selected word), and three pastel status hues mark how well you know each word. Nothing else in the interface is allowed to compete with them.
+Clipmaku is a dark room built around a video. Everything outside the player is graphite, quiet and low-contrast, so the eye goes to two places only: the picture and the words. Colour is earned. A single soft blue marks what you can act on right now (play, the active tab, the current transcript line, the selected word), and three pastel status hues mark how well you know each word. Nothing else in the interface is allowed to compete with them.
 
 The density is that of a study tool, not a marketing site: 14 px body text, 4 px spacing steps, compact controls, many small panels that each do one job. Learners from A2 to B2 sit with it for whole sessions on desktop and on a phone, so the surfaces are calm and the reading text (subtitles, transcript) is the largest and highest-contrast thing on screen. Depth comes from tone, not lines: each layer is a slightly lighter graphite, and only floating things (popups, menus, dialogs) get glass and shadow.
 

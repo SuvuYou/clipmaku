@@ -1,6 +1,6 @@
 import { NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
-import type { DictionaryEntry } from "@linguastream/contracts";
+import type { DictionaryEntry } from "@clipmaku/contracts";
 import { UsageTipService } from "./usage-tip.service";
 
 const sense = (

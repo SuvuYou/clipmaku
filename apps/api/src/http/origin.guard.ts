@@ -7,7 +7,7 @@ import {
   type Provider,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import type { ApiError } from "@linguastream/contracts";
+import type { ApiError } from "@clipmaku/contracts";
 import type { Request } from "express";
 
 export const WEB_ORIGIN = Symbol("WEB_ORIGIN");

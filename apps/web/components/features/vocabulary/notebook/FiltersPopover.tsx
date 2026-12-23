@@ -3,7 +3,7 @@ import type {
   GrammarPos,
   NotebookPage,
   VerbFeature,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker } from "@/components/ui/date-range-picker";

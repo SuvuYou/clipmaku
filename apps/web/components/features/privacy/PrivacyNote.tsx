@@ -45,7 +45,7 @@ const SECTIONS: { title: string; items: string[] }[] = [
     title: "Deleting your data",
     items: [
       "You can delete single words, lists and videos at any time.",
-      "To delete your whole account, use Delete my account on the Account page. Everything listed above is removed within 30 days; backups expire within another 30.",
+      "To delete your whole account, use Delete my account on the Account page. Everything listed above is removed at once, together with your sign-in; backups that still hold it expire within 30 days.",
     ],
   },
 ];
@@ -58,8 +58,8 @@ export default function PrivacyNote() {
           Privacy note
         </h1>
         <p className="text-sm text-text-2">
-          LinguaStream is a private project for a few friends. This page says
-          what it keeps about you and why.
+          Clipmaku is a private project for a few friends. This page says what
+          it keeps about you and why.
         </p>
       </header>
       {SECTIONS.map((section) => (

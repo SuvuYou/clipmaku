@@ -2,7 +2,7 @@ import {
   DARK_WORD_SWATCHES,
   DEFAULT_PREFERENCES,
   WORD_SWATCHES,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import {
   SWATCH_COLOURS,
@@ -61,22 +61,22 @@ describe("word colour palette", () => {
     expect(
       colourVariables({ ...COLOURS, learning: { on: true, swatch: "ochre" } }),
     ).toMatchObject({
-      "--learning": SWATCH_COLOURS.ochre.bg,
-      "--learning-ink": "#f4f4f5",
-      "--learning-text": SWATCH_COLOURS.butter.bg,
+      "--word-learning": SWATCH_COLOURS.ochre.bg,
+      "--word-learning-ink": "#f4f4f5",
+      "--word-learning-text": SWATCH_COLOURS.butter.bg,
     });
-    expect(colourVariables(COLOURS, "wine")["--spoken"]).toBe(
+    expect(colourVariables(COLOURS, "wine")["--word-spoken"]).toBe(
       SWATCH_COLOURS.rose.bg,
     );
   });
 
   it("keeps the defaults equal to the theme's status colours", () => {
     expect(colourVariables(COLOURS)).toMatchObject({
-      "--unknown": "#ffb4a3",
-      "--unknown-ink": "#2e201d",
-      "--learning": "#ffe08a",
-      "--known": "#9ee6b8",
-      "--ignored": "#c9c9cf",
+      "--word-unknown": "#ffb4a3",
+      "--word-unknown-ink": "#2e201d",
+      "--word-learning": "#ffe08a",
+      "--word-known": "#9ee6b8",
+      "--word-ignored": "#c9c9cf",
     });
   });
 });

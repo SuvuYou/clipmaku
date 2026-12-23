@@ -1,4 +1,4 @@
-import type { DictionaryEntry } from "@linguastream/contracts";
+import type { DictionaryEntry } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import { firstIpa, syllabified } from "./headword";
 

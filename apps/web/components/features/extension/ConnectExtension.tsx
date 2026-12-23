@@ -1,6 +1,6 @@
 "use client";
 
-import { createExtensionCodeRoute } from "@linguastream/contracts";
+import { createExtensionCodeRoute } from "@clipmaku/contracts";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -81,7 +81,7 @@ export default function ConnectExtension() {
         <CardHeader>
           <CardTitle>Connect the extension</CardTitle>
           <CardDescription>
-            Signs the LinguaStream extension in as you.
+            Signs the Clipmaku extension in as you.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">

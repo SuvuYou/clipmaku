@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { PROCESSING_EVENT_NAME } from "@linguastream/contracts";
+import { PROCESSING_EVENT_NAME } from "@clipmaku/contracts";
 import { FakeEventSource } from "@/helpers/tests/fake-event-source";
 import { openProcessingEvents } from "./processing-events";
 

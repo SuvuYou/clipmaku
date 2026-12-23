@@ -10,7 +10,7 @@ import {
   type ApiError,
   type ProcessingEvent,
   type RetriedTrack,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { ProcessingQueue } from "./processing-queue";
 import {
   ProcessingRepository,

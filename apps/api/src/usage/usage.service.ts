@@ -6,11 +6,7 @@ import {
   Logger,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import type {
-  AiFeature,
-  ApiError,
-  UsageSummary,
-} from "@linguastream/contracts";
+import type { AiFeature, ApiError, UsageSummary } from "@clipmaku/contracts";
 import { CLOCK, SpendLimiter, type Clock } from "./spend-limiter";
 import {
   CHARACTERS_PER_MINUTE,

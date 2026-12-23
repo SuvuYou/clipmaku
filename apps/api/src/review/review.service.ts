@@ -7,7 +7,7 @@ import {
   type ReviewQueue,
   type ReviewUpcoming,
   UPCOMING_MAX_DAYS,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   DictionaryRepository,
   glossKey,

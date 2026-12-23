@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DictionaryEntry, PersonalMeaning } from "@linguastream/contracts";
+import type { DictionaryEntry, PersonalMeaning } from "@clipmaku/contracts";
 import { editableSense, personalTranslation, senseRefFor } from "./personal";
 
 const sense = (gloss: string) => ({

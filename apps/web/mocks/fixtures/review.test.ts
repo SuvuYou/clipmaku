@@ -1,4 +1,4 @@
-import { ReviewCard } from "@linguastream/contracts";
+import { ReviewCard } from "@clipmaku/contracts";
 import { describe, expect, it, beforeEach } from "vitest";
 import {
   MOCK_REVIEW_CARDS,

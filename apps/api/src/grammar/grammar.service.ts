@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { LineGrammar } from "@linguastream/contracts";
+import type { LineGrammar } from "@clipmaku/contracts";
 import { lineGrammar } from "./grammar";
 import { GrammarRepository } from "./grammar.repository";
 

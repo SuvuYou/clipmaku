@@ -3,19 +3,13 @@ import SignIn from "./page";
 import { render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { useRouter } from "next/navigation";
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-} from "firebase/auth";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 
 vi.mock("firebase/auth", () => ({
   signInWithEmailAndPassword: vi.fn(),
-  createUserWithEmailAndPassword: vi.fn(),
-  setPersistence: vi.fn(),
   inMemoryPersistence: {},
   signOut: vi.fn(),
-  getAuth: vi.fn(),
+  initializeAuth: vi.fn(),
 }));
 
 const pushMock = vi.fn();
@@ -37,7 +31,6 @@ beforeEach(() => {
 });
 
 const mockedSignIn = vi.mocked(signInWithEmailAndPassword);
-const mockedSignUp = vi.mocked(createUserWithEmailAndPassword);
 const mockedSignOut = vi.mocked(signOut);
 const mockedUseRouter = vi.mocked(useRouter);
 
@@ -50,40 +43,14 @@ function mockCredential(token = "token") {
 }
 
 describe("SignIn", () => {
-  it("renders sign in mode by default", () => {
+  it("offers sign-in only, with no way to create an account", () => {
     render(<SignIn />);
 
     expect(screen.getByText("Sign in to continue")).toBeInTheDocument();
 
-    expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
-  });
-
-  it("switches between sign in and sign up modes", async () => {
-    const user = userEvent.setup();
-
-    render(<SignIn />);
-
-    await user.click(
-      screen.getByRole("button", {
-        name: /no account\? sign up/i,
-      }),
-    );
-
-    expect(screen.getByText("Create an account")).toBeInTheDocument();
-
-    expect(
-      screen.getByRole("button", {
-        name: "Create account",
-      }),
-    ).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole("button", {
-        name: /already have an account/i,
-      }),
-    );
-
-    expect(screen.getByText("Sign in to continue")).toBeInTheDocument();
+    expect(screen.getAllByRole("button")).toEqual([
+      screen.getByRole("button", { name: "Sign in" }),
+    ]);
   });
 
   it("signs in successfully", async () => {
@@ -205,39 +172,6 @@ describe("SignIn", () => {
     window.history.pushState({}, "", "/");
   });
 
-  it("creates account successfully", async () => {
-    const user = userEvent.setup();
-
-    mockedSignUp.mockResolvedValue(mockCredential());
-
-    render(<SignIn />);
-
-    await user.click(
-      screen.getByRole("button", {
-        name: /no account\? sign up/i,
-      }),
-    );
-
-    await user.type(
-      screen.getByPlaceholderText("you@example.com"),
-      "new@test.com",
-    );
-
-    await user.type(screen.getByPlaceholderText("••••••••"), "password");
-
-    await user.click(
-      screen.getByRole("button", {
-        name: "Create account",
-      }),
-    );
-
-    await waitFor(() => {
-      expect(mockedSignUp).toHaveBeenCalled();
-    });
-
-    expect(fetch).toHaveBeenCalled();
-  });
-
   it("submits when pressing Enter in password field", async () => {
     const user = userEvent.setup();
 
@@ -287,28 +221,6 @@ describe("SignIn", () => {
         "Something went wrong",
       );
     });
-  });
-
-  it("clears error when switching auth mode", async () => {
-    const user = userEvent.setup();
-
-    mockedSignIn.mockRejectedValue(new Error("Bad login"));
-
-    render(<SignIn />);
-
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
-
-    await waitFor(() => {
-      expect(screen.getByRole("alert")).toBeInTheDocument();
-    });
-
-    await user.click(
-      screen.getByRole("button", {
-        name: /no account\? sign up/i,
-      }),
-    );
-
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("uses router instance", async () => {

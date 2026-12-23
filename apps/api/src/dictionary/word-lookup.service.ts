@@ -4,8 +4,8 @@ import type {
   WordLookup,
   WordPhrase,
   WordUses,
-} from "@linguastream/contracts";
-import { matchPhrase } from "@linguastream/db";
+} from "@clipmaku/contracts";
+import { matchPhrase } from "@clipmaku/db";
 import {
   isCountedWord,
   vocabularyLemma,

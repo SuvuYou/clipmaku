@@ -4,7 +4,7 @@ import {
   NotebookSort,
   VerbFeature,
   WordStatus,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 export interface NotebookFilters {
   status: WordStatus | null;

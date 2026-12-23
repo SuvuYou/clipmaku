@@ -4,7 +4,7 @@ import {
   UserPreferences,
   getPreferencesRoute,
   updatePreferencesRoute,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import request from "supertest";
 import { TEST_WEB_ORIGIN, createTestApp } from "../test/auth-fakes";
 import { PreferencesRepository } from "./preferences.repository";

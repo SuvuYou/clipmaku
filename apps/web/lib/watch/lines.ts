@@ -1,4 +1,4 @@
-import type { Line } from "@linguastream/contracts";
+import type { Line } from "@clipmaku/contracts";
 
 export const MARKER_STEP_MS = 10_000;
 export const WINDOW_MS = 5 * 60 * 1000;

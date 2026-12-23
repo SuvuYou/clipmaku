@@ -20,7 +20,7 @@ describe("TopNav", () => {
   it("links the logo and the signed-in pages", () => {
     render(<TopNav />);
     expect(
-      screen.getByRole("link", { name: "LinguaStream, go to the library" }),
+      screen.getByRole("link", { name: "Clipmaku, go to the library" }),
     ).toHaveAttribute("href", "/dashboard/personal");
     const links = within(
       screen.getByRole("navigation", { name: "Main" }),

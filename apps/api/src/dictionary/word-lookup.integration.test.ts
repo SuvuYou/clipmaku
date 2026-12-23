@@ -5,7 +5,7 @@ import {
   WordLookup,
   WordSense,
   WordUses,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import request from "supertest";
 import {
   InMemoryUsageStore,

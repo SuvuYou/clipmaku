@@ -1,4 +1,4 @@
-import type { DictionaryEntry, WordForm } from "@linguastream/contracts";
+import type { DictionaryEntry, WordForm } from "@clipmaku/contracts";
 import { groupForms } from "./grammar";
 
 export interface FormCell {

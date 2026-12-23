@@ -5,7 +5,7 @@ import type {
   SensePick,
   SetWordSense,
   WordSense,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { vocabularyLemma } from "../processing/index/lemma-counts";
 import { isRelationGloss } from "../ai/prompts/sense";
 import { errorReason } from "../processing/processing-error";

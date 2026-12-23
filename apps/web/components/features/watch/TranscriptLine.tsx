@@ -3,7 +3,7 @@ import type {
   ReadAlongStyle,
   TrackVisibility,
   WordColours,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { Repeat2 } from "lucide-react";
 import { Fragment, memo } from "react";
 import { Button } from "@/components/ui/button";

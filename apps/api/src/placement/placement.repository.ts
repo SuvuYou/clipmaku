@@ -4,8 +4,8 @@ import {
   PLACEMENT_SAMPLE_SIZE,
   type PlacementBand,
   type PreviewWord,
-} from "@linguastream/contracts";
-import { db } from "@linguastream/db";
+} from "@clipmaku/contracts";
+import { db } from "@clipmaku/db";
 import { bandCoverage, bandSamples } from "./placement.sql";
 import { PREVIEW_SENTENCES } from "./preview";
 

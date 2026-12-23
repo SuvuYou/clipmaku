@@ -17,7 +17,7 @@ import {
   type LineEnd,
   type WordColours,
   type WordStatus,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useState } from "react";
 import {
   Accordion,

@@ -1,7 +1,7 @@
 import { CONNECTION_LINES } from "../vocabulary/connection-words";
 import { Injectable } from "@nestjs/common";
-import { db } from "@linguastream/db";
-import type { WordStatus } from "@linguastream/contracts";
+import { db } from "@clipmaku/db";
+import type { WordStatus } from "@clipmaku/contracts";
 import {
   notebookCounts,
   notebookPage,

@@ -19,7 +19,7 @@ import {
   type UserPreferences,
   type WordColours,
   type WordGestures,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 function pick<T>(
   schema: { safeParse(value: unknown): { success: boolean; data?: T } },

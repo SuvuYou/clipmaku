@@ -1,4 +1,4 @@
-import { SendState } from "@linguastream/contracts";
+import { SendState } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import { languageName, sendMessage, subtitleCheck } from "./add-video";
 

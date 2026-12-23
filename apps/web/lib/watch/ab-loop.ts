@@ -1,4 +1,4 @@
-import type { Line } from "@linguastream/contracts";
+import type { Line } from "@clipmaku/contracts";
 import { MAX_PLAYBACK_STEP_MS } from "./line-end";
 
 export type LoopLine = Pick<Line, "index" | "start_ms" | "end_ms">;

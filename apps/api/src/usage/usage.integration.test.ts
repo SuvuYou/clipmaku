@@ -1,5 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import { UsageSummary } from "@linguastream/contracts";
+import { UsageSummary } from "@clipmaku/contracts";
 import request from "supertest";
 import {
   InMemoryUsageStore,

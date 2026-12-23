@@ -19,7 +19,7 @@ import {
   type VideoDetail,
   type WordGestures,
   type WordStatus,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import type { Gesture } from "@/lib/watch/gestures";
 import WordDetails from "./WordDetails";
 import WordPopup from "./WordPopup";

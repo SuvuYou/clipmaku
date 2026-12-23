@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { SavedWord } from "@linguastream/contracts";
+import type { SavedWord } from "@clipmaku/contracts";
 import { vocabularyLemma } from "../processing/index/lemma-counts";
 import { VocabularyRepository } from "../vocabulary/vocabulary.repository";
 import type { StoredWord } from "../processing/analyse/analyse";

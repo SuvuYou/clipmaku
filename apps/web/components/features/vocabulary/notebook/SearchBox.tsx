@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { NOTEBOOK_QUERY_MAX } from "@linguastream/contracts";
+import { NOTEBOOK_QUERY_MAX } from "@clipmaku/contracts";
 import {
   InputGroup,
   InputGroupAddon,

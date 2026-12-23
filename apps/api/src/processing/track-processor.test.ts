@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import type { ProcessingStep } from "@linguastream/contracts";
+import type { ProcessingStep } from "@clipmaku/contracts";
 import { UnrecoverableError } from "bullmq";
 import { ProcessingError } from "./processing-error";
 import type {

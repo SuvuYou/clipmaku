@@ -1,4 +1,4 @@
-import { defineRoute } from "@linguastream/contracts";
+import { defineRoute } from "@clipmaku/contracts";
 import { z } from "zod";
 import { ValidBody, ValidParams, ValidQuery } from "./valid-input.decorators";
 

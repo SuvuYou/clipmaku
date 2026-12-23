@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReviewConnection } from "@linguastream/contracts";
+import type { ReviewConnection } from "@clipmaku/contracts";
 import { Play } from "lucide-react";
 import Link from "next/link";
 import { Item } from "@/components/ui/item";

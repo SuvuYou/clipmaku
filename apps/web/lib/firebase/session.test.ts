@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { getCurrentUser } from "./session";
-import { db, type User } from "@linguastream/db";
+import { db, type User } from "@clipmaku/db";
 import { adminAuth } from "@/lib/initializations/firebase/firebase-admin";
 import { cookies } from "next/headers";
 import { DecodedIdToken } from "firebase-admin/auth";
@@ -9,7 +9,7 @@ vi.mock("next/headers", () => ({
   cookies: vi.fn(),
 }));
 
-vi.mock("@linguastream/db", () => ({
+vi.mock("@clipmaku/db", () => ({
   db: {
     user: {
       findUnique: vi.fn(),
@@ -17,15 +17,17 @@ vi.mock("@linguastream/db", () => ({
   },
 }));
 
+const auth = vi.hoisted(() => ({
+  verifySessionCookie: vi.fn(),
+}));
+
 vi.mock("@/lib/initializations/firebase/firebase-admin", () => ({
-  adminAuth: {
-    verifySessionCookie: vi.fn(),
-  },
+  adminAuth: () => auth,
 }));
 
 const mockedCookies = vi.mocked(cookies);
 const mockedDb = vi.mocked(db, true);
-const mockedAuth = vi.mocked(adminAuth, true);
+const mockedAuth = vi.mocked(adminAuth(), true);
 
 beforeEach(() => {
   vi.resetAllMocks();

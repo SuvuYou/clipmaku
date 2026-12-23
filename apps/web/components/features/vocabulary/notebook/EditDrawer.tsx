@@ -1,4 +1,4 @@
-import type { NotebookWord, WordStatus } from "@linguastream/contracts";
+import type { NotebookWord, WordStatus } from "@clipmaku/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import WordEditForm from "@/components/features/vocabulary/WordEditForm";

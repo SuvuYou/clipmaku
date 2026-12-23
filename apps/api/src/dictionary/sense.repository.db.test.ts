@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { SenseRepository } from "./sense.repository";
 
 const repo = new SenseRepository();

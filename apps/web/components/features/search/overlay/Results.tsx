@@ -1,4 +1,4 @@
-import type { SearchClip, SearchScope } from "@linguastream/contracts";
+import type { SearchClip, SearchScope } from "@clipmaku/contracts";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";

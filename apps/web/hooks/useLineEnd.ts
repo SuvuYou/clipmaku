@@ -1,6 +1,6 @@
 "use client";
 
-import type { Line, LineEnd } from "@linguastream/contracts";
+import type { Line, LineEnd } from "@clipmaku/contracts";
 import { useEffect, useRef } from "react";
 import { loopAction, type AbLoop } from "@/lib/watch/ab-loop";
 import { lineEndAction } from "@/lib/watch/line-end";

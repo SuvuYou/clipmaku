@@ -7,7 +7,7 @@ import {
   LIST_SYMBOLS,
   ListIcon,
   type WordList,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {

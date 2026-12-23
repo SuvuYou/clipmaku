@@ -687,7 +687,7 @@ export default function ComponentShowcase() {
               <InfoIcon />
               <AlertTitle>Faster with the extension</AlertTitle>
               <AlertDescription>
-                Open the video on YouTube and press Send to LinguaStream.
+                Open the video on YouTube and press Send to Clipmaku.
               </AlertDescription>
             </Alert>
             <Alert variant="destructive">

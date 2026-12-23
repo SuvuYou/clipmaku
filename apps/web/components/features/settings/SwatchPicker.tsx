@@ -1,6 +1,6 @@
 "use client";
 
-import { WORD_SWATCHES, type SubtitleSwatch } from "@linguastream/contracts";
+import { WORD_SWATCHES, type SubtitleSwatch } from "@clipmaku/contracts";
 import { Popover, RadioGroup } from "radix-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ACCENT, subtitleSwatchColour } from "@/lib/watch/colours";

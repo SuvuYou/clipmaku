@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { PlacementRepository } from "./placement.repository";
 
 const repo = new PlacementRepository();

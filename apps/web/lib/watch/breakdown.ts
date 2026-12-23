@@ -4,7 +4,7 @@ import type {
   GrammarCase,
   GrammarGender,
   LineGrammar,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 
 export const CASES: Record<
   GrammarCase,

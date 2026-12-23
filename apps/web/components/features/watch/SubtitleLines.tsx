@@ -7,7 +7,7 @@ import type {
   SubtitleVisibility,
   TrackVisibility,
   WordColours,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { Pause } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef } from "react";
 import type { ReadingPause } from "@/hooks/useReadingPause";

@@ -1,6 +1,6 @@
 "use client";
 
-import type { NotebookListRef, WordStatus } from "@linguastream/contracts";
+import type { NotebookListRef, WordStatus } from "@clipmaku/contracts";
 import { ChevronDown, X } from "lucide-react";
 import { useState } from "react";
 import {

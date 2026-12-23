@@ -6,5 +6,6 @@ export function safeNextPath(next: string | null | undefined): string {
     next.startsWith("/\\")
   )
     return "/";
+
   return next;
 }

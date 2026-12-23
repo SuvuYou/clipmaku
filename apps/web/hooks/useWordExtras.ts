@@ -5,7 +5,7 @@ import {
   getWordRelationsRoute,
   getWordUsageRoute,
   type SenseRef,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
 

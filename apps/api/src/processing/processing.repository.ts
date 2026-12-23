@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { ProcessingErrorCode } from "@linguastream/contracts";
-import { db } from "@linguastream/db";
+import type { ProcessingErrorCode } from "@clipmaku/contracts";
+import { db } from "@clipmaku/db";
 import type { AnalysedLine, StoredLine, StoredWord } from "./analyse/analyse";
 import { ANALYSIS_VERSION } from "./analyse/analysis-version";
 import type { NormalisedLine, Normalisation } from "./normalise/normalise";

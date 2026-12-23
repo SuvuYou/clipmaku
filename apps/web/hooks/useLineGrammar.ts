@@ -1,6 +1,6 @@
 "use client";
 
-import { getLineGrammarRoute } from "@linguastream/contracts";
+import { getLineGrammarRoute } from "@clipmaku/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
 

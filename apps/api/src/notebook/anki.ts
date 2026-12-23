@@ -1,4 +1,4 @@
-import type { TextRange } from "@linguastream/contracts";
+import type { TextRange } from "@clipmaku/contracts";
 
 export interface AnkiNote {
   word: string;
@@ -61,7 +61,7 @@ function back(note: AnkiNote): string {
 export function ankiFile(notes: readonly AnkiNote[]): string {
   const header = ["#separator:tab", "#html:true", "#tags column:3"];
   const rows = notes.map((note) =>
-    [escapeHtml(note.word.trim()), back(note), "linguastream"].join("\t"),
+    [escapeHtml(note.word.trim()), back(note), "clipmaku"].join("\t"),
   );
   return [...header, ...rows].join("\n") + "\n";
 }

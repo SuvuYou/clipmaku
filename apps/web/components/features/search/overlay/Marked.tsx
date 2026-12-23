@@ -1,4 +1,4 @@
-import type { SearchClip } from "@linguastream/contracts";
+import type { SearchClip } from "@clipmaku/contracts";
 import { Fragment } from "react";
 import { markedPieces } from "@/lib/search/marks";
 

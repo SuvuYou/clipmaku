@@ -9,7 +9,7 @@ import {
   listVocabularyRoute,
   updateVocabularyWordRoute,
   type UpdateVocabularyWord,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   mockDeleteConnection,
   mockUpdateVocabularyWord,

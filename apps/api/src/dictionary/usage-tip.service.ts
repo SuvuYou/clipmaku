@@ -9,7 +9,7 @@ import {
   usageLabels,
   type SenseRef,
   type WordUsage,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { errorReason } from "../processing/processing-error";
 import { UsageService } from "../usage/usage.service";
 import { DictionaryRepository } from "./dictionary.repository";

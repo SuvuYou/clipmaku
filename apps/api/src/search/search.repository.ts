@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import {
   lemmaForms,
   lemmasOfForm,

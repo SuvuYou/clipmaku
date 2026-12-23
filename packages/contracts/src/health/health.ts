@@ -1,8 +1,15 @@
 import { z } from "zod";
 
-/** Response of `GET /health` on the API. */
+export const HealthCheck = z.enum(["ok", "down"]);
+
+export type HealthCheck = z.infer<typeof HealthCheck>;
+
 export const HealthResponse = z.object({
-  status: z.literal("ok"),
+  status: HealthCheck,
+  checks: z.object({
+    postgres: HealthCheck,
+    redis: HealthCheck,
+  }),
 });
 
 export type HealthResponse = z.infer<typeof HealthResponse>;

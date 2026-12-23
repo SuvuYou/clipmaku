@@ -3,7 +3,7 @@ import {
   KnownHintSnoozed,
   ReviewGraded,
   ReviewQueue,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import request from "supertest";
 import { TEST_WEB_ORIGIN, createTestApp } from "../test/auth-fakes";
 import { ReviewService } from "./review.service";

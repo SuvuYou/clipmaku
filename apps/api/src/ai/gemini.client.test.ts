@@ -2,6 +2,7 @@ import { Logger } from "@nestjs/common";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { SpendLimiter } from "../usage/spend-limiter";
 import { GeminiCallError, GeminiClient } from "./gemini.client";
+import { UnknownModelError, type ModelName } from "./models";
 
 const generateContent = vi.fn();
 
@@ -67,13 +68,13 @@ describe("GeminiClient", () => {
     ]);
   });
 
-  it("uses only the given models, and flags a rate limit on the error", async () => {
+  it("calls only the named model with generateWith, and flags a rate limit on the error", async () => {
     generateContent.mockRejectedValue({
       status: 429,
       message: "RESOURCE_EXHAUSTED",
     });
     const error = await client()
-      .generateText("prompt", { models: ["gemini-3.5-flash"] })
+      .generateWith("gemini-3.5-flash", "prompt")
       .catch((e: unknown) => e);
     expect(generateContent.mock.calls.map(([model]) => model)).toEqual([
       "gemini-3.5-flash",
@@ -88,13 +89,21 @@ describe("GeminiClient", () => {
       .mockReset()
       .mockRejectedValue({ status: 503, message: "UNAVAILABLE" });
     const busy = await client()
-      .generateText("prompt", { models: ["gemini-3.1-flash-lite"] })
+      .generateWith("gemini-3.1-flash-lite", "prompt")
       .catch((e: unknown) => e);
     expect(busy).toMatchObject({
       status: 503,
       retryable: true,
       limited: false,
     });
+  });
+
+  it("fails before calling Gemini when a model isn't in the registry", async () => {
+    await expect(
+      client().generateWith("gpt-5" as ModelName, "prompt"),
+    ).rejects.toBeInstanceOf(UnknownModelError);
+    expect(generateContent).not.toHaveBeenCalled();
+    expect(spend.record).not.toHaveBeenCalled();
   });
 
   it("stops at once on an error that won't go away", async () => {

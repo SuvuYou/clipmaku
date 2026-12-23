@@ -1,4 +1,4 @@
-import { Prisma } from "@linguastream/db";
+import { Prisma } from "@clipmaku/db";
 
 export const dueByList = (userId: string, now: Date) => Prisma.sql`
   SELECT dw.deck_id AS "listId", count(*)::int AS "due"

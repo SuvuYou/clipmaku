@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { SearchPage, SearchScope } from "@linguastream/contracts";
+import type { SearchPage, SearchScope } from "@clipmaku/contracts";
 import { createWrapper } from "@/helpers/tests/providers";
 import { VideoPlayerFactoryContext } from "@/hooks/useVideoPlayer";
 import { useSearchOverlay } from "@/lib/search/overlay-store";
@@ -312,18 +312,20 @@ describe("SearchOverlay", () => {
     await waitFor(() => expect(api.calls.at(-1)).toContain("exact=1"));
     const expected = mockSearch("Hafen", 0, true);
     expect(await findClips()).toHaveLength(expected.items.length);
-    expect(
-      JSON.parse(localStorage.getItem("linguastream-search")!).state,
-    ).toEqual({ exact: true, scope: "original" });
+    expect(JSON.parse(localStorage.getItem("clipmaku-search")!).state).toEqual({
+      exact: true,
+      scope: "original",
+    });
 
     fireEvent.keyDown(
       screen.getByRole("combobox", { name: "Search your videos" }),
       { code: "KeyE", key: "´", altKey: true },
     );
     expect(button).toHaveAttribute("aria-pressed", "false");
-    expect(
-      JSON.parse(localStorage.getItem("linguastream-search")!).state,
-    ).toEqual({ exact: false, scope: "original" });
+    expect(JSON.parse(localStorage.getItem("clipmaku-search")!).state).toEqual({
+      exact: false,
+      scope: "original",
+    });
   });
 
   it("makes a card from a word match with the button or Ctrl+Enter, then shows it saved", async () => {
@@ -451,9 +453,10 @@ describe("SearchOverlay", () => {
     expect(api.calls.at(-1)).toContain("in=translation");
     expect(api.calls.at(-1)).toContain("page=0");
     expect(dialog().queryByRole("region", { name: "Word" })).toBeNull();
-    expect(
-      JSON.parse(localStorage.getItem("linguastream-search")!).state,
-    ).toEqual({ exact: false, scope: "translation" });
+    expect(JSON.parse(localStorage.getItem("clipmaku-search")!).state).toEqual({
+      exact: false,
+      scope: "translation",
+    });
     await pick("Both");
     await waitFor(() => expect(api.calls.at(-1)).toContain("in=both"));
     await user.clear(

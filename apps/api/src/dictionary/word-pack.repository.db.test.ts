@@ -1,4 +1,4 @@
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { WordPackRepository } from "./word-pack.repository";
 
 const repo = new WordPackRepository();

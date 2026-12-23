@@ -1,6 +1,6 @@
 "use client";
 
-import type { WordList } from "@linguastream/contracts";
+import type { WordList } from "@clipmaku/contracts";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import {

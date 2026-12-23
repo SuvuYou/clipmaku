@@ -36,7 +36,7 @@ export default function SettingsDialog() {
             Settings
           </DialogTitle>
           <DialogDescription className="sr-only">
-            Change how LinguaStream looks and behaves.
+            Change how Clipmaku looks and behaves.
           </DialogDescription>
           {SETTINGS_SECTIONS.map(({ id, label }) => (
             <Button

@@ -1,4 +1,4 @@
-import type { PackWord, WordStatus } from "@linguastream/contracts";
+import type { PackWord, WordStatus } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import { SUGGESTED_LIMIT, suggestedWords } from "./suggested";
 

@@ -1,5 +1,5 @@
-import { DEFAULT_CARD_LAYOUT } from "@linguastream/contracts";
-import { Prisma } from "@linguastream/db";
+import { DEFAULT_CARD_LAYOUT } from "@clipmaku/contracts";
+import { Prisma } from "@clipmaku/db";
 import { describe, expect, it, vi } from "vitest";
 import type { ListsRepository } from "./lists.repository";
 import { ListsService } from "./lists.service";

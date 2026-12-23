@@ -1,9 +1,5 @@
 import { Logger, type INestApplication } from "@nestjs/common";
-import {
-  ApiError,
-  ProcessingEvent,
-  RetriedTrack,
-} from "@linguastream/contracts";
+import { ApiError, ProcessingEvent, RetriedTrack } from "@clipmaku/contracts";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { firstValueFrom, Subject, take, toArray } from "rxjs";

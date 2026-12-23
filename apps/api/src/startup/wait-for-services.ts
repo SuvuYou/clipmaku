@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import { Redis } from "ioredis";
 import { errorReason } from "../processing/processing-error";
 import { redisUrl } from "../redis/redis.config";

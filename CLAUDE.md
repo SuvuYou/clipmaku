@@ -63,7 +63,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
 
-## LinguaStream
+## Clipmaku
 Language-learning web app plus a Chrome extension: YouTube videos with dual subtitles, click-to-translate with dictionary data, clip-linked flashcards (FSRS), word coloring by known status, phrase search across the user's private library. Solo developer; a portfolio and learning project used by a few friends (D-061). Deployed from Germany as a private instance; a read-only demo comes later (D-038).
 
 ## Read first
@@ -99,16 +99,16 @@ Language-learning web app plus a Chrome extension: YouTube videos with dual subt
 - No paid features, ads or public transcript pages without a legal review.
 
 ## Code rules
-- Target stack (D-049, D-054, D-085): pnpm + Turborepo monorepo with `apps/web` (Next.js), `apps/api` (NestJS + BullMQ worker), `packages/db` (Prisma), `packages/contracts` (Zod); Postgres self-hosted on the VPS. The workspaces exist since change 005. The Prisma schema, migrations and client live in `packages/db` (Foundation card [4]); the web app touches the database only for the session cookie (`app/api/auth/session/route.ts`, `lib/firebase/session.ts`), importing `db` from `@linguastream/db`; everything else goes through the API. Import Prisma types from `@linguastream/db`, and only with `import type` in client components (a value import would pull the Postgres driver into the browser bundle).
+- Target stack (D-049, D-054, D-085): pnpm + Turborepo monorepo with `apps/web` (Next.js), `apps/api` (NestJS + BullMQ worker), `packages/db` (Prisma), `packages/contracts` (Zod); Postgres self-hosted on the VPS. The workspaces exist since change 005. The Prisma schema, migrations and client live in `packages/db` (Foundation card [4]); the web app touches the database only for the session cookie (`app/api/auth/session/route.ts`, `lib/firebase/session.ts`), importing `db` from `@clipmaku/db`; everything else goes through the API. Import Prisma types from `@clipmaku/db`, and only with `import type` in client components (a value import would pull the Postgres driver into the browser bundle).
 - Jellyfin, Meilisearch, WhisperX, LibreTranslate, DeepL, server yt-dlp and the `ml/` ingest script were removed (Foundation card [3]). Don't bring them back. Adding videos returns with the extension (B1); library search is back on Postgres (`GET /api/library/search`, changes 049/050). `/api/watch/[id]/stream` returns 404 on purpose.
 - Uploads are postponed (D-066): don't extend or remove Plyr or video upload yet. The Plyr players stay even though nothing feeds them a stream URL right now.
-- Package manager: pnpm (never npm or yarn). Run a command in one workspace with `pnpm --filter @linguastream/<name> <script>`.
+- Package manager: pnpm (never npm or yarn). Run a command in one workspace with `pnpm --filter @clipmaku/<name> <script>`.
 - Migrations: `pnpm db:migrate` (runs `prisma migrate dev`, then `prisma generate`, in `packages/db`; restart `pnpm dev` afterwards). `DATABASE_URL` lives in the repo-root `.env`. Never `db push`. Never edit an applied migration.
 - Queries Prisma can't express well (lemma arrays, full-text search, bulk imports) use raw SQL, kept in one place per module (D-085).
 - Every API route: authenticate (→ 401), validate input with Zod, keep DB queries in the data layer (`apps/web/lib/db-helpers/` today).
 - Await route `params` (Next 16).
 - New code needs tests; keep coverage thresholds passing. New and changed tests must type-check (`tsc -p tsconfig.json`), even though the old ones don't yet.
-- Frontend calls to the API go through `apiRequest` (`apps/web/lib/api/client.ts`) with a route contract from `@linguastream/contracts`, never a raw `fetch`. Write the contract before the screen (D-087).
+- Frontend calls to the API go through `apiRequest` (`apps/web/lib/api/client.ts`) with a route contract from `@clipmaku/contracts`, never a raw `fetch`. Write the contract before the screen (D-087).
 - Mocks: `mockRoute(contract, fixture)` in `apps/web/mocks/handlers/`, one group per area, registered in `handlers/index.ts`. Fixtures are invented data; real spike data goes in the gitignored `mocks/fixtures/local/` only.
 - Never put API keys in URLs or responses sent to the browser.
 - Don't run `npm audit fix --force` or `pnpm audit --fix`.

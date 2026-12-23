@@ -27,9 +27,9 @@ describe("ankiFile", () => {
       [
         "anfangen",
         'to start &lt;begin&gt;<br><br>Wir <b>fangen</b> am Hafen <b>an</b>.<br><br><i>We start at the harbour.</i><br><br><a href="https://www.youtube.com/watch?v=abc123&amp;t=77s">Ein Tag &amp; Hamburg · 1:17</a>',
-        "linguastream",
+        "clipmaku",
       ].join("\t"),
-      ["Hund", "", "linguastream"].join("\t"),
+      ["Hund", "", "clipmaku"].join("\t"),
       "",
     ]);
   });

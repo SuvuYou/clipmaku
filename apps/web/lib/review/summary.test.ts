@@ -1,4 +1,4 @@
-import type { ReviewCard } from "@linguastream/contracts";
+import type { ReviewCard } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import {
   endOfTomorrow,

@@ -3,7 +3,7 @@ import {
   listSavedLinesRoute,
   saveLineRoute,
   type SavedLine,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { mockVideos } from "../fixtures/watch";
 import { mockRoute } from "../mockRoute";
 

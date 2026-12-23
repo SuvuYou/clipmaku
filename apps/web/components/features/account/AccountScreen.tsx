@@ -1,6 +1,6 @@
 "use client";
 
-import type { CurrentUser } from "@linguastream/contracts";
+import type { CurrentUser } from "@clipmaku/contracts";
 import Link from "next/link";
 import WordColoursSettings from "@/components/features/settings/WordColoursSettings";
 import { Button } from "@/components/ui/button";

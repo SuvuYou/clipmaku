@@ -4,7 +4,7 @@ import {
   getLineWindowRoute,
   type Line,
   type VideoDetail,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useQueries } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { apiRequest } from "@/lib/api/client";

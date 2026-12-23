@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LibraryVideo, ProcessingEvent } from "@linguastream/contracts";
+import type { LibraryVideo, ProcessingEvent } from "@clipmaku/contracts";
 import { cardState } from "./card-state";
 
 const ids = {

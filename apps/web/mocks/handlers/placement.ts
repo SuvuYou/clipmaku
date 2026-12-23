@@ -2,7 +2,7 @@ import {
   getPlacementRoute,
   setPlacementRoute,
   type RequestBody,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { mockPlacementBands } from "../fixtures/placement";
 import { mockRoute } from "../mockRoute";
 

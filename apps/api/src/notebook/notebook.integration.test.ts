@@ -1,5 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import { NotebookPage } from "@linguastream/contracts";
+import { NotebookPage } from "@clipmaku/contracts";
 import request from "supertest";
 import { TEST_WEB_ORIGIN, createTestApp } from "../test/auth-fakes";
 import { NotebookService } from "./notebook.service";

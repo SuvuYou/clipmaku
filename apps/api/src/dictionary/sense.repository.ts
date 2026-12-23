@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { SensePick } from "@linguastream/contracts";
-import { Prisma, db } from "@linguastream/db";
+import type { SensePick } from "@clipmaku/contracts";
+import { Prisma, db } from "@clipmaku/db";
 
 export interface SenseKey {
   userId: string;

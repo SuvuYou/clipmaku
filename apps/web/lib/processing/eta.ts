@@ -1,4 +1,4 @@
-import type { StepProgress } from "@linguastream/contracts";
+import type { StepProgress } from "@clipmaku/contracts";
 
 export interface ProgressSample {
   at: number;

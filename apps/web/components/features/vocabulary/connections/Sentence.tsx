@@ -1,4 +1,4 @@
-import type { WordConnection } from "@linguastream/contracts";
+import type { WordConnection } from "@clipmaku/contracts";
 import { Fragment } from "react";
 import { markedPieces } from "@/lib/search/marks";
 

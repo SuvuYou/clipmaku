@@ -1,4 +1,4 @@
-import type { TranslationErrorCode } from "@linguastream/contracts";
+import type { TranslationErrorCode } from "@clipmaku/contracts";
 export const CHUNK_LINES = 40;
 export const CONTEXT_LINES = 3;
 export const CONCURRENCY = 3;

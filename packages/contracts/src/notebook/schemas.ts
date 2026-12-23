@@ -88,7 +88,7 @@ export type NotebookPage = z.infer<typeof NotebookPage>;
 
 export const BULK_WORDS_MAX = 500;
 
-export const ANKI_EXPORT_FILENAME = "linguastream-anki.txt";
+export const ANKI_EXPORT_FILENAME = "clipmaku-anki.txt";
 
 export const BulkWordAction = z.discriminatedUnion("type", [
   z.object({ type: z.literal("set_status"), status: WordStatus }),

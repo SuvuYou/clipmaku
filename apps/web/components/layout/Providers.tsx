@@ -11,7 +11,13 @@ const MockServiceWorker = dynamic(() => import("@/mocks/MockServiceWorker"), {
   ssr: false,
 });
 
-export default function Providers({ children }: { children: React.ReactNode }) {
+export default function Providers({
+  children,
+  nonce,
+}: {
+  children: React.ReactNode;
+  nonce?: string;
+}) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -35,6 +41,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       defaultTheme="dark"
       enableSystem
       disableTransitionOnChange
+      nonce={nonce}
     >
       {mocksReady ? (
         <TooltipProvider>

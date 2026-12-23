@@ -1,0 +1,21 @@
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.turbo
+**/*.tsbuildinfo
+.git
+.github
+.claude
+.impeccable
+docs
+design
+data-import
+readme_screenshots
+Claude outputs
+*.dump
+**/.env
+**/.env.*
+!**/.env.example
+apps/web/mocks/fixtures/local
+ops/deploy/*.env

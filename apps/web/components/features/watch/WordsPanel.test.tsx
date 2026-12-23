@@ -5,7 +5,7 @@ import {
   DEFAULT_PREFERENCES,
   type PackWord,
   type WordStatus,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import WordsPanel from "./WordsPanel";
 
 const word = (

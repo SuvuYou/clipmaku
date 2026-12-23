@@ -1,6 +1,6 @@
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { DEFAULT_CARD_LAYOUT, LIST_MAX } from "@linguastream/contracts";
-import { db } from "@linguastream/db";
+import { DEFAULT_CARD_LAYOUT, LIST_MAX } from "@clipmaku/contracts";
+import { db } from "@clipmaku/db";
 import { ListsRepository } from "./lists.repository";
 import { ListsService } from "./lists.service";
 

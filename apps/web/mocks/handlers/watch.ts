@@ -1,4 +1,4 @@
-import { getLineWindowRoute, getVideoRoute } from "@linguastream/contracts";
+import { getLineWindowRoute, getVideoRoute } from "@clipmaku/contracts";
 import { mockVideos } from "../fixtures/watch";
 import { mockRoute } from "../mockRoute";
 

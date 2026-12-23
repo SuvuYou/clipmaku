@@ -3,7 +3,7 @@ import {
   NotFoundException,
   type INestApplication,
 } from "@nestjs/common";
-import { WordList, WordLists } from "@linguastream/contracts";
+import { WordList, WordLists } from "@clipmaku/contracts";
 import request from "supertest";
 import { TEST_WEB_ORIGIN, createTestApp } from "../test/auth-fakes";
 import { ListsService } from "./lists.service";

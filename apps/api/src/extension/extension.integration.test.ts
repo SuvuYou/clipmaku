@@ -1,9 +1,5 @@
 import { Logger, type INestApplication } from "@nestjs/common";
-import {
-  ApiError,
-  ExtensionCode,
-  ExtensionToken,
-} from "@linguastream/contracts";
+import { ApiError, ExtensionCode, ExtensionToken } from "@clipmaku/contracts";
 import request from "supertest";
 import {
   TEST_EXTENSION_ORIGIN,

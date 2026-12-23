@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES } from "@linguastream/contracts";
+import { DEFAULT_PREFERENCES } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import {
   contrast,

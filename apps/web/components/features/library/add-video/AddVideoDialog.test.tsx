@@ -245,7 +245,7 @@ describe("AddVideoDialog", () => {
     renderDialog();
     const { dialog } = await open();
     expect(
-      await dialog.findByText(/needs the LinguaStream extension/),
+      await dialog.findByText(/needs the Clipmaku extension/),
     ).toBeInTheDocument();
     expect(
       dialog.getByRole("button", { name: "Add and prepare" }),

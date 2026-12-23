@@ -1,8 +1,5 @@
-import { db } from "@linguastream/db";
-import {
-  DEFAULT_CARD_LAYOUT,
-  DEFAULT_PREFERENCES,
-} from "@linguastream/contracts";
+import { db } from "@clipmaku/db";
+import { DEFAULT_CARD_LAYOUT, DEFAULT_PREFERENCES } from "@clipmaku/contracts";
 import { PreferencesRepository } from "./preferences.repository";
 
 const repo = new PreferencesRepository();

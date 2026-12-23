@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReviewCard } from "@linguastream/contracts";
+import type { ReviewCard } from "@clipmaku/contracts";
 import { useCallback, useEffect, useState } from "react";
 import { isTyping } from "@/lib/review/keys";
 

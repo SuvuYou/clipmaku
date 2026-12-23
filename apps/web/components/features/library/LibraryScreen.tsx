@@ -1,6 +1,6 @@
 "use client";
 
-import type { LibraryVideo } from "@linguastream/contracts";
+import type { LibraryVideo } from "@clipmaku/contracts";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import PaginationControls from "@/components/primitives/PaginationControls";
@@ -148,7 +148,7 @@ export default function LibraryScreen() {
         ) : (
           <Message title="Your library is empty">
             <p className="max-w-md text-sm text-text-2">
-              Open a German video on YouTube and send it with the LinguaStream
+              Open a German video on YouTube and send it with the Clipmaku
               extension. It shows up here while it&apos;s being prepared.
             </p>
           </Message>

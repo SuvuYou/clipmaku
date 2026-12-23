@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { ReviewRating, WordStatus } from "@linguastream/contracts";
-import { db, Prisma } from "@linguastream/db";
+import type { ReviewRating, WordStatus } from "@clipmaku/contracts";
+import { db, Prisma } from "@clipmaku/db";
 import type { KnownHintState } from "./known-hint";
 import { PLACE_SELECT, type PlaceRow } from "../vocabulary/places";
 import type { Schedule } from "./scheduler";

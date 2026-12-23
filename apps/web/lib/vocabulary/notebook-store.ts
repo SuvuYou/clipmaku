@@ -12,6 +12,6 @@ export const useNotebookPrefs = create<NotebookPrefs>()(
       hideMeanings: false,
       setHideMeanings: (hideMeanings) => set({ hideMeanings }),
     }),
-    { name: "linguastream-notebook" },
+    { name: "clipmaku-notebook" },
   ),
 );

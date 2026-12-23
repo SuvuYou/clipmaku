@@ -1,7 +1,4 @@
-import type {
-  WordConnection,
-  WordConnectionVideo,
-} from "@linguastream/contracts";
+import type { WordConnection, WordConnectionVideo } from "@clipmaku/contracts";
 
 export interface Selected {
   video: WordConnectionVideo;

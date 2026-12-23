@@ -14,7 +14,7 @@ import {
   type SetWordStatus,
   type WordLookup,
   type WordPack,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import {
   useMutation,
   useQuery,

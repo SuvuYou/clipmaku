@@ -39,6 +39,6 @@ describe("mountApiDocs", () => {
       `${API_DOCS_PATH}/swagger-ui-init.js`,
     );
     expect(init.status).toBe(200);
-    expect(init.text).toContain("LinguaStream API");
+    expect(init.text).toContain("Clipmaku API");
   });
 });

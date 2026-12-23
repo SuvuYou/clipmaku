@@ -1,9 +1,12 @@
 import { Module } from "@nestjs/common";
+import { SentryModule } from "@sentry/nestjs/setup";
+import { AccountModule } from "./account/account.module";
 import { AuthModule } from "./auth/auth.module";
 import { CapturesModule } from "./captures/captures.module";
+import { DbShutdown } from "./db/db-shutdown";
 import { DefinitionModule } from "./definition/definition.module";
 import { ExtensionModule } from "./extension/extension.module";
-import { HealthController } from "./health/health.controller";
+import { HealthModule } from "./health/health.module";
 import { GrammarModule } from "./grammar/grammar.module";
 import { HttpModule } from "./http/http.module";
 import { ListsModule } from "./lists/lists.module";
@@ -21,6 +24,7 @@ import { VocabularyModule } from "./vocabulary/vocabulary.module";
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
     AuthModule,
     HttpModule,
     UsersModule,
@@ -39,7 +43,9 @@ import { VocabularyModule } from "./vocabulary/vocabulary.module";
     SavedLinesModule,
     ListsModule,
     GrammarModule,
+    AccountModule,
+    HealthModule,
   ],
-  controllers: [HealthController],
+  providers: [DbShutdown],
 })
 export class AppModule {}

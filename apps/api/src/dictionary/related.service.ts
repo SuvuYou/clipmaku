@@ -4,7 +4,7 @@ import {
   type EntryRelations,
   type RelatedTerm,
   type RelationGroup,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { describeError } from "../processing/processing-error";
 import { UsageService } from "../usage/usage.service";
 import { UsersRepository } from "../users/users.repository";

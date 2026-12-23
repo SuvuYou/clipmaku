@@ -1,4 +1,4 @@
-import { NotebookPage } from "@linguastream/contracts";
+import { NotebookPage } from "@clipmaku/contracts";
 import { describe, expect, it } from "vitest";
 import {
   MOCK_NOTEBOOK_LISTS,

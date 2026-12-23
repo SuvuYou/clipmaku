@@ -11,7 +11,7 @@ import {
   type WordColourMode,
   type WordColours,
   type WordSwatch,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";

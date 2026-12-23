@@ -4,8 +4,8 @@ import type {
   DictionarySense,
   EntryEtymology,
   WordForm,
-} from "@linguastream/contracts";
-import { db } from "@linguastream/db";
+} from "@clipmaku/contracts";
+import { db } from "@clipmaku/db";
 import { shortGloss, type AiWord, type EntrySummary } from "./word-pack";
 import type { NounForm } from "../processing/analyse/analyse";
 

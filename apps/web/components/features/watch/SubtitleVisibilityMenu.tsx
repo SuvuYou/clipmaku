@@ -1,9 +1,6 @@
 "use client";
 
-import type {
-  SubtitleVisibility,
-  TrackVisibility,
-} from "@linguastream/contracts";
+import type { SubtitleVisibility, TrackVisibility } from "@clipmaku/contracts";
 import { Captions, CaptionsOff, Contrast, Eye, EyeOff } from "lucide-react";
 import { Popover, RadioGroup } from "radix-ui";
 

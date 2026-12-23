@@ -5,7 +5,7 @@ import {
   type PersonalMeaning,
   type ReviewConnection,
   type SenseRef,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { vocabularyLemma } from "../processing/index/lemma-counts";
 
 export const PLACE_SELECT = {

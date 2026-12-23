@@ -1,6 +1,6 @@
 "use client";
 
-import type { CardLayout, ReviewCard } from "@linguastream/contracts";
+import type { CardLayout, ReviewCard } from "@clipmaku/contracts";
 import type { Direction } from "@/lib/review/intervals";
 import { CardBack, CardFront } from "./ReviewCardView";
 

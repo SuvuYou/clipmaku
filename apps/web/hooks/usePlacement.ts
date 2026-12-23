@@ -4,7 +4,7 @@ import {
   getPlacementRoute,
   setPlacementRoute,
   type PlacementRank,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
 

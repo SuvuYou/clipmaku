@@ -1,5 +1,5 @@
 import "./load-env";
-import { db } from "@linguastream/db";
+import { db } from "@clipmaku/db";
 import type { NearbyLine } from "./dictionary/word-lookup.repository";
 import type { StoredWord } from "./processing/analyse/analyse";
 import { planSplitRepair } from "./vocabulary/split-repair";

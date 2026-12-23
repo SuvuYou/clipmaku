@@ -5,7 +5,7 @@ import {
   type RequestBody,
   type RequestParams,
   type RequestQuery,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import request from "supertest";
 import { z } from "zod";
 import type { AuthUser } from "../auth/auth-user";

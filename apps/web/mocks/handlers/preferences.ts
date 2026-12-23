@@ -5,7 +5,7 @@ import {
   updatePreferencesRoute,
   type RequestBody,
   type UserPreferences,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { mockRoute } from "../mockRoute";
 
 let preferences: UserPreferences = structuredClone(DEFAULT_PREFERENCES);

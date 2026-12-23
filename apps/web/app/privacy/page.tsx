@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import TopNav from "@/components/layout/TopNav";
 import PrivacyNote from "@/components/features/privacy/PrivacyNote";
 
-export const metadata: Metadata = { title: "Privacy note · LinguaStream" };
+export const metadata: Metadata = { title: "Privacy note · Clipmaku" };
 
 export default function Privacy() {
   return (

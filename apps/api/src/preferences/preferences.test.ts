@@ -1,7 +1,4 @@
-import {
-  DEFAULT_CARD_LAYOUT,
-  DEFAULT_PREFERENCES,
-} from "@linguastream/contracts";
+import { DEFAULT_CARD_LAYOUT, DEFAULT_PREFERENCES } from "@clipmaku/contracts";
 import { applyChange, preferencesOf } from "./preferences";
 
 const COLOURS = DEFAULT_PREFERENCES.word_colours;

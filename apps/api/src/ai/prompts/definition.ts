@@ -1,4 +1,4 @@
-import { WordDefinition } from "@linguastream/contracts";
+import { WordDefinition } from "@clipmaku/contracts";
 import { languageName } from "./language-name";
 
 export interface DefinitionRequest {

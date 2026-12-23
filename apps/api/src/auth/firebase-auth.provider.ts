@@ -4,7 +4,11 @@ import { getAuth, type Auth } from "firebase-admin/auth";
 
 export type FirebaseAuth = Pick<
   Auth,
-  "verifyIdToken" | "verifySessionCookie" | "getUser" | "createCustomToken"
+  | "verifyIdToken"
+  | "verifySessionCookie"
+  | "getUser"
+  | "createCustomToken"
+  | "deleteUser"
 >;
 
 export const FIREBASE_AUTH = Symbol("FIREBASE_AUTH");

@@ -1,6 +1,6 @@
 import { ServiceUnavailableException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
-import type { DictionaryEntry } from "@linguastream/contracts";
+import type { DictionaryEntry } from "@clipmaku/contracts";
 import type { DictionaryRepository } from "./dictionary.repository";
 import type { SenseRepository, StoredPick } from "./sense.repository";
 import { SenseService, sentenceHash } from "./sense.service";

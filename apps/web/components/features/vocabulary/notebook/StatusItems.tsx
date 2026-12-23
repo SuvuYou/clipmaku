@@ -1,4 +1,4 @@
-import type { WordStatus } from "@linguastream/contracts";
+import type { WordStatus } from "@clipmaku/contracts";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { STATUS_CYCLE, STATUS_LABELS } from "@/lib/watch/words";

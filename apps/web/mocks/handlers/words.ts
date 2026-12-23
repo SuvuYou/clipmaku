@@ -12,7 +12,7 @@ import {
   getWordRelationsRoute,
   getWordUsageRoute,
   getSavedWordsRoute,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { mockVideos } from "../fixtures/watch";
 import {
   mockSaveWord,

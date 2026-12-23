@@ -1,4 +1,4 @@
-import type { PackWord } from "@linguastream/contracts";
+import type { PackWord } from "@clipmaku/contracts";
 import { WORTH_LEARNING_RANK } from "./words";
 
 export const SUGGESTED_LIMIT = 8;

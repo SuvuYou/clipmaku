@@ -1,4 +1,4 @@
-import type { ReadAlongStyle } from "@linguastream/contracts";
+import type { ReadAlongStyle } from "@clipmaku/contracts";
 
 const UNDERLINE = {
   subtitle:

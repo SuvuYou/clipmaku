@@ -52,19 +52,19 @@
   --control-off: #3a3a40;
   --subtitle-backing: #08080a;
 
-  --unknown: #ffb4a3;
-  --unknown-ink: #2e201d;
-  --learning: #ffe08a;
-  --learning-ink: #292416;
-  --known: #9ee6b8;
-  --known-ink: #19251d;
-  --ignored: #c9c9cf;
-  --ignored-ink: #1e1e22;
-  --unknown-text: var(--unknown);
-  --learning-text: var(--learning);
-  --known-text: var(--known);
-  --ignored-text: var(--ignored);
-  --spoken: var(--primary);
+  --unknown: var(--word-unknown, #ffb4a3);
+  --unknown-ink: var(--word-unknown-ink, #2e201d);
+  --learning: var(--word-learning, #ffe08a);
+  --learning-ink: var(--word-learning-ink, #292416);
+  --known: var(--word-known, #9ee6b8);
+  --known-ink: var(--word-known-ink, #19251d);
+  --ignored: var(--word-ignored, #c9c9cf);
+  --ignored-ink: var(--word-ignored-ink, #1e1e22);
+  --unknown-text: var(--word-unknown-text, var(--unknown));
+  --learning-text: var(--word-learning-text, var(--learning));
+  --known-text: var(--word-known-text, var(--known));
+  --ignored-text: var(--word-ignored-text, var(--ignored));
+  --spoken: var(--word-spoken, var(--primary));
 
   --accent-text: #a8cfee;
   --play: var(--primary);
@@ -147,10 +147,10 @@
   --text-3: #63636e;
   --control-off: #c2c2ca;
 
-  --unknown-text: #a83a24;
-  --learning-text: #7d5a00;
-  --known-text: #1d6f3f;
-  --ignored-text: #5d5d68;
+  --unknown-text: var(--word-unknown-text, #a83a24);
+  --learning-text: var(--word-learning-text, #7d5a00);
+  --known-text: var(--word-known-text, #1d6f3f);
+  --ignored-text: var(--word-ignored-text, #5d5d68);
 
   --accent-text: #2a6399;
   --popup: color-mix(in srgb, #ffffff 94%, transparent);

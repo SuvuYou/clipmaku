@@ -1,6 +1,6 @@
 "use client";
 
-import type { CurrentUser } from "@linguastream/contracts";
+import type { CurrentUser } from "@clipmaku/contracts";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

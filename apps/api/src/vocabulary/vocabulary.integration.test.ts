@@ -5,7 +5,7 @@ import {
   VocabularyWordDetail,
   WordConnections,
   WordDeleted,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import request from "supertest";
 import { TEST_WEB_ORIGIN, createTestApp } from "../test/auth-fakes";
 import { VocabularyWordService } from "./vocabulary-word.service";

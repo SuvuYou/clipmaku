@@ -1,4 +1,4 @@
-import type { UsageSummary } from "@linguastream/contracts";
+import type { UsageSummary } from "@clipmaku/contracts";
 
 export const mockUsage: UsageSummary = {
   day: "2026-12-04",

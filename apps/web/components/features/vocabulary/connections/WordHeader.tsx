@@ -1,7 +1,7 @@
 import type {
   VocabularyWordDetail,
   WordConnections,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STATUS_LABELS } from "@/lib/watch/words";
 import { plural } from "./places";

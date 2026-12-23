@@ -1,6 +1,6 @@
 "use client";
 
-import type { SpokenWordColour, WordColours } from "@linguastream/contracts";
+import type { SpokenWordColour, WordColours } from "@clipmaku/contracts";
 import { useEffect } from "react";
 import { colourVariables } from "@/lib/watch/colours";
 

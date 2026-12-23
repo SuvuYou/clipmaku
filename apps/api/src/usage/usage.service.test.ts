@@ -4,7 +4,6 @@ import { SpendLimiter } from "./spend-limiter";
 import {
   berlinDay,
   berlinMonth,
-  costMicroUsd,
   firstOfNextMonth,
   utcMonth,
 } from "./usage-config";
@@ -45,16 +44,6 @@ describe("usage keys", () => {
     expect(berlinMonth(new Date("2026-11-30T23:30:00Z"))).toBe("2026-12");
     expect(firstOfNextMonth("2026-11")).toBe("2026-12-01");
     expect(firstOfNextMonth("2026-12")).toBe("2027-01-01");
-  });
-
-  it("prices calls per model in micro-dollars, rounding up", () => {
-    expect(costMicroUsd("gemini-3.1-flash-lite", 1_000_000, 1_000_000)).toBe(
-      1_750_000,
-    );
-    expect(costMicroUsd("gemini-3.1-flash-lite", 1, 0)).toBe(1);
-    expect(costMicroUsd("unknown-model", 1000, 0)).toBe(
-      costMicroUsd("gemini-3.5-flash", 1000, 0),
-    );
   });
 });
 

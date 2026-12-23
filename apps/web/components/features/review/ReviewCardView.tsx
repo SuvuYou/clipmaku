@@ -6,7 +6,7 @@ import {
   type CardSection,
   type PersonalMeaning,
   type ReviewCard,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import MarkedSentence from "@/components/features/vocabulary/MarkedSentence";

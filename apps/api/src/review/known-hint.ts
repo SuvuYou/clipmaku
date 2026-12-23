@@ -1,4 +1,4 @@
-import type { WordStatus } from "@linguastream/contracts";
+import type { WordStatus } from "@clipmaku/contracts";
 
 export const KNOWN_HINT_STREAK = 4;
 export const KNOWN_HINT_DAYS = 21;

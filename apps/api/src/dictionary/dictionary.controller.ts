@@ -8,7 +8,7 @@ import {
   type WordEtymology,
   type WordRelations,
   type WordUsage,
-} from "@linguastream/contracts";
+} from "@clipmaku/contracts";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { ValidParams, ValidQuery } from "../http/valid-input.decorators";

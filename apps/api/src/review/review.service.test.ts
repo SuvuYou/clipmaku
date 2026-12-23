@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { DictionaryEntry } from "@linguastream/contracts";
+import type { DictionaryEntry } from "@clipmaku/contracts";
 import {
   glossKey,
   type DictionaryRepository,

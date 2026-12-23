@@ -1,4 +1,4 @@
-import type { Line, VideoDetail } from "@linguastream/contracts";
+import type { Line, VideoDetail } from "@clipmaku/contracts";
 import { lemmaOf } from "./words";
 
 export const MOCK_VIDEO_IDS = {
